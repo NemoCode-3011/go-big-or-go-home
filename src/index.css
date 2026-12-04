@@ -1,0 +1,114 @@
+/* Fonts (self-hosted via Fontsource) */
+@import "@fontsource/barlow-condensed/900-italic.css";
+@import "@fontsource/commissioner/400.css";
+@import "@fontsource/commissioner/500.css";
+@import "@fontsource/commissioner/600.css";
+@import "@fontsource/azeret-mono/500.css";
+
+@import "tailwindcss";
+
+@theme {
+  /* Locked palette only: Tailwind's default colours are removed */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-sky: #7bbbff;
+  --color-navy: #050f2a;
+  --color-ice: #f2fdff;
+  --color-lavender: #b8a9ff;
+
+  /* Navy tints (neutrals, not new brand colours) */
+  --color-muted: color-mix(in oklab, #050f2a 72%, #f2fdff); /* secondary text, passes AA */
+  --color-line: color-mix(in oklab, #050f2a 14%, #f2fdff); /* borders, dividers */
+  --color-surface: color-mix(in oklab, #050f2a 5%, #f2fdff); /* cards, inputs */
+
+  /* Status colours (functional, AA on ice) */
+  --color-success: #0f7b3f;
+  --color-error: #b42318;
+  --color-warning: #8a5a00;
+
+  /* Fonts */
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-sans: "Commissioner", system-ui, sans-serif;
+  --font-mono: "Azeret Mono", ui-monospace, monospace;
+
+  /* Fluid type: scales smoothly from 360px phones to large desktops */
+  --text-hero: clamp(3rem, 7.6vw, 7rem);
+  --text-hero--line-height: 0.86;
+  --text-section: clamp(2rem, 4.5vw, 3.5rem);
+  --text-section--line-height: 0.95;
+  --text-title: clamp(1.25rem, 2vw, 1.5rem);
+  --text-title--line-height: 1.2;
+
+  --radius-card: 1rem;
+  --shadow-card: 0 10px 30px rgb(5 15 42 / 0.08);
+  --shadow-lift: 0 16px 40px rgb(5 15 42 / 0.16);
+  --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Page container: full width on phones, capped on large screens */
+@utility container-page {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+/* Vertical section spacing that scales with the screen */
+@utility section-space {
+  padding-block: clamp(3rem, 8vw, 6rem);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply bg-ice font-sans text-navy antialiased;
+    font-size: 1rem;
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    @apply bg-lavender text-navy;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-navy);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  /* On dark sections, add the "dark" class to the section */
+  .dark :focus-visible {
+    outline-color: var(--color-sky);
+  }
+
+  /* 16px inputs stop iOS from zooming in on focus */
+  input, select, textarea {
+    font-size: 1rem;
+  }
+
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

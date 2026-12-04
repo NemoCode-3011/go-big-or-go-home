@@ -1,0 +1,28 @@
+import { Outlet, ScrollRestoration } from 'react-router-dom';
+import AnnouncementBar from './AnnouncementBar';
+import Footer from './Footer';
+import Navbar from './Navbar';
+
+// A layout route: the parts every store page shares.
+// <Outlet /> is the slot where the current page (Home, Cart, ...) renders.
+export default function StoreLayout() {
+  return (
+    <>
+      {/* Keyboard users can skip straight past the navigation */}
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-full bg-navy px-4 py-2 text-ice focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to content
+      </a>
+      <AnnouncementBar />
+      <Navbar />
+      <main id="main" className="min-h-[60svh]">
+        <Outlet />
+      </main>
+      <Footer />
+      {/* Scrolls to the top on new pages, and restores position when going Back */}
+      <ScrollRestoration />
+    </>
+  );
+}

@@ -1,0 +1,119 @@
+import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, Search, ShoppingBag, User } from 'lucide-react';
+import { NAV_LINKS } from '@/lib/constants';
+import Logo from './Logo';
+import MobileMenu from './MobileMenu';
+
+// Shared classes for the round 44px icon buttons (44px = minimum comfortable tap size).
+const iconBtn = 'relative grid size-11 place-items-center rounded-full hover:bg-navy/5';
+
+export default function Navbar() {
+  const { pathname } = useLocation(); // current URL path, e.g. "/cart"
+  const navigate = useNavigate(); // lets us change page from code
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const cartCount = 0; // replaced by the cart store in the Cart milestone
+
+  // Watch scroll position. The returned function is "cleanup": it runs when the
+  // component unmounts, so we don't leave a listener behind.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []); // [] = run once, after the first render
+
+  // Close the mobile menu whenever the page changes.
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]); // runs every time pathname changes
+
+  // Transparent only over the homepage hero, before scrolling.
+  const transparent = pathname === '/' && !scrolled;
+
+  function handleSearch(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault(); // stop the browser reloading the page
+    const q = new FormData(e.currentTarget).get('q')?.toString().trim();
+    if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
+  }
+
+  return (
+    <header
+      className={`sticky top-0 z-40 transition-colors duration-300 ${
+        transparent ? 'bg-transparent' : 'bg-ice/90 shadow-[0_1px_0_var(--color-line)] backdrop-blur-md'
+      }`}
+    >
+      <div className="container-page flex h-16 items-center gap-4 lg:h-20 lg:gap-8">
+        <Logo />
+
+        {/* Desktop links: hidden below 1024px (lg) */}
+        <nav aria-label="Main" className="hidden lg:ml-10 lg:block xl:ml-16">
+          <ul className="flex gap-7 text-[15px] font-semibold">
+            {NAV_LINKS.map((link) => (
+              <li key={link.to}>
+                <NavLink
+                  to={link.to}
+                  className={({ isActive }) =>
+                    `py-2 decoration-2 underline-offset-8 hover:underline ${isActive ? 'underline' : ''}`
+                  }
+                >
+                  {link.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <form
+          role="search"
+          onSubmit={handleSearch}
+          className="ml-auto hidden h-11 w-56 items-center rounded-full border border-line bg-white pr-1 pl-4 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-navy lg:flex xl:w-64"
+        >
+          <label htmlFor="nav-search" className="sr-only">
+            Search products
+          </label>
+          <input
+            id="nav-search"
+            name="q"
+            type="search"
+            placeholder="Search for gear…"
+            className="w-full bg-transparent outline-none placeholder:text-muted"
+          />
+          <button type="submit" aria-label="Search" className={iconBtn}>
+            <Search size={20} />
+          </button>
+        </form>
+
+        <div className="ml-auto flex items-center lg:ml-0">
+          <Link to="/search" aria-label="Search" className={`${iconBtn} lg:hidden`}>
+            <Search size={22} />
+          </Link>
+          <Link to="/account" aria-label="Account" className={iconBtn}>
+            <User size={22} />
+          </Link>
+          <Link to="/cart" aria-label={`Bag, ${cartCount} items`} className={iconBtn}>
+            <ShoppingBag size={22} />
+            {cartCount > 0 && (
+              <span className="absolute top-1 right-0.5 min-w-4 rounded-full bg-navy px-1 text-center font-mono text-[10px] leading-4 text-ice">
+                {cartCount}
+              </span>
+            )}
+          </Link>
+          <button
+            type="button"
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(true)}
+            className={`${iconBtn} lg:hidden`}
+          >
+            <Menu size={24} />
+          </button>
+        </div>
+      </div>
+
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+    </header>
+  );
+}
