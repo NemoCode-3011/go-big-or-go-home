@@ -5,6 +5,7 @@ import { queryClient } from "@/lib/queryClient";
 import StoreLayout from "@/components/layout/StoreLayout";
 import HomePage from "@/pages/HomePage";
 import RequireAuth from "@/components/auth/RequireAuth";
+import AuthLayout from "@/components/auth/AuthLayout";
 
 // Lazy loading: a page's code downloads only when someone visits it.
 // The type says: `load` returns a Promise of a module whose default export is a component.
@@ -37,11 +38,17 @@ const router = createBrowserRouter([
       { path: "cart", lazy: cartPage },
       { path: "checkout", lazy: comingSoon },
       { path: "checkout/result", lazy: comingSoon },
-      { path: "login", lazy: loginPage },
-      { path: "register", lazy: registerPage },
-      { path: "verify-email", lazy: verifyEmailPage },
-      { path: "forgot-password", lazy: forgotPasswordPage },
-      { path: "reset-password", lazy: resetPasswordPage },
+      {
+        // Shared background and card; only the form inside changes
+        element: <AuthLayout />,
+        children: [
+          { path: "login", lazy: loginPage },
+          { path: "register", lazy: registerPage },
+          { path: "verify-email", lazy: verifyEmailPage },
+          { path: "forgot-password", lazy: forgotPasswordPage },
+          { path: "reset-password", lazy: resetPasswordPage },
+        ],
+      },
       {
         // Everything inside needs a logged-in user
         element: <RequireAuth />,

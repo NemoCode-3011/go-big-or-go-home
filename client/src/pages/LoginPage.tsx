@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Lock, Mail } from 'lucide-react';
 import { apiPost } from '@/lib/api';
 import { useMe } from '@/hooks/useAuth';
 import type { User } from '@/types/auth';
@@ -23,7 +24,6 @@ export default function LoginPage() {
   const queryClient = useQueryClient();
   const { data: me } = useMe();
 
-  // Only allow local paths in ?next=, so nobody can send users to another site after login
   const raw = params.get('next');
   const next = raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : '/account';
 
@@ -40,25 +40,20 @@ export default function LoginPage() {
   if (me?.data) return <Navigate to={next} replace />;
 
   return (
-    <AuthCard
-      title="Welcome back"
-      subtitle="Sign in to your account."
-      footer={<>New here? <Link to="/register" className="font-semibold underline underline-offset-4">Create an account</Link></>}
-    >
-      <form onSubmit={handleSubmit((values) => login.mutate(values))} noValidate className="space-y-5">
+    <AuthCard title="Welcome back" subtitle="Sign in to pick up where you left off.">
+      {/* The class is added when an error appears, so the shake plays once per error */}
+      <form
+        onSubmit={handleSubmit((values) => login.mutate(values))}
+        noValidate
+        className={`space-y-5 ${login.isError ? 'animate-shake' : ''}`}
+      >
         {login.isError && <FormError message={login.error.message} />}
-        <TextField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
-        <TextField
-          label="Password"
-          type="password"
-          autoComplete="current-password"
-          error={errors.password?.message}
-          {...register('password')}
-        />
+        <TextField label="Email" type="email" icon={Mail} autoComplete="email" placeholder="you@example.com" error={errors.email?.message} {...register('email')} />
+        <TextField label="Password" type="password" icon={Lock} autoComplete="current-password" error={errors.password?.message} {...register('password')} />
         <p className="text-right text-sm">
-          <Link to="/forgot-password" className="underline underline-offset-4">Forgot password?</Link>
+          <Link to="/forgot-password" className="font-semibold underline underline-offset-4">Forgot password?</Link>
         </p>
-        <Button type="submit" loading={login.isPending} className="w-full">Sign in</Button>
+        <Button type="submit" arrow loading={login.isPending} className="w-full">Sign in</Button>
       </form>
     </AuthCard>
   );
