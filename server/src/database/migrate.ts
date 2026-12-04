@@ -1,0 +1,48 @@
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { pool } from './db';
+
+const MIGRATIONS_DIR = path.join(import.meta.dirname, 'migrations');
+
+// Runs every .sql file in migrations/ that hasn't run yet, in name order.
+async function migrate() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS migrations (
+      name TEXT PRIMARY KEY,
+      run_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )
+  `);
+
+  const { rows } = await pool.query<{ name: string }>('SELECT name FROM migrations');
+  const alreadyRun = new Set(rows.map((row) => row.name));
+
+  const files = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith('.sql')).sort();
+
+  for (const file of files) {
+    if (alreadyRun.has(file)) continue;
+
+    const sql = await readFile(path.join(MIGRATIONS_DIR, file), 'utf8');
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query(sql);
+      await client.query('INSERT INTO migrations (name) VALUES ($1)', [file]);
+      await client.query('COMMIT');
+      console.log(`Applied ${file}`);
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release(); // give the connection back to the pool
+    }
+  }
+
+  console.log('Migrations up to date');
+}
+
+migrate()
+  .catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+  })
+  .finally(() => pool.end());

@@ -1,0 +1,25 @@
+{
+  "name": "gbgh-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon --watch src --ext ts,sql --exec tsx src/server.ts",
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc",
+    "migrate": "tsx src/database/migrate.ts",
+    "seed": "tsx src/database/seed.ts"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "nodemon": "^3.1.14",
+    "typescript": "^7.0.2"
+  }
+}
