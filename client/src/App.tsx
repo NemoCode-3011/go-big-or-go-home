@@ -15,6 +15,7 @@ function page(load: () => Promise<{ default: ComponentType }>) {
 const comingSoon = page(() => import("@/pages/ComingSoonPage"));
 const categoryPage = page(() => import("@/pages/CategoryPage"));
 const productPage = page(() => import("@/pages/ProductPage"));
+const cartPage = page(() => import('@/pages/CartPage'));
 
 const router = createBrowserRouter([
   {
@@ -27,7 +28,7 @@ const router = createBrowserRouter([
       { path: "p/:product", lazy: productPage },
       { path: "search", lazy: comingSoon },
       { path: "build", lazy: comingSoon },
-      { path: "cart", lazy: comingSoon },
+      { path: 'cart', lazy: cartPage },
       { path: "checkout", lazy: comingSoon },
       { path: "checkout/result", lazy: comingSoon },
       { path: "login", lazy: comingSoon },

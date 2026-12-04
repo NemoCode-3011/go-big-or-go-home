@@ -1,28 +1,33 @@
-import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Search, ShoppingBag, User } from 'lucide-react';
-import { NAV_LINKS } from '@/lib/constants';
-import Logo from './Logo';
-import MobileMenu from './MobileMenu';
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Menu, Search, ShoppingBag, User } from "lucide-react";
+import { NAV_LINKS } from "@/lib/constants";
+import Logo from "./Logo";
+import MobileMenu from "./MobileMenu";
+import { useCart } from "@/store/cart";
 
 // Shared classes for the round 44px icon buttons (44px = minimum comfortable tap size).
-const iconBtn = 'relative grid size-11 place-items-center rounded-full hover:bg-navy/5';
+const iconBtn =
+  "relative grid size-11 place-items-center rounded-full hover:bg-navy/5";
 
 export default function Navbar() {
   const { pathname } = useLocation(); // current URL path, e.g. "/cart"
   const navigate = useNavigate(); // lets us change page from code
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const cartCount = 0; // replaced by the cart store in the Cart milestone
+  // A selector: Navbar re-renders only when this number changes, not on every cart update
+  const cartCount = useCart((s) =>
+    s.items.reduce((sum, item) => sum + item.quantity, 0),
+  );
 
   // Watch scroll position. The returned function is "cleanup": it runs when the
   // component unmounts, so we don't leave a listener behind.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []); // [] = run once, after the first render
 
   // Close the mobile menu whenever the page changes.
@@ -31,18 +36,20 @@ export default function Navbar() {
   }, [pathname]); // runs every time pathname changes
 
   // Transparent only over the homepage hero, before scrolling.
-  const transparent = pathname === '/' && !scrolled;
+  const transparent = pathname === "/" && !scrolled;
 
   function handleSearch(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); // stop the browser reloading the page
-    const q = new FormData(e.currentTarget).get('q')?.toString().trim();
+    const q = new FormData(e.currentTarget).get("q")?.toString().trim();
     if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
   }
 
   return (
     <header
       className={`sticky top-0 z-40 transition-colors duration-300 ${
-        transparent ? 'bg-transparent' : 'bg-ice/90 shadow-[0_1px_0_var(--color-line)] backdrop-blur-md'
+        transparent
+          ? "bg-transparent"
+          : "bg-ice/90 shadow-[0_1px_0_var(--color-line)] backdrop-blur-md"
       }`}
     >
       <div className="container-page flex h-16 items-center gap-4 lg:h-20 lg:gap-8">
@@ -56,7 +63,7 @@ export default function Navbar() {
                 <NavLink
                   to={link.to}
                   className={({ isActive }) =>
-                    `py-2 decoration-2 underline-offset-8 hover:underline ${isActive ? 'underline' : ''}`
+                    `py-2 decoration-2 underline-offset-8 hover:underline ${isActive ? "underline" : ""}`
                   }
                 >
                   {link.label}
@@ -87,13 +94,21 @@ export default function Navbar() {
         </form>
 
         <div className="ml-auto flex items-center lg:ml-0">
-          <Link to="/search" aria-label="Search" className={`${iconBtn} lg:hidden`}>
+          <Link
+            to="/search"
+            aria-label="Search"
+            className={`${iconBtn} lg:hidden`}
+          >
             <Search size={22} />
           </Link>
           <Link to="/account" aria-label="Account" className={iconBtn}>
             <User size={22} />
           </Link>
-          <Link to="/cart" aria-label={`Bag, ${cartCount} items`} className={iconBtn}>
+          <Link
+            to="/cart"
+            aria-label={`Bag, ${cartCount} items`}
+            className={iconBtn}
+          >
             <ShoppingBag size={22} />
             {cartCount > 0 && (
               <span className="absolute top-1 right-0.5 min-w-4 rounded-full bg-navy px-1 text-center font-mono text-[10px] leading-4 text-ice">

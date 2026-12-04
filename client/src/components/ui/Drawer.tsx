@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
-import type { ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { useEffect, useRef } from "react";
+import type { ReactNode } from "react";
+import { X } from "lucide-react";
 
 type DrawerProps = {
   open: boolean;
@@ -10,7 +10,13 @@ type DrawerProps = {
   footer?: ReactNode; // optional bottom bar, e.g. "Show 9 results"
 };
 
-export default function Drawer({ open, onClose, title, children, footer }: DrawerProps) {
+export default function Drawer({
+  open,
+  onClose,
+  title,
+  children,
+  footer,
+}: DrawerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -18,9 +24,9 @@ export default function Drawer({ open, onClose, title, children, footer }: Drawe
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
-    document.documentElement.style.overflow = open ? 'hidden' : '';
+    document.documentElement.style.overflow = open ? "hidden" : "";
     return () => {
-      document.documentElement.style.overflow = '';
+      document.documentElement.style.overflow = "";
     };
   }, [open]);
 
@@ -29,7 +35,7 @@ export default function Drawer({ open, onClose, title, children, footer }: Drawe
       ref={dialogRef}
       onClose={onClose}
       aria-label={title}
-      className="m-0 h-dvh max-h-none w-full max-w-none bg-ice text-navy backdrop:bg-navy/50"
+      className="m-0 h-dvh max-h-none w-full max-w-none bg-ice text-navy backdrop:bg-navy/50 sm:ml-auto sm:max-w-md"
     >
       <div className="flex h-full flex-col">
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-5">
@@ -44,7 +50,9 @@ export default function Drawer({ open, onClose, title, children, footer }: Drawe
           </button>
         </div>
         <div className="flex-1 overflow-y-auto px-5 py-6">{children}</div>
-        {footer && <div className="shrink-0 border-t border-line p-4">{footer}</div>}
+        {footer && (
+          <div className="shrink-0 border-t border-line p-4">{footer}</div>
+        )}
       </div>
     </dialog>
   );

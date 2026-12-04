@@ -2,6 +2,7 @@ import { Outlet, ScrollRestoration } from 'react-router-dom';
 import AnnouncementBar from './AnnouncementBar';
 import Footer from './Footer';
 import Navbar from './Navbar';
+import CartDrawer from '@/components/cart/CartDrawer';
 
 // A layout route: the parts every store page shares.
 // <Outlet /> is the slot where the current page (Home, Cart, ...) renders.
@@ -21,7 +22,7 @@ export default function StoreLayout() {
         <Outlet />
       </main>
       <Footer />
-      {/* Scrolls to the top on new pages, and restores position when going Back */}
+      <CartDrawer />
       <ScrollRestoration />
     </>
   );

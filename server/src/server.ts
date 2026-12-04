@@ -3,6 +3,7 @@ import { env } from "./config/env";
 import { pool } from "./database/db";
 import categoryRoutes from "./routes/category.routes";
 import productRoutes from "./routes/product.routes";
+import cartRoutes from './routes/cart.routes';
 import { errorHandler, notFound } from "./middleware/errorHandler";
 
 const app = express();
@@ -16,6 +17,7 @@ app.get("/api/health", async (_req, res) => {
 
 app.use("/api/v1/categories", categoryRoutes);
 app.use("/api/v1/products", productRoutes);
+app.use('/api/v1/cart', cartRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
