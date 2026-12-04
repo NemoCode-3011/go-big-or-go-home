@@ -1,25 +1,50 @@
 import axios from 'axios';
 
-// One configured instance for the whole app
 export const api = axios.create({ baseURL: '/api/v1', timeout: 15000 });
 
-// An Error that also carries the HTTP status, so pages can tell a 404 from a crash.
+export type FieldError = { field: string; message: string };
+
 export class ApiError extends Error {
   status: number;
+  code: string;
+  details: FieldError[];
 
-  constructor(status: number, message: string) {
+  constructor(status: number, code: string, message: string, details: FieldError[] = []) {
     super(message);
     this.status = status;
+    this.code = code;
+    this.details = details;
   }
 }
 
-// Turn axios errors into our ApiError with the server's message
+function readCookie(name: string): string | undefined {
+  return document.cookie
+    .split('; ')
+    .find((part) => part.startsWith(`${name}=`))
+    ?.slice(name.length + 1);
+}
+
+// Before every write request: make sure i have a CSRF cookie, then copy it into the header
+api.interceptors.request.use(async (config) => {
+  if (config.method && config.method.toLowerCase() !== 'get') {
+    if (!readCookie('csrf')) await axios.get('/api/v1/csrf');
+    config.headers.set('X-CSRF-Token', readCookie('csrf') ?? '');
+  }
+  return config;
+});
+
+// Turn every failed response into ApiError
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    const status = error.response?.status ?? 0;
-    const message = error.response?.data?.error?.message ?? 'Something went wrong';
-    return Promise.reject(new ApiError(status, message));
+    const res = error.response;
+    if (!res) {
+      return Promise.reject(new ApiError(0, 'NETWORK_ERROR', 'Can’t reach the server. Check your connection.'));
+    }
+    const e = res.data?.error;
+    return Promise.reject(
+      new ApiError(res.status, e?.code ?? 'UNKNOWN', e?.message ?? 'Something went wrong', e?.details ?? []),
+    );
   },
 );
 
@@ -30,7 +55,7 @@ export async function apiGet<T>(path: string, params: Params = {}): Promise<T> {
   return data;
 }
 
-export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+export async function apiPost<T>(path: string, body: unknown = {}): Promise<T> {
   const { data } = await api.post<T>(path, body);
   return data;
 }

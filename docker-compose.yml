@@ -13,6 +13,11 @@ services:
   image: redis:alpine
   ports:
    - "6380:6379"
+ mailpit:
+  image: axllent/mailpit
+  ports:
+   - "8025:8025"
+   - "1025:1025"
 
 volumes:
   postgres_data:

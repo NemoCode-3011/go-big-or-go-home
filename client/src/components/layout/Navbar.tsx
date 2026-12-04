@@ -6,6 +6,7 @@ import { NAV_LINKS } from "@/lib/constants";
 import Logo from "./Logo";
 import MobileMenu from "./MobileMenu";
 import { useCart } from "@/store/cart";
+import { useMe } from "@/hooks/useAuth";
 
 // Shared classes for the round 44px icon buttons (44px = minimum comfortable tap size).
 const iconBtn =
@@ -20,9 +21,9 @@ export default function Navbar() {
   const cartCount = useCart((s) =>
     s.items.reduce((sum, item) => sum + item.quantity, 0),
   );
+  const { data: me } = useMe();
+  const user = me?.data;
 
-  // Watch scroll position. The returned function is "cleanup": it runs when the
-  // component unmounts, so we don't leave a listener behind.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
@@ -101,8 +102,18 @@ export default function Navbar() {
           >
             <Search size={22} />
           </Link>
-          <Link to="/account" aria-label="Account" className={iconBtn}>
-            <User size={22} />
+          <Link
+            to="/account"
+            aria-label={user ? `Your account, ${user.firstName}` : "Sign in"}
+            className={iconBtn}
+          >
+            {user ? (
+              <span className="grid size-8 place-items-center rounded-full bg-navy text-sm font-semibold text-ice">
+                {user.firstName.charAt(0).toUpperCase()}
+              </span>
+            ) : (
+              <User size={22} />
+            )}
           </Link>
           <Link
             to="/cart"

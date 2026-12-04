@@ -1,4 +1,4 @@
-import 'dotenv/config'; // loads .env into process.env
+import 'dotenv/config';
 
 function required(name: string): string {
   const value = process.env[name];
@@ -7,6 +7,16 @@ function required(name: string): string {
 }
 
 export const env = {
+  isProduction: process.env.NODE_ENV === 'production',
   port: Number(process.env.PORT ?? 4000),
   databaseUrl: required('DATABASE_URL'),
+  redisUrl: required('REDIS_URL'),
+  appUrl: required('APP_URL'), // used to build links in emails
+  smtp: {
+    host: required('SMTP_HOST'),
+    port: Number(process.env.SMTP_PORT ?? 1025),
+    user: process.env.SMTP_USER ?? '',
+    pass: process.env.SMTP_PASS ?? '',
+  },
+  mailFrom: required('MAIL_FROM'),
 };
