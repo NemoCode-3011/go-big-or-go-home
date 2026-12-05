@@ -100,16 +100,7 @@ const ATTRIBUTES = [
   { slug: "material", name: "Material", type: "text" },
 ];
 
-const BRANDS = [
-  "Sony",
-  "Microsoft",
-  "Nintendo",
-  "ASUS",
-  "Logitech",
-  "Secretlab",
-  "HyperWave",
-  "GBGH Builds",
-];
+const BRANDS = ["GBGH Builds"];
 const OPTION_TYPES = ["Edition", "Colour", "Platform", "Configuration", "Size"];
 
 type SeedVariant = {
@@ -132,108 +123,11 @@ type SeedProduct = {
 
 const PRODUCTS: SeedProduct[] = [
   {
-    name: "PlayStation 5 Slim",
-    category: "consoles-handhelds",
-    subcategory: "Home Consoles",
-    brand: "Sony",
-    image: "ps5-slim.webp",
-    description: "Slimmer PS5 with 1TB storage and fast loading.",
-    specs: { platform: "PS5", storage_gb: 1000 },
-    variants: [
-      {
-        sku: "PS5-SLIM-DISC",
-        name: "Disc Edition",
-        price: 1_150_000,
-        stock: 8,
-        options: { Edition: "Disc" },
-      },
-      {
-        sku: "PS5-SLIM-DIGITAL",
-        name: "Digital Edition",
-        price: 1_000_000,
-        stock: 5,
-        options: { Edition: "Digital" },
-      },
-    ],
-  },
-  {
-    name: "Nintendo Switch OLED",
-    category: "consoles-handhelds",
-    subcategory: "Handhelds",
-    brand: "Nintendo",
-    image: "switch-oled.webp",
-    description: "Play at home or on the go with a vivid 7-inch OLED screen.",
-    specs: { platform: "Nintendo Switch", storage_gb: 64 },
-    variants: [
-      {
-        sku: "SWITCH-OLED-NEON",
-        name: "Neon Blue/Red",
-        price: 520_000,
-        stock: 6,
-        options: { Colour: "Neon Blue/Red" },
-      },
-      {
-        sku: "SWITCH-OLED-WHITE",
-        name: "White",
-        price: 520_000,
-        stock: 4,
-        options: { Colour: "White" },
-      },
-    ],
-  },
-  {
-    name: "Astral Rift",
-    category: "video-games",
-    subcategory: "PlayStation Games",
-    image: "astral-rift.webp",
-    description: "Step through the rift in this open-world space adventure.",
-    specs: { platform: "PS5", genre: "Action Adventure", age_rating: "Teen" },
-    variants: [
-      {
-        sku: "GAME-ASTRAL-RIFT-PS5",
-        name: "Standard Edition",
-        price: 85_000,
-        stock: 20,
-      },
-    ],
-  },
-  {
-    name: "DualSense Wireless Controller",
-    category: "controllers",
-    subcategory: "Console Controllers",
-    brand: "Sony",
-    image: "dualsense-white.webp",
-    description: "Haptic feedback and adaptive triggers for PS5.",
-    specs: { compatible_platforms: ["PS5", "PC"], connection: "Wireless" },
-    variants: [
-      {
-        sku: "DS-WHITE",
-        name: "White",
-        price: 120_000,
-        stock: 15,
-        options: { Colour: "White" },
-      },
-      {
-        sku: "DS-BLACK",
-        name: "Midnight Black",
-        price: 120_000,
-        stock: 3,
-        options: { Colour: "Midnight Black" },
-      }, // low stock
-      {
-        sku: "DS-RED",
-        name: "Cosmic Red",
-        price: 125_000,
-        stock: 0,
-        options: { Colour: "Cosmic Red" },
-      }, // out of stock
-    ],
-  },
-  {
     name: "Vanguard Gaming PC",
     category: "gaming-pcs-components",
     subcategory: "Prebuilt PCs",
-    brand: "GBGH Builds",
+     brand: "GBGH Builds",
+    image: "vanguard.webp",
     description: "Ready-to-play desktop tuned for 1440p gaming.",
     specs: {
       cpu_model: "AMD Ryzen 7 7800X3D",
@@ -258,86 +152,7 @@ const PRODUCTS: SeedProduct[] = [
       },
     ],
   },
-  {
-    name: "ASUS Dual GeForce RTX 4070 Super",
-    category: "gaming-pcs-components",
-    subcategory: "Graphics Cards",
-    brand: "ASUS",
-    description: "Compact dual-fan RTX 4070 Super with 12GB GDDR6X.",
-    specs: { vram_gb: 12, gpu_length_mm: 267, tdp_w: 220 },
-    variants: [
-      {
-        sku: "GPU-ASUS-4070S-DUAL",
-        name: "Standard",
-        price: 1_250_000,
-        stock: 6,
-      },
-    ],
-  },
-  {
-    name: "Nova Wireless Gaming Headset",
-    category: "gaming-peripherals",
-    subcategory: "Headsets",
-    brand: "HyperWave",
-    image: "nova-headset.webp",
-    description:
-      "Lightweight wireless headset with a detachable mic and 40-hour battery.",
-    specs: {
-      connection: "Wireless",
-      compatible_platforms: ["PS5", "PC", "Nintendo Switch"],
-    },
-    variants: [
-      {
-        sku: "HS-NOVA-WHITE",
-        name: "Frost White",
-        price: 145_000,
-        stock: 9,
-        options: { Colour: "Frost White" },
-      },
-    ],
-  },
-  {
-    name: 'ROG Swift 27" OLED Gaming Monitor',
-    category: "gaming-peripherals",
-    subcategory: "Monitors",
-    brand: "ASUS",
-    description: "27-inch 1440p OLED at 240Hz.",
-    specs: {
-      refresh_rate_hz: 240,
-      resolution: "2560 x 1440",
-      panel_type: "OLED",
-      screen_size_in: 27,
-    },
-    variants: [
-      { sku: "MON-ROG-27-OLED", name: "Standard", price: 780_000, stock: 5 },
-    ],
-  },
-  {
-    name: "Secretlab Titan Evo Gaming Chair",
-    category: "gaming-accessories",
-    subcategory: "Chairs",
-    brand: "Secretlab",
-    description: "Ergonomic chair with built-in lumbar support.",
-    specs: { max_load_kg: 130, material: "Hybrid leatherette" },
-    variants: [
-      {
-        sku: "CHAIR-TITAN-BLACK",
-        name: "Black",
-        price: 520_000,
-        stock: 7,
-        options: { Colour: "Black" },
-      },
-      {
-        sku: "CHAIR-TITAN-WHITE",
-        name: "Frost White",
-        price: 540_000,
-        stock: 2,
-        options: { Colour: "Frost White" },
-      },
-    ],
-  },
 ];
-
 // ---------- Helper ----------
 
 // Inserts one row and returns it. $1, $2… are parameters: pg sends the values
@@ -365,7 +180,7 @@ async function seed() {
 
     // Start clean every time, so the seed can be re-run safely
     await client.query(
-      'TRUNCATE categories, brands, option_types, attributes, collections, currencies, delivery_zones, discounts, orders RESTART IDENTITY CASCADE',
+      "TRUNCATE categories, brands, option_types, attributes, collections, currencies, delivery_zones, discounts, orders RESTART IDENTITY CASCADE",
     );
 
     const categoryIds = new Map<string, number>();
@@ -425,8 +240,6 @@ async function seed() {
       optionTypeIds.set(name, row.id);
     }
 
-    const productIds: number[] = [];
-
     for (const p of PRODUCTS) {
       const product = await insert(client, "products", {
         category_id: categoryIds.get(p.category),
@@ -437,7 +250,6 @@ async function seed() {
         description: p.description,
         status: "published",
       });
-      productIds.push(product.id);
 
       if (p.image) {
         await insert(client, "product_images", {
@@ -489,23 +301,7 @@ async function seed() {
         }
       }
     }
-
-    // A "Featured" collection for the homepage
-    const featured = await insert(client, "collections", {
-      name: "Featured",
-      slug: "featured",
-    });
-    for (const [i, productId] of [
-      productIds[0],
-      productIds[3],
-      productIds[6],
-    ].entries()) {
-      await insert(client, "collection_products", {
-        collection_id: featured.id,
-        product_id: productId,
-        display_order: i,
-      });
-    }
+   
 
     // ---------- Checkout settings (sample values; real ones are set in the admin later) ----------
 

@@ -8,7 +8,9 @@
     "typecheck": "tsc",
     "migrate": "tsx src/database/migrate.ts",
     "seed": "tsx src/database/seed.ts",
-    "jobs": "tsx src/jobs.ts"
+    "jobs": "tsx src/jobs.ts",
+    "check:sources": "tsx --env-file=.env src/database/check-sources.ts",
+    "import": "tsx --env-file=.env src/database/import/run.ts"
   },
   "dependencies": {
     "argon2": "^0.45.2",
