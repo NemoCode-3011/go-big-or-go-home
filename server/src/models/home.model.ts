@@ -1,5 +1,5 @@
 import { pool } from '../database/db';
-import { PRIMARY_IMAGE_JOIN, PRODUCT_JOINS, SUMMARY_COLUMNS, type ProductSummary } from './product.model';
+import { CARD_JOINS, PRODUCT_JOINS, SUMMARY_COLUMNS, oneCardPerGame, toSummary } from './product.model';
 
 // How each Trending tab matches products. Games store their platform as "PS5", "Xbox Series X|S",
 // "Nintendo Switch 2" and so on; accessories list them under compatible platforms.
@@ -54,7 +54,8 @@ export async function findTrending(platform: PlatformKey | null, limit = 8) {
       )`;
   }
 
-  const { rows } = await pool.query<ProductSummary>(
+  const order = `sold_qty DESC NULLS LAST, featured_order NULLS LAST, "createdAt" DESC`;
+  const { rows } = await pool.query(
     `
     WITH sold AS (
       SELECT v.product_id, SUM(oi.quantity) AS qty
@@ -72,54 +73,61 @@ export async function findTrending(platform: PlatformKey | null, limit = 8) {
       JOIN collections col ON col.id = cp.collection_id
       WHERE col.slug = 'featured'
     )
-    SELECT ${SUMMARY_COLUMNS}
-    ${PRODUCT_JOINS}
-    ${PRIMARY_IMAGE_JOIN}
-    LEFT JOIN sold ON sold.product_id = p.id
-    LEFT JOIN featured f ON f.product_id = p.id
-    WHERE p.status = 'published'
-      AND stock.availability <> 'out_of_stock'
-      ${platformFilter}
-    ORDER BY sold.qty DESC NULLS LAST, f.display_order NULLS LAST, p.created_at DESC, p.id
+    SELECT * FROM (${oneCardPerGame(
+      `SELECT ${SUMMARY_COLUMNS}, sold.qty AS sold_qty, f.display_order AS featured_order
+       ${PRODUCT_JOINS}
+       ${CARD_JOINS}
+       LEFT JOIN sold ON sold.product_id = p.id
+       LEFT JOIN featured f ON f.product_id = p.id
+       WHERE p.status = 'published' AND stock.availability <> 'out_of_stock' ${platformFilter}`,
+      order,
+    )}) x
+    ORDER BY ${order}, id
     LIMIT $1
     `,
     params,
   );
-  return rows;
+  return rows.map(toSummary);
 }
 
 // Biggest percentage off first. Only in-stock items, since a deal you can't buy is just annoying.
 export async function findDeals(limit = 12) {
-  const { rows } = await pool.query<ProductSummary>(
+  const order = `"minPriceKobo"::numeric / "compareAtPriceKobo"`;
+  const { rows } = await pool.query(
     `
-    SELECT ${SUMMARY_COLUMNS}
-    ${PRODUCT_JOINS}
-    ${PRIMARY_IMAGE_JOIN}
-    WHERE p.status = 'published'
-      AND price.compare_at > price.min_price
-      AND stock.availability <> 'out_of_stock'
-    ORDER BY price.min_price::numeric / price.compare_at, p.id
+    SELECT * FROM (${oneCardPerGame(
+      `SELECT ${SUMMARY_COLUMNS} ${PRODUCT_JOINS} ${CARD_JOINS}
+       WHERE p.status = 'published'
+         AND price.compare_at > price.min_price
+         AND stock.availability <> 'out_of_stock'`,
+      order,
+    )}) x
+    ORDER BY ${order}, id
     LIMIT $1
     `,
     [limit],
   );
-  return rows;
+  return rows.map(toSummary);
 }
 
 // A collection's products in the order the collection sets.
 export async function findCollectionProducts(slug: string, limit = 12) {
-  const { rows } = await pool.query<ProductSummary>(
+  const order = `col_order`;
+  const { rows } = await pool.query(
     `
-    SELECT ${SUMMARY_COLUMNS}
-    ${PRODUCT_JOINS}
-    ${PRIMARY_IMAGE_JOIN}
-    JOIN collection_products cp ON cp.product_id = p.id
-    JOIN collections col ON col.id = cp.collection_id AND col.slug = $1 AND col.is_active
-    WHERE p.status = 'published'
-    ORDER BY cp.display_order
+    SELECT * FROM (${oneCardPerGame(
+      `SELECT ${SUMMARY_COLUMNS}, cp.display_order AS col_order
+       ${PRODUCT_JOINS}
+       ${CARD_JOINS}
+       JOIN collection_products cp ON cp.product_id = p.id
+       JOIN collections col ON col.id = cp.collection_id AND col.slug = $1 AND col.is_active
+       WHERE p.status = 'published'`,
+      order,
+    )}) x
+    ORDER BY ${order}, id
     LIMIT $2
     `,
     [slug, limit],
   );
-  return rows;
+  return rows.map(toSummary);
 }

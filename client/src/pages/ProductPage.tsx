@@ -10,6 +10,7 @@ import ProductImage from "@/components/catalogue/ProductImage";
 import ErrorState from "@/components/ui/ErrorState";
 import NotFoundPage from "./NotFoundPage";
 import { useCart } from "@/store/cart";
+import { gameTitle, shortPlatform } from "@/lib/platforms";
 
 export default function ProductPage() {
   const { product: slug = "" } = useParams();
@@ -81,6 +82,8 @@ function ProductView({ product }: ProductViewProps) {
   }
 
   const outOfStock = variant.availability === "out_of_stock";
+  // Games only have wide screenshots; everything else is a product photo on white
+  const isGame = product.category.slug === "video-games";
 
   return (
     <div className="container-page pt-6 pb-28 lg:pt-10 lg:pb-16">
@@ -118,17 +121,21 @@ function ProductView({ product }: ProductViewProps) {
 
       <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-14">
         {/* Gallery */}
-        <div>
-          <div className="aspect-square overflow-hidden rounded-card bg-surface">
+        <div className="min-w-0">
+          <div
+            className={`overflow-hidden rounded-card bg-surface ${isGame ? "aspect-[16/10]" : "aspect-square"}`}
+          >
             <ProductImage
               src={mainImage?.url ?? null}
               alt={mainImage?.alt ?? product.name}
               eager
-              className="size-full p-8"
+              fit={isGame ? "cover" : "contain"}
+              className={`size-full ${isGame ? "" : "p-8"}`}
             />
           </div>
           {images.length > 1 && (
-            <div className="mt-3 flex gap-3">
+            // Scrolls sideways when there are more thumbnails than fit, instead of pushing off the page
+            <div className="mt-3 flex gap-3 overflow-x-auto pb-1 [scrollbar-width:thin]">
               {images.map((img, i) => (
                 <button
                   key={img.id}
@@ -136,12 +143,13 @@ function ProductView({ product }: ProductViewProps) {
                   onClick={() => setActiveImage(i)}
                   aria-label={`Show image ${i + 1}`}
                   aria-current={i === activeImage}
-                  className={`size-20 overflow-hidden rounded-xl border-2 bg-surface ${i === activeImage ? "border-navy" : "border-transparent"}`}
+                  className={`size-20 shrink-0 overflow-hidden rounded-xl border-2 bg-surface ${i === activeImage ? "border-navy" : "border-transparent"}`}
                 >
                   <ProductImage
                     src={img.url}
                     alt=""
-                    className="size-full p-2"
+                    fit={isGame ? "cover" : "contain"}
+                    className={`size-full ${isGame ? "" : "p-2"}`}
                   />
                 </button>
               ))}
@@ -156,8 +164,10 @@ function ProductView({ product }: ProductViewProps) {
               {product.brand}
             </p>
           )}
-          <h1 className="mt-2 font-display text-[clamp(2.25rem,4.5vw,3.5rem)] leading-[0.95] font-black uppercase italic">
-            {product.name}
+          <h1 className="mt-2 font-display text-[clamp(2.25rem,4.5vw,3.5rem)] leading-[0.95] font-black uppercase italic break-words">
+            {product.platformVersions.length > 0
+              ? gameTitle(product.name)
+              : product.name}
           </h1>
 
           <div className="mt-5 space-y-2">
@@ -169,6 +179,39 @@ function ProductView({ product }: ProductViewProps) {
             <AvailabilityBadge availability={variant.availability} />
           </div>
 
+          {/* Each platform is its own listing; switching takes you to that version's page */}
+          {product.platformVersions.length > 1 && (
+            <fieldset className="mt-7">
+              <legend className="text-sm">
+                <span className="font-semibold">Platform:</span>{" "}
+                {
+                  product.platformVersions.find((v) => v.slug === product.slug)
+                    ?.label
+                }
+              </legend>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {product.platformVersions.map((v) => {
+                  const current = v.slug === product.slug;
+                  return (
+                    <Link
+                      key={v.slug}
+                      to={`/p/${v.slug}`}
+                      replace
+                      aria-current={current ? "page" : undefined}
+                      className={`inline-flex min-h-11 items-center rounded-full border-2 px-4 text-sm font-semibold ${
+                        current
+                          ? "border-navy bg-navy text-ice"
+                          : "border-line bg-white hover:border-navy"
+                      }`}
+                    >
+                      {shortPlatform(v.label)}
+                    </Link>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+
           {optionTypes.map((type) => {
             // Unique values for this option, e.g. ['White', 'Midnight Black', 'Cosmic Red']
             const values = [
@@ -176,6 +219,7 @@ function ProductView({ product }: ProductViewProps) {
                 product.variants.map((v) => v.options[type]).filter(Boolean),
               ),
             ];
+            if (values.length < 2) return null; // nothing to choose between
             return (
               <fieldset key={type} className="mt-7">
                 <legend className="text-sm">
@@ -218,7 +262,9 @@ function ProductView({ product }: ProductViewProps) {
           />
 
           {product.description && (
-            <p className="mt-8 max-w-prose text-muted">{product.description}</p>
+            <p className="mt-8 max-w-prose whitespace-pre-line text-muted">
+              {product.description}
+            </p>
           )}
 
           {product.specs.length > 0 && (
@@ -253,7 +299,11 @@ function ProductView({ product }: ProductViewProps) {
           kobo={variant.priceKobo}
           compareAtKobo={variant.compareAtPriceKobo}
         />
-        <AddToBagButton disabled={outOfStock} className="flex flex-1" onAdd={() => addToCart(variant.id, variant.priceKobo)} />
+        <AddToBagButton
+          disabled={outOfStock}
+          className="flex flex-1"
+          onAdd={() => addToCart(variant.id, variant.priceKobo)}
+        />
       </div>
     </div>
   );

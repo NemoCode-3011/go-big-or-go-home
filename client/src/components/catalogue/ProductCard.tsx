@@ -1,9 +1,9 @@
-import { Link } from 'react-router-dom';
-import type { ProductSummary } from '@/types/catalogue';
-import AvailabilityBadge from './AvailabilityBadge';
-import Price from './Price';
-import ProductImage from './ProductImage';
-
+import { Link } from "react-router-dom";
+import type { ProductSummary } from "@/types/catalogue";
+import AvailabilityBadge from "./AvailabilityBadge";
+import Price from "./Price";
+import ProductImage from "./ProductImage";
+import { gameTitle, shortPlatform } from "@/lib/platforms";
 type ProductCardProps = { product: ProductSummary };
 
 export default function ProductCard({ product }: ProductCardProps) {
@@ -19,13 +19,31 @@ export default function ProductCard({ product }: ProductCardProps) {
         <ProductImage
           src={product.imageUrl}
           alt={product.imageAlt ?? product.name}
-          fit={isGame ? 'cover' : 'contain'}
-          className={`size-full transition duration-300 group-hover:scale-105 ${isGame ? '' : 'p-4'}`}
+          fit={isGame ? "cover" : "contain"}
+          className={`size-full transition duration-300 group-hover:scale-105 ${isGame ? "" : "p-4"}`}
         />
       </div>
       <div className="mt-3 flex flex-1 flex-col gap-1 px-1 pb-1">
-        {product.brand && <p className="font-mono text-[11px] tracking-wider text-muted uppercase">{product.brand}</p>}
-        <h3 className="line-clamp-2 leading-snug font-semibold">{product.name}</h3>
+        {product.brand && (
+          <p className="font-mono text-[11px] tracking-wider text-muted uppercase">
+            {product.brand}
+          </p>
+        )}
+        <h3 className="line-clamp-2 leading-snug font-semibold">
+          {isGame ? gameTitle(product.name) : product.name}
+        </h3>
+        {product.platforms.length > 0 && (
+          <ul className="flex flex-wrap gap-1" aria-label="Platforms">
+            {product.platforms.map((p) => (
+              <li
+                key={p}
+                className="rounded-full border border-line px-2 py-0.5 text-[11px] font-semibold"
+              >
+                {shortPlatform(p)}
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="mt-auto space-y-1 pt-2">
           <Price
             kobo={product.minPriceKobo}

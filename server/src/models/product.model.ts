@@ -1,6 +1,6 @@
-import { pool } from "../database/db";
+import { pool } from '../database/db';
 
-export type Availability = "in_stock" | "low_stock" | "out_of_stock";
+export type Availability = 'in_stock' | 'low_stock' | 'out_of_stock';
 
 export type ProductSummary = {
   id: number;
@@ -13,13 +13,16 @@ export type ProductSummary = {
   imageUrl: string | null;
   imageAlt: string | null;
   availability: Availability;
+  platforms: string[]; // games only: every platform this game is sold on, e.g. ['PS5', 'Xbox Series X|S']
 };
 
+// Sorts use the column names the card query gives back, so they work both inside the
+// "one card per game" step and in the final ORDER BY.
 export const SORTS = {
-  recommended: `(stock.availability = 'out_of_stock'), p.created_at DESC`, // in-stock first
-  price_asc: "price.min_price ASC",
-  price_desc: "price.min_price DESC",
-  newest: "p.created_at DESC",
+  recommended: `(availability = 'out_of_stock'), "createdAt" DESC`, // in-stock first
+  price_asc: `"minPriceKobo" ASC`,
+  price_desc: `"minPriceKobo" DESC`,
+  newest: `"createdAt" DESC`,
 } as const;
 
 export type SortOption = keyof typeof SORTS;
@@ -64,7 +67,7 @@ function buildWhere(f: Partial<ProductFilters>) {
     where.push(`stock.availability <> 'out_of_stock'`);
   }
 
-  return { where: where.join(" AND "), params };
+  return { where: where.join(' AND '), params };
 }
 
 export const PRODUCT_JOINS = `
@@ -93,7 +96,11 @@ export const PRODUCT_JOINS = `
   ) stock ON true
 `;
 
-// Everything a product card needs. Used by the shop listing and the homepage, so cards look the same everywhere.
+// Games are imported once per platform ("1234:ps5", "1234:xbox"). The part before the colon
+// is the same RAWG game, so that's what ties the versions together. Everything else is its own group.
+const GROUP_KEY = `CASE WHEN p.source = 'rawg' THEN split_part(p.external_id, ':', 1) ELSE p.id::text END`;
+
+// Everything a product card needs, plus the bits used to group game versions.
 export const SUMMARY_COLUMNS = `
   p.id, p.name, p.slug,
   b.name AS brand,
@@ -102,54 +109,80 @@ export const SUMMARY_COLUMNS = `
   price.compare_at AS "compareAtPriceKobo",
   img.image_url AS "imageUrl",
   img.alt_text AS "imageAlt",
-  stock.availability`;
+  stock.availability,
+  p.created_at AS "createdAt",
+  ${GROUP_KEY} AS group_key,
+  plat.label AS platform`;
 
-// The product's main photo: the one marked primary, or the first one if none is.
-export const PRIMARY_IMAGE_JOIN = `
+// The card's main photo, and (for games) which platform this listing is for.
+export const CARD_JOINS = `
   LEFT JOIN LATERAL (
     SELECT image_url, alt_text FROM product_images
     WHERE product_id = p.id
     ORDER BY is_primary DESC, display_order
     LIMIT 1
-  ) img ON true`;
+  ) img ON true
+  LEFT JOIN LATERAL (
+    SELECT pav.text_value AS label
+    FROM product_attribute_values pav
+    JOIN attributes a ON a.id = pav.attribute_id AND a.slug = 'platform'
+    WHERE pav.product_id = p.id AND p.source = 'rawg'
+    LIMIT 1
+  ) plat ON true`;
+
+// Wraps a card query so each game shows up once: it keeps the version that ranks first in
+// `orderBy` and gives it the list of every platform the game is on.
+export function oneCardPerGame(cardQuery: string, orderBy: string) {
+  return `
+    SELECT * FROM (
+      SELECT x.*,
+        ROW_NUMBER() OVER (PARTITION BY group_key ORDER BY ${orderBy}, id) AS rn,
+        array_remove(array_agg(platform) OVER (PARTITION BY group_key), NULL) AS platforms
+      FROM (${cardQuery}) x
+    ) grouped
+    WHERE rn = 1`;
+}
+
+// Picks only the card fields out of a row, leaving the grouping helpers behind.
+export function toSummary(row: Record<string, unknown>): ProductSummary {
+  const r = row as ProductSummary;
+  return {
+    id: r.id,
+    name: r.name,
+    slug: r.slug,
+    brand: r.brand,
+    minPriceKobo: r.minPriceKobo,
+    maxPriceKobo: r.maxPriceKobo,
+    compareAtPriceKobo: r.compareAtPriceKobo,
+    imageUrl: r.imageUrl,
+    imageAlt: r.imageAlt,
+    availability: r.availability,
+    platforms: (r.platforms ?? []).sort(),
+  };
+}
 
 export async function findProducts(f: ProductFilters) {
   const { where, params } = buildWhere(f);
   params.push(f.limit, (f.page - 1) * f.limit);
+  const order = SORTS[f.sort];
 
-  const { rows } = await pool.query<ProductSummary & { totalCount: number }>(
+  const { rows } = await pool.query(
     `
-    SELECT ${SUMMARY_COLUMNS},
-      COUNT(*) OVER () AS "totalCount"  -- total matches before LIMIT, in the same query
-    ${PRODUCT_JOINS}
-    ${PRIMARY_IMAGE_JOIN}
-    WHERE ${where}
-    ORDER BY ${SORTS[f.sort]}, p.id
+    SELECT x.*, COUNT(*) OVER () AS "totalCount"  -- total cards before LIMIT, in the same query
+    FROM (${oneCardPerGame(`SELECT ${SUMMARY_COLUMNS} ${PRODUCT_JOINS} ${CARD_JOINS} WHERE ${where}`, order)}) x
+    ORDER BY ${order}, id
     LIMIT $${params.length - 1} OFFSET $${params.length}
     `,
     params,
   );
 
-  const total = rows[0]?.totalCount ?? 0;
-  const products: ProductSummary[] = rows.map(
-    ({ totalCount, ...product }) => product,
-  );
-  return { products, total };
+  return { products: rows.map(toSummary), total: Number(rows[0]?.totalCount ?? 0) };
 }
 
 // Brands that have products in the current category/subcategory (for the brand filter)
-export async function findBrandFacets(
-  f: Pick<ProductFilters, "category" | "subcategory">,
-) {
-  const { where, params } = buildWhere({
-    category: f.category,
-    subcategory: f.subcategory,
-  });
-  const { rows } = await pool.query<{
-    name: string;
-    slug: string;
-    count: number;
-  }>(
+export async function findBrandFacets(f: Pick<ProductFilters, 'category' | 'subcategory'>) {
+  const { where, params } = buildWhere({ category: f.category, subcategory: f.subcategory });
+  const { rows } = await pool.query<{ name: string; slug: string; count: number }>(
     `
     SELECT b.name, b.slug, COUNT(*)::int AS count
     ${PRODUCT_JOINS}
@@ -162,7 +195,7 @@ export async function findBrandFacets(
   return rows;
 }
 
-//details of the product
+// ---------- Product details ----------
 
 export type Variant = {
   id: number;
@@ -175,13 +208,9 @@ export type Variant = {
   options: Record<string, string>; // e.g. { Colour: 'White' }
 };
 
-export type ProductImage = {
-  id: number;
-  variantId: number | null;
-  url: string;
-  alt: string;
-};
+export type ProductImage = { id: number; variantId: number | null; url: string; alt: string };
 export type Spec = { name: string; unit: string | null; value: string };
+export type PlatformVersion = { label: string; slug: string };
 
 export type ProductDetail = {
   id: number;
@@ -194,16 +223,15 @@ export type ProductDetail = {
   variants: Variant[];
   images: ProductImage[];
   specs: Spec[];
+  platformVersions: PlatformVersion[]; // games: every platform version including this one. Empty otherwise.
 };
 
-export async function findProductBySlug(
-  slug: string,
-): Promise<ProductDetail | null> {
+export async function findProductBySlug(slug: string): Promise<ProductDetail | null> {
   const { rows } = await pool.query(
     `
     SELECT p.id, p.name, p.slug, p.description,
            b.name AS brand,
-           c.name AS "categoryName", c.slug AS "categorySlug",
+           c.id AS "categoryId", c.name AS "categoryName", c.slug AS "categorySlug",
            s.name AS "subcategoryName", s.slug AS "subcategorySlug"
     FROM products p
     JOIN categories c ON c.id = p.category_id
@@ -216,7 +244,7 @@ export async function findProductBySlug(
   const product = rows[0];
   if (!product) return null;
 
-  const [variants, images, specs] = await Promise.all([
+  const [variants, images, specs, versions] = await Promise.all([
     pool.query<Variant>(
       `
       SELECT v.id, v.sku, v.name,
@@ -262,7 +290,23 @@ export async function findProductBySlug(
       GROUP BY a.id, ca.display_order
       ORDER BY ca.display_order NULLS LAST
       `,
-      [product.id, await categoryIdFor(product.categorySlug)],
+      [product.id, product.categoryId],
+    ),
+    // The other platform versions of the same game (same RAWG id), including this one
+    pool.query<PlatformVersion>(
+      `
+      SELECT sib.slug, pav.text_value AS label
+      FROM products me
+      JOIN products sib
+        ON sib.source = 'rawg'
+       AND split_part(sib.external_id, ':', 1) = split_part(me.external_id, ':', 1)
+       AND sib.status = 'published'
+      JOIN product_attribute_values pav ON pav.product_id = sib.id
+      JOIN attributes a ON a.id = pav.attribute_id AND a.slug = 'platform'
+      WHERE me.id = $1 AND me.source = 'rawg'
+      ORDER BY label
+      `,
+      [product.id],
     ),
   ]);
 
@@ -273,19 +317,10 @@ export async function findProductBySlug(
     description: product.description,
     brand: product.brand,
     category: { name: product.categoryName, slug: product.categorySlug },
-    subcategory: product.subcategorySlug
-      ? { name: product.subcategoryName, slug: product.subcategorySlug }
-      : null,
+    subcategory: product.subcategorySlug ? { name: product.subcategoryName, slug: product.subcategorySlug } : null,
     variants: variants.rows,
     images: images.rows,
     specs: specs.rows,
+    platformVersions: versions.rows,
   };
-}
-
-async function categoryIdFor(slug: string): Promise<number> {
-  const { rows } = await pool.query<{ id: number }>(
-    "SELECT id FROM categories WHERE slug = $1",
-    [slug],
-  );
-  return rows[0].id;
 }

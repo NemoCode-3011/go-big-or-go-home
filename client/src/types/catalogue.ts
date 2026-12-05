@@ -1,4 +1,4 @@
-export type Availability = 'in_stock' | 'low_stock' | 'out_of_stock';
+export type Availability = "in_stock" | "low_stock" | "out_of_stock";
 
 export type Category = {
   id: number;
@@ -19,13 +19,20 @@ export type ProductSummary = {
   imageUrl: string | null;
   imageAlt: string | null;
   availability: Availability;
+  platforms: string[];
 };
 
 export type BrandFacet = { name: string; slug: string; count: number };
 
 export type ProductListResponse = {
   data: ProductSummary[];
-  meta: { page: number; limit: number; total: number; totalPages: number; brands: BrandFacet[] };
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    brands: BrandFacet[];
+  };
 };
 
 export type Variant = {
@@ -50,4 +57,20 @@ export type ProductDetail = {
   variants: Variant[];
   images: { id: number; variantId: number | null; url: string; alt: string }[];
   specs: { name: string; unit: string | null; value: string }[];
+  platformVersions: { label: string; slug: string }[];
+};
+
+export type HomeCategory = {
+  name: string;
+  slug: string;
+  imageUrl: string | null;
+};
+
+export type PlatformTab = "all" | "playstation" | "xbox" | "nintendo" | "pc";
+
+export type HomeData = {
+  categories: HomeCategory[];
+  trending: Record<PlatformTab, ProductSummary[]>;
+  deals: ProductSummary[];
+  newArrivals: ProductSummary[];
 };
