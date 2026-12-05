@@ -3,6 +3,7 @@ import AnnouncementBar from './AnnouncementBar';
 import Footer from './Footer';
 import Navbar from './Navbar';
 import CartDrawer from '@/components/cart/CartDrawer';
+import CartSync from '@/components/cart/CartSync';
 
 // A layout route: the parts every store page shares.
 // <Outlet /> is the slot where the current page (Home, Cart, ...) renders.
@@ -23,6 +24,7 @@ export default function StoreLayout() {
       </main>
       <Footer />
       <CartDrawer />
+      <CartSync />
       <ScrollRestoration />
     </>
   );

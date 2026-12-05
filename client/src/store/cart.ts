@@ -3,8 +3,6 @@ import { persist } from 'zustand/middleware';
 
 export const MAX_PER_LINE = 10;
 
-// What the browser stores: ids and quantities, plus the price seen when adding
-// (only used to tell the shopper if the price changed — never to charge).
 export type CartItem = {
   variantId: number;
   quantity: number;
@@ -13,21 +11,22 @@ export type CartItem = {
 
 type CartState = {
   items: CartItem[];
+  ownerId: number | null; // the account this bag is synced with; null = guest bag
   drawerOpen: boolean;
   add: (variantId: number, priceKobo: number) => void;
   setQuantity: (variantId: number, quantity: number) => void;
   remove: (variantId: number) => void;
   acceptPrice: (variantId: number, priceKobo: number) => void;
+  replaceItems: (items: CartItem[], ownerId: number) => void;
   clear: () => void;
   closeDrawer: () => void;
 };
 
-// create() makes a store any component can read with useCart(...).
-// persist() saves it to localStorage under "gbgh-cart" so it survives refreshes.
 export const useCart = create<CartState>()(
   persist(
     (set) => ({
       items: [],
+      ownerId: null,
       drawerOpen: false,
 
       add: (variantId, priceKobo) =>
@@ -38,7 +37,7 @@ export const useCart = create<CartState>()(
                 i.variantId === variantId ? { ...i, quantity: Math.min(i.quantity + 1, MAX_PER_LINE) } : i,
               )
             : [...state.items, { variantId, quantity: 1, priceKoboAtAdd: priceKobo }];
-          return { items, drawerOpen: true }; // open the bag so the shopper sees it worked
+          return { items, drawerOpen: true };
         }),
 
       setQuantity: (variantId, quantity) =>
@@ -54,12 +53,13 @@ export const useCart = create<CartState>()(
           items: state.items.map((i) => (i.variantId === variantId ? { ...i, priceKoboAtAdd: priceKobo } : i)),
         })),
 
-      clear: () => set({ items: [] }),
+      replaceItems: (items, ownerId) => set({ items, ownerId }),
+      clear: () => set({ items: [], ownerId: null }),
       closeDrawer: () => set({ drawerOpen: false }),
     }),
     {
       name: 'gbgh-cart',
-      partialize: (state) => ({ items: state.items }), // save the items, not whether the drawer is open
+      partialize: (state) => ({ items: state.items, ownerId: state.ownerId }),
     },
   ),
 );

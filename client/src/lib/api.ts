@@ -59,3 +59,18 @@ export async function apiPost<T>(path: string, body: unknown = {}): Promise<T> {
   const { data } = await api.post<T>(path, body);
   return data;
 }
+
+export async function apiPut<T>(path: string, body: unknown = {}): Promise<T> {
+  const { data } = await api.put<T>(path, body);
+  return data;
+}
+
+export async function apiPatch<T>(path: string, body: unknown = {}): Promise<T> {
+  const { data } = await api.patch<T>(path, body);
+  return data;
+}
+
+export async function apiDelete<T>(path: string): Promise<T> {
+  const { data } = await api.delete<T>(path);
+  return data;
+}

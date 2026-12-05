@@ -5,7 +5,7 @@ type AnnouncementBarProps = {
 
 // `= '...'` gives the prop a default value when the caller leaves it out.
 export default function AnnouncementBar({
-  message = 'Portfolio demo: no real payments are taken and nothing ships.',
+  message = 'Portfolio demo: no real payments are taken',
 }: AnnouncementBarProps) {
   return (
     <div role="note" className="bg-navy px-4 py-2.5 text-center font-mono text-xs text-ice">

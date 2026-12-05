@@ -23,6 +23,7 @@ export async function findSessionUser(tokenHash: string) {
       u.id, u.email,
       u.first_name AS "firstName",
       u.last_name AS "lastName",
+      u.phone,
       u.role,
       (u.email_verified_at IS NOT NULL) AS "emailVerified"
     FROM sessions s
@@ -45,4 +46,9 @@ export async function deleteSessionByHash(tokenHash: string) {
 // Logs the user out everywhere (used after a password reset)
 export async function deleteUserSessions(userId: number) {
   await pool.query(`DELETE FROM sessions WHERE user_id = $1`, [userId]);
+}
+
+// Signs out every other device but keeps the current one
+export async function deleteOtherSessions(userId: number, keepSessionId: number) {
+  await pool.query(`DELETE FROM sessions WHERE user_id = $1 AND id <> $2`, [userId, keepSessionId]);
 }

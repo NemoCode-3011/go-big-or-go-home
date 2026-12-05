@@ -1,11 +1,14 @@
 import { Router } from 'express';
-import { quoteCart } from '../controllers/cart.controller';
+import { getCart, mergeCart, quoteCart, saveCart } from '../controllers/cart.controller';
+import { requireAuth } from '../middleware/auth';
 import { validate } from '../middleware/validate';
-import { quoteSchema } from '../validators/cart.validator';
+import { cartSyncSchema, quoteSchema } from '../validators/cart.validator';
 
 const router = Router();
 
-// Middleware chain: validate runs first, then quoteCart (only if the body is valid)
 router.post('/quote', validate(quoteSchema), quoteCart);
+router.get('/', requireAuth, getCart);
+router.put('/', requireAuth, validate(cartSyncSchema), saveCart);
+router.post('/merge', requireAuth, validate(cartSyncSchema), mergeCart);
 
 export default router;

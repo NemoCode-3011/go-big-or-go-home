@@ -6,9 +6,8 @@ import StoreLayout from "@/components/layout/StoreLayout";
 import HomePage from "@/pages/HomePage";
 import RequireAuth from "@/components/auth/RequireAuth";
 import AuthLayout from "@/components/auth/AuthLayout";
+import AccountLayout from "@/components/account/AccountLayout";
 
-// Lazy loading: a page's code downloads only when someone visits it.
-// The type says: `load` returns a Promise of a module whose default export is a component.
 function page(load: () => Promise<{ default: ComponentType }>) {
   return async () => ({ Component: (await load()).default });
 }
@@ -22,7 +21,9 @@ const registerPage = page(() => import("@/pages/RegisterPage"));
 const verifyEmailPage = page(() => import("@/pages/VerifyEmailPage"));
 const forgotPasswordPage = page(() => import("@/pages/ForgotPasswordPage"));
 const resetPasswordPage = page(() => import("@/pages/ResetPasswordPage"));
-const accountPage = page(() => import("@/pages/AccountPage"));
+const accountOverview = page(() => import("@/pages/account/OverviewPage"));
+const accountAddresses = page(() => import("@/pages/account/AddressesPage"));
+const accountSettings = page(() => import("@/pages/account/SettingsPage"));
 
 const router = createBrowserRouter([
   {
@@ -50,11 +51,18 @@ const router = createBrowserRouter([
         ],
       },
       {
-        // Everything inside needs a logged-in user
         element: <RequireAuth />,
         children: [
-          { path: "account", lazy: accountPage },
-          { path: "account/orders/:ref", lazy: comingSoon },
+          {
+            path: "account",
+            element: <AccountLayout />, // sidebar/tabs around every account page
+            children: [
+              { index: true, lazy: accountOverview },
+              { path: "addresses", lazy: accountAddresses },
+              { path: "settings", lazy: accountSettings },
+              { path: "orders/:ref", lazy: comingSoon },
+            ],
+          },
         ],
       },
       { path: "order-lookup", lazy: comingSoon },

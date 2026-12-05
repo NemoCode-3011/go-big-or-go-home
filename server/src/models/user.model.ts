@@ -1,20 +1,21 @@
-import { pool } from '../database/db';
+import { pool } from "../database/db";
 
-export type Role = 'customer' | 'admin' | 'super_admin';
+export type Role = "customer" | "admin" | "super_admin";
 
 export type SessionUser = {
   id: number;
   email: string;
   firstName: string;
   lastName: string;
+  phone: string | null;
   role: Role;
   emailVerified: boolean;
 };
-
 const USER_COLUMNS = `
   id, email,
   first_name AS "firstName",
   last_name AS "lastName",
+  phone,
   role,
   (email_verified_at IS NOT NULL) AS "emailVerified"
 `;
@@ -28,7 +29,9 @@ export async function findUserByEmail(email: string) {
 }
 
 export async function findUserForLogin(email: string) {
-  const { rows } = await pool.query<SessionUser & { status: string; passwordHash: string }>(
+  const { rows } = await pool.query<
+    SessionUser & { status: string; passwordHash: string }
+  >(
     `SELECT ${USER_COLUMNS}, status, password_hash AS "passwordHash" FROM users WHERE email = $1`,
     [email],
   );
@@ -36,11 +39,19 @@ export async function findUserForLogin(email: string) {
 }
 
 export async function findUserById(id: number) {
-  const { rows } = await pool.query<SessionUser>(`SELECT ${USER_COLUMNS} FROM users WHERE id = $1`, [id]);
+  const { rows } = await pool.query<SessionUser>(
+    `SELECT ${USER_COLUMNS} FROM users WHERE id = $1`,
+    [id],
+  );
   return rows[0] ?? null;
 }
 
-export async function createUser(input: { firstName: string; lastName: string; email: string; passwordHash: string }) {
+export async function createUser(input: {
+  firstName: string;
+  lastName: string;
+  email: string;
+  passwordHash: string;
+}) {
   const { rows } = await pool.query<SessionUser>(
     `
     INSERT INTO users (first_name, last_name, email, password_hash)
@@ -60,7 +71,10 @@ export async function markEmailVerified(userId: number) {
 }
 
 export async function updatePassword(userId: number, passwordHash: string) {
-  await pool.query(`UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1`, [userId, passwordHash]);
+  await pool.query(
+    `UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1`,
+    [userId, passwordHash],
+  );
 }
 
 export async function findPasswordHash(userId: number): Promise<string | null> {
@@ -69,4 +83,24 @@ export async function findPasswordHash(userId: number): Promise<string | null> {
     [userId],
   );
   return rows[0]?.passwordHash ?? null;
+}
+
+export async function updateProfile(
+  userId: number,
+  input: { firstName: string; lastName: string; phone: string | null },
+) {
+  const { rows } = await pool.query<SessionUser>(
+    `
+    UPDATE users SET first_name = $2, last_name = $3, phone = $4, updated_at = now()
+    WHERE id = $1
+    RETURNING ${USER_COLUMNS}
+    `,
+    [userId, input.firstName, input.lastName, input.phone],
+  );
+  return rows[0];
+}
+
+// ON DELETE CASCADE removes their sessions, tokens, addresses and saved cart too
+export async function deleteUser(userId: number) {
+  await pool.query(`DELETE FROM users WHERE id = $1`, [userId]);
 }

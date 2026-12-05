@@ -1,4 +1,4 @@
-import { pool } from '../database/db';
+import { pool } from "../database/db";
 
 export type CartVariant = {
   variantId: number;
@@ -14,7 +14,9 @@ export type CartVariant = {
 };
 
 // Current data for the variants in a cart, in one query
-export async function findCartVariants(variantIds: number[]): Promise<CartVariant[]> {
+export async function findCartVariants(
+  variantIds: number[],
+): Promise<CartVariant[]> {
   const { rows } = await pool.query<CartVariant>(
     `
     SELECT
@@ -42,4 +44,68 @@ export async function findCartVariants(variantIds: number[]): Promise<CartVarian
     [variantIds],
   );
   return rows;
+}
+
+import { withTransaction } from "../database/db";
+import type { PoolClient } from "pg";
+import type { CartSyncInput } from "../validators/cart.validator";
+
+export type SavedCartItem = {
+  variantId: number;
+  quantity: number;
+  priceKoboAtAdd: number;
+};
+
+export async function getSavedCart(userId: number): Promise<SavedCartItem[]> {
+  const { rows } = await pool.query<SavedCartItem>(
+    `
+    SELECT variant_id AS "variantId", quantity, price_kobo_at_add AS "priceKoboAtAdd"
+    FROM cart_items WHERE user_id = $1 ORDER BY updated_at
+    `,
+    [userId],
+  );
+  return rows;
+}
+
+// INSERT … SELECT … FROM product_variants: only inserts when the variant still exists,
+// so one deleted product can't make the whole save fail.
+async function upsertItem(
+  client: PoolClient,
+  userId: number,
+  item: CartSyncInput["items"][number],
+  mode: "replace" | "add",
+) {
+  const onConflict =
+    mode === "add"
+      ? "quantity = LEAST(cart_items.quantity + EXCLUDED.quantity, 10)"
+      : "quantity = EXCLUDED.quantity, price_kobo_at_add = EXCLUDED.price_kobo_at_add";
+  await client.query(
+    `
+    INSERT INTO cart_items (user_id, variant_id, quantity, price_kobo_at_add)
+    SELECT $1, v.id, $3, $4 FROM product_variants v WHERE v.id = $2
+    ON CONFLICT (user_id, variant_id) DO UPDATE SET ${onConflict}, updated_at = now()
+    `,
+    [userId, item.variantId, item.quantity, item.priceKoboAtAdd],
+  );
+}
+
+// The saved bag becomes exactly these items
+export async function replaceSavedCart(
+  userId: number,
+  items: CartSyncInput["items"],
+) {
+  await withTransaction(async (client) => {
+    await client.query(`DELETE FROM cart_items WHERE user_id = $1`, [userId]);
+    for (const item of items) await upsertItem(client, userId, item, "replace");
+  });
+}
+
+// Adds a guest bag into the saved bag (quantities add up, max 10)
+export async function mergeIntoSavedCart(
+  userId: number,
+  items: CartSyncInput["items"],
+) {
+  await withTransaction(async (client) => {
+    for (const item of items) await upsertItem(client, userId, item, "add");
+  });
 }

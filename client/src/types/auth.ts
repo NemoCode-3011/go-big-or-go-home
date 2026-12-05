@@ -3,6 +3,7 @@ export type User = {
   email: string;
   firstName: string;
   lastName: string;
+  phone: string | null;
   role: 'customer' | 'admin' | 'super_admin';
   emailVerified: boolean;
 };
