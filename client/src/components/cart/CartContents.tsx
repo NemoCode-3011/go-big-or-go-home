@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { useCart } from '@/store/cart';
 import { useCartQuote } from '@/hooks/useCartQuote';
+import { useMoney } from '@/hooks/useMoney';
 import { formatMoney } from '@/lib/money';
-import { useMoney } from '@/hooks/useMoney';;
 import ProductImage from '@/components/catalogue/ProductImage';
 import ErrorState from '@/components/ui/ErrorState';
 import type { QuoteLine } from '@/types/cart';
@@ -14,9 +14,11 @@ type CartContentsProps = {
 
 export default function CartContents({ inDrawer = false }: CartContentsProps) {
   const { items, quote, query } = useCartQuote();
-  const money = (minor: number) =>
-  quote ? `${quote.chargeable ? '' : '≈ '}${formatMoney(minor, quote.currency)}` : '';
   const closeDrawer = useCart((s) => s.closeDrawer);
+
+  // Formats an amount that's already in the quote's currency (e.g. cents for USD)
+  const money = (minor: number) =>
+    quote ? `${quote.chargeable ? '' : '≈ '}${formatMoney(minor, quote.currency)}` : '';
 
   if (items.length === 0) {
     return (
@@ -105,10 +107,13 @@ export default function CartContents({ inDrawer = false }: CartContentsProps) {
   );
 }
 
-type CartLineProps = { line: QuoteLine; money: (minor: number) => string };
+type CartLineProps = {
+  line: QuoteLine;
+  money: (minor: number) => string; // formats amounts already in the quote's currency
+};
 
 function CartLine({ line, money }: CartLineProps) {
-  const { format } = useMoney(); // converts naira (for the price-change message)
+  const { format } = useMoney(); // converts naira amounts (used for the price-change message)
   const stored = useCart((s) => s.items.find((i) => i.variantId === line.variantId));
   const setQuantity = useCart((s) => s.setQuantity);
   const remove = useCart((s) => s.remove);
@@ -137,7 +142,8 @@ function CartLine({ line, money }: CartLineProps) {
             )}
             {line.variantName && <p className="text-sm text-muted">{line.variantName}</p>}
           </div>
-          {sellable && <p className="shrink-0 font-semibold">format(line.priceKobo)</p>}
+          {/* Line total = unit price × quantity, in the quote's currency */}
+          {sellable && <p className="shrink-0 font-semibold">{money(line.lineTotal)}</p>}
         </div>
 
         {/* Status messages */}
@@ -151,7 +157,8 @@ function CartLine({ line, money }: CartLineProps) {
         {priceChanged && stored && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-surface p-3 text-sm">
             <span>
-              Price changed from format(stored.priceKoboAtAdd) to <strong>{money(line.lineTotal)}</strong>
+              {/* Both prices are per item, so they're comparable */}
+              Price changed from {format(stored.priceKoboAtAdd)} to <strong>{format(line.priceKobo)}</strong>
             </span>
             <button
               type="button"

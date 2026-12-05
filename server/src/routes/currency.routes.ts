@@ -1,6 +1,6 @@
-import { Router } from 'express';
-import { getCurrencies } from '../controllers/currency.controller';
+import { Router } from "express";
+import { getCurrencies } from "../controllers/currency.controller";
 
 const router = Router();
-router.get('/', getCurrencies);
+router.get("/", getCurrencies);
 export default router;
