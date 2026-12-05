@@ -7,6 +7,9 @@ import ProductImage from './ProductImage';
 type ProductCardProps = { product: ProductSummary };
 
 export default function ProductCard({ product }: ProductCardProps) {
+  // Games are the only products imported without a brand, so no brand means the image is a screenshot.
+  const isGame = !product.brand;
+
   return (
     <Link
       to={`/p/${product.slug}`}
@@ -16,7 +19,8 @@ export default function ProductCard({ product }: ProductCardProps) {
         <ProductImage
           src={product.imageUrl}
           alt={product.imageAlt ?? product.name}
-          className="size-full p-4 transition duration-300 group-hover:scale-105"
+          fit={isGame ? 'cover' : 'contain'}
+          className={`size-full transition duration-300 group-hover:scale-105 ${isGame ? '' : 'p-4'}`}
         />
       </div>
       <div className="mt-3 flex flex-1 flex-col gap-1 px-1 pb-1">
