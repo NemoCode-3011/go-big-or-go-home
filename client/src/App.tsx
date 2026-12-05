@@ -24,8 +24,13 @@ const resetPasswordPage = page(() => import("@/pages/ResetPasswordPage"));
 const accountOverview = page(() => import("@/pages/account/OverviewPage"));
 const accountAddresses = page(() => import("@/pages/account/AddressesPage"));
 const accountSettings = page(() => import("@/pages/account/SettingsPage"));
-const checkoutPage = page(() => import('@/pages/CheckoutPage'));
-const checkoutResultPage = page(() => import('@/pages/CheckoutResultPage'));
+const checkoutPage = page(() => import("@/pages/CheckoutPage"));
+const checkoutResultPage = page(() => import("@/pages/CheckoutResultPage"));
+const accountOrders = page(() => import("@/pages/account/OrdersPage"));
+const accountOrderDetail = page(
+  () => import("@/pages/account/OrderDetailPage"),
+);
+const orderLookupPage = page(() => import("@/pages/OrderLookupPage"));
 
 const router = createBrowserRouter([
   {
@@ -39,8 +44,8 @@ const router = createBrowserRouter([
       { path: "search", lazy: comingSoon },
       { path: "build", lazy: comingSoon },
       { path: "cart", lazy: cartPage },
-     { path: 'checkout', lazy: checkoutPage },
-     { path: 'checkout/result', lazy: checkoutResultPage },
+      { path: "checkout", lazy: checkoutPage },
+      { path: "checkout/result", lazy: checkoutResultPage },
       {
         // Shared background and card; only the form inside changes
         element: <AuthLayout />,
@@ -62,12 +67,13 @@ const router = createBrowserRouter([
               { index: true, lazy: accountOverview },
               { path: "addresses", lazy: accountAddresses },
               { path: "settings", lazy: accountSettings },
-              { path: "orders/:ref", lazy: comingSoon },
+              { path: "orders", lazy: accountOrders },
+              { path: "orders/:ref", lazy: accountOrderDetail },
             ],
           },
         ],
       },
-      { path: "order-lookup", lazy: comingSoon },
+      { path: 'order-lookup', lazy: orderLookupPage },
       { path: "privacy", lazy: comingSoon },
       { path: "terms", lazy: comingSoon },
       { path: "delivery-returns", lazy: comingSoon },

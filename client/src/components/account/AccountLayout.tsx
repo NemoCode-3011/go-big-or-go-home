@@ -1,9 +1,10 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { LayoutGrid, LogOut, MapPin, Settings } from 'lucide-react';
 import { useLogout } from '@/hooks/useAuth';
+import { LayoutGrid, LogOut, MapPin, Package, Settings } from 'lucide-react';
 
 const LINKS = [
-  { to: '/account', label: 'Overview', icon: LayoutGrid, end: true }, // end: only active on exactly /account
+  { to: '/account', label: 'Overview', icon: LayoutGrid, end: true },
+  { to: '/account/orders', label: 'Orders', icon: Package, end: false },
   { to: '/account/addresses', label: 'Addresses', icon: MapPin, end: false },
   { to: '/account/settings', label: 'Settings', icon: Settings, end: false },
 ];
