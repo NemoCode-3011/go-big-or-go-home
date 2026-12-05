@@ -15,7 +15,7 @@ import currencyRoutes from "./routes/currency.routes";
 import internalRoutes from "./routes/internal.routes";
 import orderRoutes from "./routes/order.routes";
 import productRoutes from "./routes/product.routes";
-
+import homeRoutes from './routes/home.routes';
 const app = express();
 
 app.set("trust proxy", 1);
@@ -53,6 +53,7 @@ app.use("/api/v1/cart", cartRoutes);
 app.use("/api/v1/currencies", currencyRoutes);
 app.use("/api/v1/checkout", checkoutRoutes);
 app.use("/api/v1/orders", orderRoutes);
+app.use('/api/v1/home', homeRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

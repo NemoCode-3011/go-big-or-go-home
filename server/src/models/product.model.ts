@@ -1,6 +1,6 @@
-import { pool } from '../database/db';
+import { pool } from "../database/db";
 
-export type Availability = 'in_stock' | 'low_stock' | 'out_of_stock';
+export type Availability = "in_stock" | "low_stock" | "out_of_stock";
 
 export type ProductSummary = {
   id: number;
@@ -17,12 +17,12 @@ export type ProductSummary = {
 
 export const SORTS = {
   recommended: `(stock.availability = 'out_of_stock'), p.created_at DESC`, // in-stock first
-  price_asc: 'price.min_price ASC',
-  price_desc: 'price.min_price DESC',
-  newest: 'p.created_at DESC',
+  price_asc: "price.min_price ASC",
+  price_desc: "price.min_price DESC",
+  newest: "p.created_at DESC",
 } as const;
 
-export type SortOption = keyof typeof SORTS; 
+export type SortOption = keyof typeof SORTS;
 
 export type ProductFilters = {
   category?: string;
@@ -35,7 +35,6 @@ export type ProductFilters = {
   page: number;
   limit: number;
 };
-
 
 function buildWhere(f: Partial<ProductFilters>) {
   const where = [`p.status = 'published'`];
@@ -65,10 +64,10 @@ function buildWhere(f: Partial<ProductFilters>) {
     where.push(`stock.availability <> 'out_of_stock'`);
   }
 
-  return { where: where.join(' AND '), params };
+  return { where: where.join(" AND "), params };
 }
 
-const PRODUCT_JOINS = `
+export const PRODUCT_JOINS = `
   FROM products p
   JOIN categories c ON c.id = p.category_id
   LEFT JOIN subcategories s ON s.id = p.subcategory_id
@@ -94,29 +93,36 @@ const PRODUCT_JOINS = `
   ) stock ON true
 `;
 
+// Everything a product card needs. Used by the shop listing and the homepage, so cards look the same everywhere.
+export const SUMMARY_COLUMNS = `
+  p.id, p.name, p.slug,
+  b.name AS brand,
+  price.min_price AS "minPriceKobo",
+  price.max_price AS "maxPriceKobo",
+  price.compare_at AS "compareAtPriceKobo",
+  img.image_url AS "imageUrl",
+  img.alt_text AS "imageAlt",
+  stock.availability`;
+
+// The product's main photo: the one marked primary, or the first one if none is.
+export const PRIMARY_IMAGE_JOIN = `
+  LEFT JOIN LATERAL (
+    SELECT image_url, alt_text FROM product_images
+    WHERE product_id = p.id
+    ORDER BY is_primary DESC, display_order
+    LIMIT 1
+  ) img ON true`;
+
 export async function findProducts(f: ProductFilters) {
   const { where, params } = buildWhere(f);
   params.push(f.limit, (f.page - 1) * f.limit);
 
   const { rows } = await pool.query<ProductSummary & { totalCount: number }>(
     `
-    SELECT
-      p.id, p.name, p.slug,
-      b.name AS brand,
-      price.min_price AS "minPriceKobo",
-      price.max_price AS "maxPriceKobo",
-      price.compare_at AS "compareAtPriceKobo",
-      img.image_url AS "imageUrl",
-      img.alt_text AS "imageAlt",
-      stock.availability,
+    SELECT ${SUMMARY_COLUMNS},
       COUNT(*) OVER () AS "totalCount"  -- total matches before LIMIT, in the same query
     ${PRODUCT_JOINS}
-    LEFT JOIN LATERAL (
-      SELECT image_url, alt_text FROM product_images
-      WHERE product_id = p.id
-      ORDER BY is_primary DESC, display_order
-      LIMIT 1
-    ) img ON true
+    ${PRIMARY_IMAGE_JOIN}
     WHERE ${where}
     ORDER BY ${SORTS[f.sort]}, p.id
     LIMIT $${params.length - 1} OFFSET $${params.length}
@@ -125,14 +131,25 @@ export async function findProducts(f: ProductFilters) {
   );
 
   const total = rows[0]?.totalCount ?? 0;
-  const products: ProductSummary[] = rows.map(({ totalCount, ...product }) => product);
+  const products: ProductSummary[] = rows.map(
+    ({ totalCount, ...product }) => product,
+  );
   return { products, total };
 }
 
 // Brands that have products in the current category/subcategory (for the brand filter)
-export async function findBrandFacets(f: Pick<ProductFilters, 'category' | 'subcategory'>) {
-  const { where, params } = buildWhere({ category: f.category, subcategory: f.subcategory });
-  const { rows } = await pool.query<{ name: string; slug: string; count: number }>(
+export async function findBrandFacets(
+  f: Pick<ProductFilters, "category" | "subcategory">,
+) {
+  const { where, params } = buildWhere({
+    category: f.category,
+    subcategory: f.subcategory,
+  });
+  const { rows } = await pool.query<{
+    name: string;
+    slug: string;
+    count: number;
+  }>(
     `
     SELECT b.name, b.slug, COUNT(*)::int AS count
     ${PRODUCT_JOINS}
@@ -158,7 +175,12 @@ export type Variant = {
   options: Record<string, string>; // e.g. { Colour: 'White' }
 };
 
-export type ProductImage = { id: number; variantId: number | null; url: string; alt: string };
+export type ProductImage = {
+  id: number;
+  variantId: number | null;
+  url: string;
+  alt: string;
+};
 export type Spec = { name: string; unit: string | null; value: string };
 
 export type ProductDetail = {
@@ -174,7 +196,9 @@ export type ProductDetail = {
   specs: Spec[];
 };
 
-export async function findProductBySlug(slug: string): Promise<ProductDetail | null> {
+export async function findProductBySlug(
+  slug: string,
+): Promise<ProductDetail | null> {
   const { rows } = await pool.query(
     `
     SELECT p.id, p.name, p.slug, p.description,
@@ -191,7 +215,6 @@ export async function findProductBySlug(slug: string): Promise<ProductDetail | n
   );
   const product = rows[0];
   if (!product) return null;
-
 
   const [variants, images, specs] = await Promise.all([
     pool.query<Variant>(
@@ -250,7 +273,9 @@ export async function findProductBySlug(slug: string): Promise<ProductDetail | n
     description: product.description,
     brand: product.brand,
     category: { name: product.categoryName, slug: product.categorySlug },
-    subcategory: product.subcategorySlug ? { name: product.subcategoryName, slug: product.subcategorySlug } : null,
+    subcategory: product.subcategorySlug
+      ? { name: product.subcategoryName, slug: product.subcategorySlug }
+      : null,
     variants: variants.rows,
     images: images.rows,
     specs: specs.rows,
@@ -258,6 +283,9 @@ export async function findProductBySlug(slug: string): Promise<ProductDetail | n
 }
 
 async function categoryIdFor(slug: string): Promise<number> {
-  const { rows } = await pool.query<{ id: number }>('SELECT id FROM categories WHERE slug = $1', [slug]);
+  const { rows } = await pool.query<{ id: number }>(
+    "SELECT id FROM categories WHERE slug = $1",
+    [slug],
+  );
   return rows[0].id;
 }
