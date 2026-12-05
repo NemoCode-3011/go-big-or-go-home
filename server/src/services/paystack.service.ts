@@ -9,7 +9,7 @@ async function paystack<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
     ...init,
     headers: {
-      Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`, // the secret key never leaves the server
+      Authorization: `Bearer ${env.paystackSecretKey}`, // the secret key never leaves the server
       'Content-Type': 'application/json',
     },
     signal: AbortSignal.timeout(15_000), // give up after 15s instead of hanging

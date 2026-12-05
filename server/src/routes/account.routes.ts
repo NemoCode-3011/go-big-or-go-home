@@ -16,7 +16,7 @@ import {
   deleteAccountSchema,
   profileSchema,
 } from '../validators/account.validator';
-
+import { getMyOrder, listMyOrders } from '../controllers/order.controller';
 const router = Router();
 
 router.use(requireAuth); // every route below needs a signed-in user
@@ -32,5 +32,8 @@ router.post('/addresses', validate(addressSchema), addAddress);
 router.put('/addresses/:id', validate(addressSchema), editAddress);
 router.post('/addresses/:id/default', makeDefaultAddress);
 router.delete('/addresses/:id', removeAddress);
+
+router.get('/orders', listMyOrders);
+router.get('/orders/:reference', getMyOrder);
 
 export default router;

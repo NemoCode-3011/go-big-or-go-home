@@ -7,7 +7,8 @@
     "start": "tsx src/server.ts",
     "typecheck": "tsc",
     "migrate": "tsx src/database/migrate.ts",
-    "seed": "tsx src/database/seed.ts"
+    "seed": "tsx src/database/seed.ts",
+    "jobs": "tsx src/jobs.ts"
   },
   "dependencies": {
     "argon2": "^0.45.2",

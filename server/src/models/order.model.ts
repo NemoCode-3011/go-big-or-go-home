@@ -1,5 +1,6 @@
 import type { PoolClient } from "pg";
 import { pool, withTransaction } from "../database/db";
+import { recordDiscrepancy } from "./discrepancy.model";
 
 export type OrderAddress = {
   fullName: string;
@@ -295,6 +296,7 @@ export async function completePayment(
       `SELECT variant_id AS "variantId", quantity FROM order_items WHERE order_id = $1 AND variant_id IS NOT NULL`,
       [orderId],
     );
+    const missing: { variantId: number; quantity: number }[] = [];
     for (const item of items) {
       const { rowCount } = await client.query(
         `
@@ -309,11 +311,16 @@ export async function completePayment(
           [item.variantId, -item.quantity, orderId],
         );
       } else {
-        // Paid, but the stock is gone (e.g. the reservation expired). 6C records this for the admin.
-        console.error(
-          `Stock unavailable after payment: order ${orderId}, variant ${item.variantId}`,
-        );
+        missing.push(item); // paid, but the stock is gone
       }
+    }
+    if (missing.length > 0) {
+      await recordDiscrepancy(client, {
+        orderId,
+        paymentId,
+        type: "stock_unavailable",
+        details: { items: missing },
+      });
     }
 
     await client.query(
@@ -389,4 +396,101 @@ export async function markConfirmationSent(orderId: number) {
     `UPDATE orders SET confirmation_email_sent_at = now() WHERE id = $1`,
     [orderId],
   );
+}
+
+// ---------- Order history ----------
+
+export type OrderListItem = {
+  reference: string;
+  createdAt: Date;
+  currency: string;
+  total: number;
+  paymentStatus: string;
+  fulfilmentStatus: string;
+  itemCount: number;
+  imageUrl: string | null;
+};
+
+// The user's own orders, plus guest orders with their email once it's verified (APRD 5.5)
+export async function listOrdersForUser(
+  userId: number,
+  email: string,
+  emailVerified: boolean,
+): Promise<OrderListItem[]> {
+  const { rows } = await pool.query<OrderListItem>(
+    `
+    SELECT o.reference, o.created_at AS "createdAt", o.currency, o.total,
+           o.payment_status AS "paymentStatus", o.fulfilment_status AS "fulfilmentStatus",
+           (SELECT COALESCE(SUM(quantity), 0)::int FROM order_items WHERE order_id = o.id) AS "itemCount",
+           (SELECT image_url FROM order_items WHERE order_id = o.id ORDER BY id LIMIT 1) AS "imageUrl"
+    FROM orders o
+    WHERE (o.user_id = $1 OR ($3 AND o.email = $2))
+      AND o.payment_status NOT IN ('failed', 'abandoned') -- hide attempts that never completed
+    ORDER BY o.created_at DESC
+    LIMIT 50
+    `,
+    [userId, email, emailVerified],
+  );
+  return rows;
+}
+
+export type OrderDetail = {
+  id: number;
+  userId: number | null;
+  reference: string;
+  createdAt: Date;
+  email: string;
+  customerName: string;
+  phone: string;
+  deliveryAddress: OrderAddress;
+  deliveryZone: string;
+  currency: string;
+  subtotal: number;
+  deliveryFee: number;
+  discount: number;
+  total: number;
+  discountCode: string | null;
+  paymentStatus: string;
+  fulfilmentStatus: string;
+  trackingReference: string | null;
+  paidAt: Date | null;
+  shippedAt: Date | null;
+  deliveredAt: Date | null;
+  cancelledAt: Date | null;
+  items: {
+    productName: string;
+    variantName: string;
+    quantity: number;
+    unitPrice: number;
+    lineTotal: number;
+    imageUrl: string | null;
+  }[];
+};
+
+export async function getOrderDetail(
+  reference: string,
+): Promise<OrderDetail | null> {
+  const { rows } = await pool.query<OrderDetail>(
+    `
+    SELECT o.id, o.user_id AS "userId", o.reference, o.created_at AS "createdAt",
+           o.email, o.customer_name AS "customerName", o.phone,
+           o.delivery_address AS "deliveryAddress", o.delivery_zone AS "deliveryZone",
+           o.currency, o.subtotal, o.delivery_fee AS "deliveryFee", o.discount, o.total,
+           o.discount_code AS "discountCode",
+           o.payment_status AS "paymentStatus", o.fulfilment_status AS "fulfilmentStatus",
+           o.tracking_reference AS "trackingReference",
+           o.paid_at AS "paidAt", o.shipped_at AS "shippedAt",
+           o.delivered_at AS "deliveredAt", o.cancelled_at AS "cancelledAt",
+           COALESCE(json_agg(json_build_object(
+             'productName', i.product_name, 'variantName', i.variant_name, 'quantity', i.quantity,
+             'unitPrice', i.unit_price, 'lineTotal', i.line_total, 'imageUrl', i.image_url
+           ) ORDER BY i.id) FILTER (WHERE i.id IS NOT NULL), '[]') AS items
+    FROM orders o
+    LEFT JOIN order_items i ON i.order_id = o.id
+    WHERE o.reference = $1
+    GROUP BY o.id
+    `,
+    [reference],
+  );
+  return rows[0] ?? null;
 }
