@@ -365,7 +365,7 @@ async function seed() {
 
     // Start clean every time, so the seed can be re-run safely
     await client.query(
-      "TRUNCATE categories, brands, option_types, attributes, collections, currencies, delivery_zones, discounts RESTART IDENTITY CASCADE",
+      'TRUNCATE categories, brands, option_types, attributes, collections, currencies, delivery_zones, discounts, orders RESTART IDENTITY CASCADE',
     );
 
     const categoryIds = new Map<string, number>();
@@ -577,7 +577,7 @@ async function seed() {
       value: 15,
       ends_at: "2025-01-01T00:00:00Z",
     });
-    
+
     await client.query("COMMIT");
     console.log(
       `Seeded ${CATEGORIES.length} categories and ${PRODUCTS.length} products`,

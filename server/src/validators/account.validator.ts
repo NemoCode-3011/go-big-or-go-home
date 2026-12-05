@@ -42,7 +42,7 @@ export const addressSchema = z.object({
   fullName: name('the recipient’s name'),
   phone,
   line1: name('the street address').max(120),
-  line2: z.string().trim().max(120).optional().transform((v) => (v ? v : null)),
+  line2: z.string().trim().max(120).nullish().transform((v) => (v ? v : null)),
   city: name('the city or town').max(60),
   state: z.enum(NIGERIAN_STATES, { message: 'Choose a state' }),
   isDefault: z.boolean().optional().default(false),

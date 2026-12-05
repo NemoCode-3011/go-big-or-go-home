@@ -2,6 +2,8 @@ import { pool } from "../database/db";
 
 export type CartVariant = {
   variantId: number;
+  productId: number;
+  sku: string;
   variantName: string;
   variantCount: number;
   productName: string;
@@ -9,18 +11,17 @@ export type CartVariant = {
   priceKobo: number;
   compareAtPriceKobo: number | null;
   imageUrl: string | null;
-  stock: number;
+  stock: number; // on hand minus stock held for other people's checkouts
   purchasable: boolean;
 };
 
-// Current data for the variants in a cart, in one query
-export async function findCartVariants(
-  variantIds: number[],
-): Promise<CartVariant[]> {
+export async function findCartVariants(variantIds: number[]): Promise<CartVariant[]> {
   const { rows } = await pool.query<CartVariant>(
     `
     SELECT
       v.id AS "variantId",
+      p.id AS "productId",
+      v.sku,
       v.name AS "variantName",
       (SELECT COUNT(*)::int FROM product_variants WHERE product_id = p.id AND is_active) AS "variantCount",
       p.name AS "productName",
@@ -28,7 +29,13 @@ export async function findCartVariants(
       v.price_kobo AS "priceKobo",
       v.compare_at_price_kobo AS "compareAtPriceKobo",
       img.image_url AS "imageUrl",
-      COALESCE(i.quantity_on_hand, 0) AS stock,
+      GREATEST(
+        COALESCE(i.quantity_on_hand, 0) - COALESCE((
+          SELECT SUM(r.quantity) FROM stock_reservations r
+          WHERE r.variant_id = v.id AND r.status = 'active' AND r.expires_at > now()
+        ), 0),
+        0
+      )::int AS stock,
       (v.is_active AND p.status = 'published') AS purchasable
     FROM product_variants v
     JOIN products p ON p.id = v.product_id

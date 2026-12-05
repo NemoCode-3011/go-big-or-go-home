@@ -4,7 +4,9 @@ import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, Lock, Tag, X } from 'lucide-react';
+import { ApiError, apiPost } from '@/lib/api';
 import { formatMoney, koboTo } from '@/lib/money';
 import { NIGERIAN_STATES, PHONE_PATTERN, formatPhone } from '@/lib/nigeria';
 import { useMe } from '@/hooks/useAuth';
@@ -13,6 +15,7 @@ import { useCartQuote } from '@/hooks/useCartQuote';
 import { useCurrencies } from '@/hooks/useMoney';
 import { useCurrency } from '@/store/currency';
 import type { Quote } from '@/types/cart';
+import FormError from '@/components/auth/FormError';
 import ProductImage from '@/components/catalogue/ProductImage';
 import Button from '@/components/ui/Button';
 import ErrorState from '@/components/ui/ErrorState';
@@ -35,16 +38,26 @@ const schema = z.object({
 });
 type Values = z.infer<typeof schema>;
 
+type AddressPayload = {
+  fullName: string;
+  phone: string;
+  line1: string;
+  line2: string | null;
+  city: string;
+  state: string;
+};
+
 const card = 'rounded-card bg-white p-5 shadow-card sm:p-6';
 const sectionTitle = 'text-title font-semibold';
 
 export default function CheckoutPage() {
+  const queryClient = useQueryClient();
   const { data: me } = useMe();
   const user = me?.data ?? null;
   const { data: addressData } = useAddresses(Boolean(user));
   const addresses = addressData?.data ?? [];
 
-  // Currency: pay in the chosen one if we can charge it; otherwise pick USD or NGN
+  // Currency: pay in the chosen one if we can charge it; otherwise USD or NGN
   const displayCurrency = useCurrency((s) => s.currency);
   const { data: currencyData } = useCurrencies();
   const currencies = currencyData?.data ?? [];
@@ -61,10 +74,9 @@ export default function CheckoutPage() {
   }, [addressData]); // run when the saved addresses arrive
   const savedAddress = addresses.find((a) => a.id === addressChoice);
 
-  const { register, handleSubmit, watch, formState: { errors } } = useForm<Values>({
+  const { register, handleSubmit, watch, trigger, getValues, formState: { errors } } = useForm<Values>({
     resolver: zodResolver(schema),
     values: {
-      // "values" (not defaultValues) refills the form once the user loads
       email: user?.email ?? '',
       fullName: user ? `${user.firstName} ${user.lastName}` : '',
       phone: user?.phone ? formatPhone(user.phone) : '',
@@ -73,7 +85,7 @@ export default function CheckoutPage() {
       city: '',
       state: '',
     },
-    resetOptions: { keepDirtyValues: true }, // don't wipe what the shopper already typed
+    resetOptions: { keepDirtyValues: true },
   });
 
   // Discount code
@@ -87,7 +99,25 @@ export default function CheckoutPage() {
     discountCode: appliedCode,
   });
 
-  const [submitted, setSubmitted] = useState(false);
+  // One idempotency key per checkout attempt. Repeated presses of Pay reuse it,
+  // so the server returns the same order instead of creating another.
+  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
+
+  const pay = useMutation({
+    mutationFn: (payload: unknown) =>
+      apiPost<{ data: { reference: string; authorizationUrl: string } }>('/checkout', payload),
+    onSuccess: (res) => {
+      window.location.assign(res.data.authorizationUrl); // leave the site for Paystack's payment page
+    },
+    onError: (err) => {
+      // The server clearly said no → the next press is a fresh attempt with a new key.
+      // A network error (status 0) is different: the order MAY exist, so keep the key.
+      if (err instanceof ApiError && err.status !== 0) setIdempotencyKey(crypto.randomUUID());
+      if (err instanceof ApiError && ['PRICE_CHANGED', 'STOCK_CHANGED', 'OUT_OF_STOCK'].includes(err.code)) {
+        queryClient.invalidateQueries({ queryKey: ['cart-quote'] }); // fetch the new numbers
+      }
+    },
+  });
 
   if (items.length === 0) {
     return (
@@ -114,19 +144,52 @@ export default function CheckoutPage() {
     if (code) setAppliedCode(code);
   }
 
-  // Saved addresses skip the address fields, so only check the contact fields then
-  const onSubmit = handleSubmit(
-    () => setSubmitted(true),
-    (errs) => {
-      const onlyAddressErrors = Object.keys(errs).every((k) => ['fullName', 'phone', 'line1', 'line2', 'city', 'state'].includes(k));
-      if (savedAddress && onlyAddressErrors && !errs.email) setSubmitted(true);
-    },
-  );
+  function startPayment(email: string, address: AddressPayload) {
+    if (!quote) return;
+    pay.mutate({
+      idempotencyKey,
+      items: items.map(({ variantId, quantity }) => ({ variantId, quantity })),
+      currency: chargeCurrency,
+      email,
+      address,
+      discountCode: quote.appliedDiscount?.code,
+      expectedTotal: quote.total, // the server refuses if its total differs
+    });
+  }
 
-  const gbpRate = currencies.find((c) => c.code === displayCurrency);
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (savedAddress) {
+      // Saved address: only the email field needs checking
+      if (await trigger('email')) {
+        startPayment(getValues('email'), {
+          fullName: savedAddress.fullName,
+          phone: savedAddress.phone,
+          line1: savedAddress.line1,
+          line2: savedAddress.line2,
+          city: savedAddress.city,
+          state: savedAddress.state,
+        });
+      }
+    } else {
+      await handleSubmit((v) =>
+        startPayment(v.email, {
+          fullName: v.fullName,
+          phone: v.phone,
+          line1: v.line1,
+          line2: v.line2 || null,
+          city: v.city,
+          state: v.state,
+        }),
+      )();
+    }
+  }
+
+  const displayRate = currencies.find((c) => c.code === displayCurrency);
   const approxTotal =
-    quote && !displayChargeable && gbpRate ? formatMoney(koboTo(gbpRate, quote.totalKobo), gbpRate.code) : null;
+    quote && !displayChargeable && displayRate ? formatMoney(koboTo(displayRate, quote.totalKobo), displayRate.code) : null;
   const canPay = Boolean(quote?.canCheckout && quote.delivery);
+  const redirecting = pay.isPending || pay.isSuccess; // keep the spinner until Paystack loads
 
   return (
     <div className="container-page py-8 lg:py-12">
@@ -139,7 +202,6 @@ export default function CheckoutPage() {
         </p>
       )}
 
-      {/* Mobile: collapsible summary at the top. <details> opens and closes with no JavaScript */}
       {quote && (
         <details className="group mt-6 rounded-card bg-white shadow-card lg:hidden">
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between px-5 font-semibold">
@@ -156,7 +218,6 @@ export default function CheckoutPage() {
 
       <form onSubmit={onSubmit} noValidate className="mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-10">
         <div className="space-y-6">
-          {/* 1. Contact */}
           <section className={card}>
             <h2 className={sectionTitle}>Contact</h2>
             <TextField
@@ -171,7 +232,6 @@ export default function CheckoutPage() {
             />
           </section>
 
-          {/* 2. Delivery address */}
           <section className={card}>
             <h2 className={sectionTitle}>Delivery address</h2>
             <p className="mt-1 text-sm text-muted">We deliver anywhere in Nigeria.</p>
@@ -232,7 +292,6 @@ export default function CheckoutPage() {
             )}
           </section>
 
-          {/* 3. Delivery */}
           <section className={card}>
             <h2 className={sectionTitle}>Delivery</h2>
             {!state ? (
@@ -253,7 +312,6 @@ export default function CheckoutPage() {
             )}
           </section>
 
-          {/* 4. Payment currency (only when the shopper browses in a currency we can't charge) */}
           {!displayChargeable && (
             <section className={card}>
               <h2 className={sectionTitle}>Pay in</h2>
@@ -281,13 +339,11 @@ export default function CheckoutPage() {
           )}
         </div>
 
-        {/* Desktop summary: sticky on the right */}
         <aside className="mt-6 space-y-4 lg:sticky lg:top-28 lg:mt-0">
           <div className={`${card} hidden lg:block`}>
             {quote ? <Summary quote={quote} approxTotal={approxTotal} /> : <div className="h-60 animate-pulse rounded-xl bg-surface" />}
           </div>
 
-          {/* Discount code */}
           <div className={card}>
             {quote?.appliedDiscount ? (
               <div className="flex items-center justify-between gap-3 text-sm">
@@ -326,22 +382,20 @@ export default function CheckoutPage() {
             )}
           </div>
 
-          {/* Pay */}
-          <div className={card}>
-            <Button type="submit" disabled={!canPay} className="w-full">
-              <Lock size={18} aria-hidden="true" />
-              Pay {quote ? formatMoney(quote.total, quote.currency) : ''}
+          <div className={`${card} ${pay.isError ? 'animate-shake' : ''}`}>
+            {pay.isError && <div className="mb-4"><FormError message={pay.error.message} /></div>}
+            <Button type="submit" disabled={!canPay} loading={redirecting} className="w-full">
+              {!redirecting && <Lock size={18} aria-hidden="true" />}
+              {redirecting ? 'Taking you to payment…' : `Pay ${quote ? formatMoney(quote.total, quote.currency) : ''}`}
             </Button>
-            {!quote?.canCheckout && quote && (
+            {quote && !quote.canCheckout && (
               <p className="mt-3 text-sm text-error">
                 Some items in your bag need attention. <Link to="/cart" className="underline">Review bag</Link>
               </p>
             )}
-            {submitted ? (
-              <p role="status" className="mt-3 text-sm text-success">Details look good. Payment is added in the next step (6B).</p>
-            ) : (
-              <p className="mt-3 text-center text-xs text-muted">Portfolio demo: no real payment is taken.</p>
-            )}
+            <p className="mt-3 text-center text-xs text-muted">
+              Secure payment by Paystack. Portfolio demo: use a Paystack test card.
+            </p>
           </div>
         </aside>
       </form>

@@ -11,6 +11,7 @@ import cartRoutes from "./routes/cart.routes";
 import categoryRoutes from "./routes/category.routes";
 import currencyRoutes from "./routes/currency.routes";
 import productRoutes from "./routes/product.routes";
+import checkoutRoutes from './routes/checkout.routes';
 
 const app = express();
 
@@ -36,6 +37,7 @@ app.use("/api/v1/categories", categoryRoutes);
 app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/cart", cartRoutes);
 app.use("/api/v1/currencies", currencyRoutes);
+app.use('/api/v1/checkout', checkoutRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

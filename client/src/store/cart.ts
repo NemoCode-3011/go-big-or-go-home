@@ -1,5 +1,5 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
 export const MAX_PER_LINE = 10;
 
@@ -20,6 +20,7 @@ type CartState = {
   replaceItems: (items: CartItem[], ownerId: number) => void;
   clear: () => void;
   closeDrawer: () => void;
+  emptyItems: () => void;
 };
 
 export const useCart = create<CartState>()(
@@ -34,31 +35,43 @@ export const useCart = create<CartState>()(
           const existing = state.items.find((i) => i.variantId === variantId);
           const items = existing
             ? state.items.map((i) =>
-                i.variantId === variantId ? { ...i, quantity: Math.min(i.quantity + 1, MAX_PER_LINE) } : i,
+                i.variantId === variantId
+                  ? { ...i, quantity: Math.min(i.quantity + 1, MAX_PER_LINE) }
+                  : i,
               )
-            : [...state.items, { variantId, quantity: 1, priceKoboAtAdd: priceKobo }];
+            : [
+                ...state.items,
+                { variantId, quantity: 1, priceKoboAtAdd: priceKobo },
+              ];
           return { items, drawerOpen: true };
         }),
 
       setQuantity: (variantId, quantity) =>
         set((state) => ({
-          items: state.items.map((i) => (i.variantId === variantId ? { ...i, quantity } : i)),
+          items: state.items.map((i) =>
+            i.variantId === variantId ? { ...i, quantity } : i,
+          ),
         })),
 
       remove: (variantId) =>
-        set((state) => ({ items: state.items.filter((i) => i.variantId !== variantId) })),
+        set((state) => ({
+          items: state.items.filter((i) => i.variantId !== variantId),
+        })),
 
       acceptPrice: (variantId, priceKobo) =>
         set((state) => ({
-          items: state.items.map((i) => (i.variantId === variantId ? { ...i, priceKoboAtAdd: priceKobo } : i)),
+          items: state.items.map((i) =>
+            i.variantId === variantId ? { ...i, priceKoboAtAdd: priceKobo } : i,
+          ),
         })),
 
       replaceItems: (items, ownerId) => set({ items, ownerId }),
       clear: () => set({ items: [], ownerId: null }),
+      emptyItems: () => set({ items: [] }), // empties the bag but keeps it linked to the account
       closeDrawer: () => set({ drawerOpen: false }),
     }),
     {
-      name: 'gbgh-cart',
+      name: "gbgh-cart",
       partialize: (state) => ({ items: state.items, ownerId: state.ownerId }),
     },
   ),

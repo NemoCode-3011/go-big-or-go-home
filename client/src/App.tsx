@@ -25,6 +25,7 @@ const accountOverview = page(() => import("@/pages/account/OverviewPage"));
 const accountAddresses = page(() => import("@/pages/account/AddressesPage"));
 const accountSettings = page(() => import("@/pages/account/SettingsPage"));
 const checkoutPage = page(() => import('@/pages/CheckoutPage'));
+const checkoutResultPage = page(() => import('@/pages/CheckoutResultPage'));
 
 const router = createBrowserRouter([
   {
@@ -39,7 +40,7 @@ const router = createBrowserRouter([
       { path: "build", lazy: comingSoon },
       { path: "cart", lazy: cartPage },
      { path: 'checkout', lazy: checkoutPage },
-      { path: "checkout/result", lazy: comingSoon },
+     { path: 'checkout/result', lazy: checkoutResultPage },
       {
         // Shared background and card; only the form inside changes
         element: <AuthLayout />,
