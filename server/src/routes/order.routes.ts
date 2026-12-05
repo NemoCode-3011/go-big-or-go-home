@@ -9,8 +9,8 @@ const router = Router();
 router.post(
   "/lookup",
   rateLimit({
-    name: "order-lookup",
-    limit: 10,
+    name: "join-newsletter",
+    limit: 5,
     windowSeconds: 3600,
     key: (req) => req.ip ?? "unknown",
   }),
