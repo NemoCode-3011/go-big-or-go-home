@@ -1,21 +1,36 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { apiPost } from '@/lib/api';
 import { useCart } from '@/store/cart';
+import { useCurrency } from '@/store/currency';
 import type { Quote } from '@/types/cart';
 
-// Sends the stored bag to the server and returns the server's priced version.
-// A custom hook = a function starting with "use" that combines other hooks.
-export function useCartQuote() {
+type QuoteOptions = {
+  currency?: string; // defaults to the shopper's chosen currency
+  state?: string;
+  discountCode?: string;
+};
+
+export function useCartQuote(options: QuoteOptions = {}) {
   const items = useCart((s) => s.items);
+  const displayCurrency = useCurrency((s) => s.currency);
+  const currency = options.currency ?? displayCurrency;
 
   const query = useQuery({
-    // Refetch whenever an id or quantity changes
-    queryKey: ['cart-quote', items.map((i) => [i.variantId, i.quantity])],
+    queryKey: [
+      'cart-quote',
+      items.map((i) => [i.variantId, i.quantity]),
+      currency,
+      options.state ?? null,
+      options.discountCode ?? null,
+    ],
     queryFn: () =>
       apiPost<{ data: Quote }>('/cart/quote', {
         items: items.map(({ variantId, quantity }) => ({ variantId, quantity })),
+        currency,
+        state: options.state || undefined,
+        discountCode: options.discountCode || undefined,
       }),
-    enabled: items.length > 0, // no request for an empty bag
+    enabled: items.length > 0,
     placeholderData: keepPreviousData,
   });
 

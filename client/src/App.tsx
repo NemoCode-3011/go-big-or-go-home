@@ -24,6 +24,7 @@ const resetPasswordPage = page(() => import("@/pages/ResetPasswordPage"));
 const accountOverview = page(() => import("@/pages/account/OverviewPage"));
 const accountAddresses = page(() => import("@/pages/account/AddressesPage"));
 const accountSettings = page(() => import("@/pages/account/SettingsPage"));
+const checkoutPage = page(() => import('@/pages/CheckoutPage'));
 
 const router = createBrowserRouter([
   {
@@ -37,7 +38,7 @@ const router = createBrowserRouter([
       { path: "search", lazy: comingSoon },
       { path: "build", lazy: comingSoon },
       { path: "cart", lazy: cartPage },
-      { path: "checkout", lazy: comingSoon },
+     { path: 'checkout', lazy: checkoutPage },
       { path: "checkout/result", lazy: comingSoon },
       {
         // Shared background and card; only the form inside changes

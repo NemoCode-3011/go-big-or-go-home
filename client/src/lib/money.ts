@@ -1,12 +1,32 @@
+type Rate = { code: string; ngnPerUnit: number };
 
-const naira = new Intl.NumberFormat('en-NG', {
-  style: 'currency',
-  currency: 'NGN',
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 0,
-});
+const EPSILON = 1e-9;
 
-// 115000000 kobo → "₦1,150,000"
+export function koboTo(rate: Rate, kobo: number, round: 'up' | 'down' = 'up'): number {
+  if (rate.code === 'NGN') return kobo;
+  const exact = kobo / rate.ngnPerUnit;
+  return round === 'up' ? Math.ceil(exact - EPSILON) : Math.floor(exact + EPSILON);
+}
+
+const LOCALES: Record<string, string> = { NGN: 'en-NG', USD: 'en-US', GBP: 'en-GB' };
+const formatters = new Map<string, Intl.NumberFormat>(); // build each formatter once, reuse it
+
+export function formatMoney(minor: number, code: string): string {
+  let formatter = formatters.get(code);
+  if (!formatter) {
+    const digits = code === 'NGN' ? 0 : 2;
+    formatter = new Intl.NumberFormat(LOCALES[code] ?? 'en-US', {
+      style: 'currency',
+      currency: code,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
+    formatters.set(code, formatter);
+  }
+  return formatter.format(minor / 100);
+}
+
+// Kept for places that are always in naira (e.g. the price filter)
 export function formatNaira(kobo: number): string {
-  return naira.format(kobo / 100);
+  return formatMoney(kobo, 'NGN');
 }

@@ -7,6 +7,7 @@ import Logo from "./Logo";
 import MobileMenu from "./MobileMenu";
 import { useCart } from "@/store/cart";
 import { useMe } from "@/hooks/useAuth";
+import CurrencySwitcher from "./CurrencySwitcher";
 
 // Shared classes for the round 44px icon buttons (44px = minimum comfortable tap size).
 const iconBtn =
@@ -95,6 +96,7 @@ export default function Navbar() {
         </form>
 
         <div className="ml-auto flex items-center lg:ml-0">
+          <CurrencySwitcher className="mr-1 hidden lg:block" />
           <Link
             to="/search"
             aria-label="Search"

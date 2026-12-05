@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { NIGERIAN_STATES } from "../utils/nigeria";
 
 // The shape the quote endpoint accepts
 export const quoteSchema = z.object({
@@ -10,6 +11,10 @@ export const quoteSchema = z.object({
       }),
     )
     .max(50),
+  // New and optional, so older callers still work
+  currency: z.string().trim().toUpperCase().length(3).optional(),
+  state: z.enum(NIGERIAN_STATES).optional(),
+  discountCode: z.string().trim().toUpperCase().max(40).optional(),
 });
 
 // z.infer turns the schema into a TypeScript type, so the rule is written once

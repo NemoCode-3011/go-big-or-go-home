@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { useCart } from '@/store/cart';
 import { useCartQuote } from '@/hooks/useCartQuote';
-import { formatNaira } from '@/lib/money';
+import { formatMoney } from '@/lib/money';
+import { useMoney } from '@/hooks/useMoney';;
 import ProductImage from '@/components/catalogue/ProductImage';
 import ErrorState from '@/components/ui/ErrorState';
 import type { QuoteLine } from '@/types/cart';
@@ -13,6 +14,8 @@ type CartContentsProps = {
 
 export default function CartContents({ inDrawer = false }: CartContentsProps) {
   const { items, quote, query } = useCartQuote();
+  const money = (minor: number) =>
+  quote ? `${quote.chargeable ? '' : '≈ '}${formatMoney(minor, quote.currency)}` : '';
   const closeDrawer = useCart((s) => s.closeDrawer);
 
   if (items.length === 0) {
@@ -55,14 +58,14 @@ export default function CartContents({ inDrawer = false }: CartContentsProps) {
     <div className={inDrawer ? '' : 'lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-10'}>
       <ul className="divide-y divide-line">
         {quote.lines.map((line) => (
-          <CartLine key={line.variantId} line={line} />
+          <CartLine key={line.variantId} line={line} money={money} />
         ))}
       </ul>
 
       <aside className={`mt-6 rounded-card bg-white p-5 shadow-card ${inDrawer ? '' : 'lg:sticky lg:top-28 lg:mt-0'}`}>
         <div className="flex items-baseline justify-between">
           <span className="font-semibold">Subtotal</span>
-          <span className="text-xl font-semibold">{formatNaira(quote.subtotalKobo)}</span>
+          <span className="text-xl font-semibold">{money(quote.subtotal)}</span>
         </div>
         <p className="mt-1 text-sm text-muted">Prices include VAT. Delivery and discounts are added at checkout.</p>
 
@@ -102,9 +105,10 @@ export default function CartContents({ inDrawer = false }: CartContentsProps) {
   );
 }
 
-type CartLineProps = { line: QuoteLine };
+type CartLineProps = { line: QuoteLine; money: (minor: number) => string };
 
-function CartLine({ line }: CartLineProps) {
+function CartLine({ line, money }: CartLineProps) {
+  const { format } = useMoney(); // converts naira (for the price-change message)
   const stored = useCart((s) => s.items.find((i) => i.variantId === line.variantId));
   const setQuantity = useCart((s) => s.setQuantity);
   const remove = useCart((s) => s.remove);
@@ -133,7 +137,7 @@ function CartLine({ line }: CartLineProps) {
             )}
             {line.variantName && <p className="text-sm text-muted">{line.variantName}</p>}
           </div>
-          {sellable && <p className="shrink-0 font-semibold">{formatNaira(line.lineTotalKobo)}</p>}
+          {sellable && <p className="shrink-0 font-semibold">format(line.priceKobo)</p>}
         </div>
 
         {/* Status messages */}
@@ -147,7 +151,7 @@ function CartLine({ line }: CartLineProps) {
         {priceChanged && stored && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-surface p-3 text-sm">
             <span>
-              Price changed from {formatNaira(stored.priceKoboAtAdd)} to <strong>{formatNaira(line.priceKobo)}</strong>
+              Price changed from format(stored.priceKoboAtAdd) to <strong>{money(line.lineTotal)}</strong>
             </span>
             <button
               type="button"
