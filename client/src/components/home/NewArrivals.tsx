@@ -31,7 +31,7 @@ export default function NewArrivals({ products }: NewArrivalsProps) {
       aria-labelledby="new-title"
       onPointerEnter={() => setHovering(true)}
       onPointerLeave={() => setHovering(false)}
-      className="relative isolate flex min-h-170 flex-col justify-end overflow-hidden bg-navy text-ice lg:min-h-[780px]"
+      className="relative isolate flex min-h-170 flex-col justify-end overflow-hidden bg-navy text-ice lg:min-h-195"
     >
       {/* Backdrop: a new key remounts the image, which replays the fade-in */}
       <div aria-hidden="true" className="absolute inset-0 -z-10">
@@ -49,7 +49,7 @@ export default function NewArrivals({ products }: NewArrivalsProps) {
         <SectionHeading id="new-title" title="New arrivals" link={{ to: '/c/video-games?sort=newest', label: 'All games' }} dark />
 
         {current ? (
-          <div key={current.id} className="min-h-[260px] max-w-2xl animate-fade-in" aria-live="polite">
+          <div key={current.id} className="min-h-65 max-w-2xl animate-fade-in" aria-live="polite">
             <p className="inline-flex items-center gap-2 font-mono text-xs tracking-[.12em] text-sky uppercase">
               <span className="size-2 rounded-full bg-sky" /> Out now
             </p>
@@ -77,13 +77,13 @@ export default function NewArrivals({ products }: NewArrivalsProps) {
             </div>
           </div>
         ) : (
-          <div className="min-h-[260px] max-w-2xl animate-pulse space-y-4">
+          <div className="min-h-65 max-w-2xl animate-pulse space-y-4">
             <div className="h-16 w-3/4 rounded bg-ice/10" />
             <div className="h-6 w-1/3 rounded bg-ice/10" />
           </div>
         )}
 
-        <ul aria-label="Choose a new arrival" className="mt-9 flex snap-x snap-mandatory gap-3.5 overflow-x-auto pt-1 pb-2 [scrollbar-width:none]">
+        <ul aria-label="Choose a new arrival" className="mt-9 flex snap-x snap-mandatory gap-3.5 overflow-x-auto pt-1 pb-2 scrollbar-none">
           {products?.map((p, i) => (
             <li key={p.id} className="w-44 shrink-0 snap-start sm:w-52">
               <button
@@ -96,7 +96,7 @@ export default function NewArrivals({ products }: NewArrivalsProps) {
                 }}
                 onFocus={() => setActive(i)}
                 onPointerEnter={(e) => e.pointerType === 'mouse' && setActive(i)}
-                className={`relative block aspect-[16/10] w-full overflow-hidden rounded-2xl border-2 bg-ice/5 text-left transition ${
+                className={`relative block aspect-16/10 w-full overflow-hidden rounded-2xl border-2 bg-ice/5 text-left transition ${
                   i === active ? '-translate-y-1 border-sky' : 'border-transparent opacity-75 hover:opacity-100'
                 }`}
               >
@@ -109,7 +109,7 @@ export default function NewArrivals({ products }: NewArrivalsProps) {
                   <span
                     key={active}
                     onAnimationEnd={next}
-                    className="absolute bottom-0 left-0 h-[3px] animate-progress bg-sky"
+                    className="absolute bottom-0 left-0 h-0.75 animate-progress bg-sky"
                     style={{ animationPlayState: running ? 'running' : 'paused' }}
                   />
                 )}

@@ -59,7 +59,7 @@ export default function NewsletterOutro() {
       <h2 id="nl-title" className="giant relative mx-auto inline-block origin-[50%_60%] font-display text-[clamp(60px,13vw,220px)] leading-[.82] tracking-[-.02em] uppercase">
         <span className="block">Go big.</span>
         <span className="block bg-linear-to-r from-sky to-lavender bg-clip-text text-transparent">Or go home.</span>
-        <svg aria-hidden="true" viewBox="0 0 1000 400" preserveAspectRatio="none" className="pointer-events-none absolute -inset-x-[2%] -inset-y-[4%] size-[104%] overflow-visible">
+        <svg aria-hidden="true" viewBox="0 0 1000 400" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-[-2%] inset-y-[-4%] size-[104%] overflow-visible">
           {CRACKS.map((c) => (
             <path
               key={c.d}
@@ -74,7 +74,7 @@ export default function NewsletterOutro() {
         </svg>
       </h2>
 
-      <div className="mx-auto mt-10 max-w-[560px] px-5 sm:mt-14">
+      <div className="mx-auto mt-10 max-w-140 px-5 sm:mt-14">
         <p className="mb-5 text-ice/70">Drops, deals and restocks in your inbox. Once a week, no spam.</p>
         {join.isSuccess ? (
           <p role="status" className="font-semibold text-sky">You're on the list. See you in your inbox.</p>

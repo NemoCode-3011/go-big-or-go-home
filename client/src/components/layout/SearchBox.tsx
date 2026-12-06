@@ -115,7 +115,7 @@ export default function SearchBox({ className = '', frosted = false }: SearchBox
       </button>
 
       {showPanel && (
-        <div className="absolute top-full right-0 z-50 mt-2 w-[380px] max-w-[90vw] rounded-2xl border border-line bg-white p-2 shadow-lift">
+        <div className="absolute top-full right-0 z-50 mt-2 w-95 max-w-[90vw] rounded-2xl border border-line bg-white p-2 shadow-lift">
           {results.length > 0 ? (
             <ul id={listId} role="listbox" aria-label="Suggestions">
               {results.map((p, i) => {
