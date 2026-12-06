@@ -16,7 +16,7 @@ export default function Logo({ onDark = false, compact = false }: LogoProps) {
       >
         <span className={`flex items-end text-[26px] lg:text-[32px] ${ink}`}>
           Go Big
-          <span aria-hidden="true" className="mb-[.14em] ml-[.12em] h-[.13em] w-[.9em] -skew-x-[24deg] rounded-[2px] bg-[#3b82f6]" />
+          <span aria-hidden="true" className="mb-[.14em] ml-[.12em] h-[.13em] w-[.9em] skew-x-[-24deg] rounded-xs bg-[#3b82f6]" />
         </span>
 
         {/* Outer span plays the jolt once on load; the inner one plays it on hover.
@@ -27,7 +27,7 @@ export default function Logo({ onDark = false, compact = false }: LogoProps) {
             <span className="relative text-[26px] lg:text-[32px]">
               <span
                 aria-hidden="true"
-                className={`absolute inset-x-[-.08em] bottom-[.02em] h-[.42em] -skew-x-[24deg] ${onDark ? 'bg-[#2f7dff]/35' : 'bg-[#cfe4ff]'}`}
+                className={`absolute inset-x-[-.08em] bottom-[.02em] h-[.42em] skew-x-[-24deg] ${onDark ? 'bg-[#2f7dff]/35' : 'bg-[#cfe4ff]'}`}
               />
               <span className="relative bg-linear-to-r from-[#7cc0ff] to-[#2f7dff] bg-clip-text pr-[.06em] text-transparent">Go Home</span>
             </span>
