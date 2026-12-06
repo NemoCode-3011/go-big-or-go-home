@@ -474,6 +474,10 @@ async function main() {
     await setCollection("new-releases", "New releases", newest);
   }
   await setCollection("featured", "Featured", FEATURED);
+
+  // Products changed, so rebuild their search documents
+  await pool.query("SELECT refresh_product_search()");
+  console.log("🔎 Search index refreshed");
 }
 
 main()

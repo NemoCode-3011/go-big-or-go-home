@@ -1,6 +1,6 @@
-import { pool } from '../database/db';
+import { pool } from "../database/db";
 
-export type Availability = 'in_stock' | 'low_stock' | 'out_of_stock';
+export type Availability = "in_stock" | "low_stock" | "out_of_stock";
 
 export type ProductSummary = {
   id: number;
@@ -18,8 +18,10 @@ export type ProductSummary = {
 
 // Sorts use the column names the card query gives back, so they work both inside the
 // "one card per game" step and in the final ORDER BY.
+
 export const SORTS = {
   recommended: `(availability = 'out_of_stock'), "createdAt" DESC`, // in-stock first
+  relevance: `relevance DESC`, // best search match first (search only)
   price_asc: `"minPriceKobo" ASC`,
   price_desc: `"minPriceKobo" DESC`,
   newest: `"createdAt" DESC`,
@@ -28,7 +30,9 @@ export const SORTS = {
 export type SortOption = keyof typeof SORTS;
 
 export type ProductFilters = {
+  q?: string;
   category?: string;
+  // …the rest unchanged
   subcategory?: string;
   brands?: string[];
   minPriceKobo?: number;
@@ -39,10 +43,39 @@ export type ProductFilters = {
   limit: number;
 };
 
+// "rtx 507" -> "rtx:* & 507:*": every word has to appear, and each can be the start of a longer word.
+// Only letters and numbers survive, so nothing a shopper types can break the query syntax.
+function prefixQuery(q: string) {
+  const words =
+    q
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .match(/[a-z0-9]+/g) ?? [];
+  return words
+    .slice(0, 8)
+    .map((w) => `${w}:*`)
+    .join(" & ");
+}
+
 function buildWhere(f: Partial<ProductFilters>) {
   const where = [`p.status = 'published'`];
   const params: unknown[] = [];
+  let relevance: string | null = null;
 
+  if (f.q) {
+    const tsq = prefixQuery(f.q);
+    if (tsq) {
+      params.push(tsq, f.q.toLowerCase());
+      const t = `$${params.length - 1}`;
+      const raw = `$${params.length}`;
+      // A product matches on the words themselves, or closely enough to forgive a typo
+      where.push(
+        `(p.search_vector @@ to_tsquery('english', ${t}) OR word_similarity(unaccent(${raw}), p.search_text) > 0.45)`,
+      );
+      relevance = `(ts_rank(p.search_vector, to_tsquery('english', ${t})) + word_similarity(unaccent(${raw}), p.search_text))`;
+    }
+  }
   if (f.category) {
     params.push(f.category);
     where.push(`c.slug = $${params.length}`);
@@ -67,7 +100,7 @@ function buildWhere(f: Partial<ProductFilters>) {
     where.push(`stock.availability <> 'out_of_stock'`);
   }
 
-  return { where: where.join(' AND '), params };
+  return { where: where.join(" AND "), params, relevance };
 }
 
 export const PRODUCT_JOINS = `
@@ -162,27 +195,45 @@ export function toSummary(row: Record<string, unknown>): ProductSummary {
 }
 
 export async function findProducts(f: ProductFilters) {
-  const { where, params } = buildWhere(f);
+  const { where, params, relevance } = buildWhere(f);
   params.push(f.limit, (f.page - 1) * f.limit);
-  const order = SORTS[f.sort];
+
+  // Sorting by relevance only makes sense while searching
+  const order =
+    SORTS[f.sort === "relevance" && !relevance ? "recommended" : f.sort];
+  const cardQuery = `SELECT ${SUMMARY_COLUMNS}${relevance ? `, ${relevance} AS relevance` : ""}
+                     ${PRODUCT_JOINS} ${CARD_JOINS} WHERE ${where}`;
 
   const { rows } = await pool.query(
     `
     SELECT x.*, COUNT(*) OVER () AS "totalCount"  -- total cards before LIMIT, in the same query
-    FROM (${oneCardPerGame(`SELECT ${SUMMARY_COLUMNS} ${PRODUCT_JOINS} ${CARD_JOINS} WHERE ${where}`, order)}) x
+    FROM (${oneCardPerGame(cardQuery, order)}) x
     ORDER BY ${order}, id
     LIMIT $${params.length - 1} OFFSET $${params.length}
     `,
     params,
   );
 
-  return { products: rows.map(toSummary), total: Number(rows[0]?.totalCount ?? 0) };
+  return {
+    products: rows.map(toSummary),
+    total: Number(rows[0]?.totalCount ?? 0),
+  };
 }
 
 // Brands that have products in the current category/subcategory (for the brand filter)
-export async function findBrandFacets(f: Pick<ProductFilters, 'category' | 'subcategory'>) {
-  const { where, params } = buildWhere({ category: f.category, subcategory: f.subcategory });
-  const { rows } = await pool.query<{ name: string; slug: string; count: number }>(
+export async function findBrandFacets(
+  f: Pick<ProductFilters, "q" | "category" | "subcategory">,
+) {
+  const { where, params } = buildWhere({
+    q: f.q,
+    category: f.category,
+    subcategory: f.subcategory,
+  });
+  const { rows } = await pool.query<{
+    name: string;
+    slug: string;
+    count: number;
+  }>(
     `
     SELECT b.name, b.slug, COUNT(*)::int AS count
     ${PRODUCT_JOINS}
@@ -208,7 +259,12 @@ export type Variant = {
   options: Record<string, string>; // e.g. { Colour: 'White' }
 };
 
-export type ProductImage = { id: number; variantId: number | null; url: string; alt: string };
+export type ProductImage = {
+  id: number;
+  variantId: number | null;
+  url: string;
+  alt: string;
+};
 export type Spec = { name: string; unit: string | null; value: string };
 export type PlatformVersion = { label: string; slug: string };
 
@@ -226,7 +282,9 @@ export type ProductDetail = {
   platformVersions: PlatformVersion[]; // games: every platform version including this one. Empty otherwise.
 };
 
-export async function findProductBySlug(slug: string): Promise<ProductDetail | null> {
+export async function findProductBySlug(
+  slug: string,
+): Promise<ProductDetail | null> {
   const { rows } = await pool.query(
     `
     SELECT p.id, p.name, p.slug, p.description,
@@ -317,7 +375,9 @@ export async function findProductBySlug(slug: string): Promise<ProductDetail | n
     description: product.description,
     brand: product.brand,
     category: { name: product.categoryName, slug: product.categorySlug },
-    subcategory: product.subcategorySlug ? { name: product.subcategoryName, slug: product.subcategorySlug } : null,
+    subcategory: product.subcategorySlug
+      ? { name: product.subcategoryName, slug: product.subcategorySlug }
+      : null,
     variants: variants.rows,
     images: images.rows,
     specs: specs.rows,

@@ -1,9 +1,16 @@
-import type { Request, Response } from 'express';
-import { findBrandFacets, findProductBySlug, findProducts, SORTS } from '../models/product.model';
-import type { SortOption } from '../models/product.model';
+import type { Request, Response } from "express";
+import {
+  findBrandFacets,
+  findProductBySlug,
+  findProducts,
+  SORTS,
+} from "../models/product.model";
+import type { SortOption } from "../models/product.model";
 
 function text(value: unknown): string | undefined {
-  return typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined;
+  return typeof value === "string" && value.trim() !== ""
+    ? value.trim()
+    : undefined;
 }
 
 function wholeNumber(value: unknown): number | undefined {
@@ -14,9 +21,8 @@ function wholeNumber(value: unknown): number | undefined {
 }
 
 function isSort(value: unknown): value is SortOption {
-  return typeof value === 'string' && value in SORTS;
+  return typeof value === "string" && value in SORTS;
 }
-
 
 export async function listProducts(req: Request, res: Response) {
   const q = req.query;
@@ -25,14 +31,17 @@ export async function listProducts(req: Request, res: Response) {
   const page = Math.max(wholeNumber(q.page) ?? 1, 1);
   const limit = Math.min(Math.max(wholeNumber(q.limit) ?? 12, 1), 48);
 
+  const search = text(q.q)?.slice(0, 100); // anything longer than 100 characters isn't a real search
+
   const filters = {
+    q: search,
     category: text(q.category),
     subcategory: text(q.subcategory),
-    brands: text(q.brand)?.split(','),
+    brands: text(q.brand)?.split(","),
     minPriceKobo: minPrice === undefined ? undefined : minPrice * 100,
     maxPriceKobo: maxPrice === undefined ? undefined : maxPrice * 100,
-    inStock: q.inStock === 'true',
-    sort: isSort(q.sort) ? q.sort : 'recommended',
+    inStock: q.inStock === "true",
+    sort: isSort(q.sort) ? q.sort : search ? "relevance" : "recommended",
     page,
     limit,
   };
@@ -51,7 +60,9 @@ export async function listProducts(req: Request, res: Response) {
 export async function getProduct(req: Request, res: Response) {
   const product = await findProductBySlug(String(req.params.slug));
   if (!product) {
-    res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Product not found' } });
+    res
+      .status(404)
+      .json({ error: { code: "NOT_FOUND", message: "Product not found" } });
     return;
   }
   res.json({ data: product });
