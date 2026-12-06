@@ -50,3 +50,24 @@ export function sendOrderConfirmationEmail(order: OrderSummary) {
       `We'll email you again when it ships.\n\nGO BIG OR GO HOME (portfolio demo: no real goods are shipped)`,
   );
 }
+const ROLE_NAMES: Record<string, string> = { owner: 'Owner', manager: 'Manager', support: 'Support' };
+
+export function sendStaffInviteEmail(to: string, role: string, inviterName: string, token: string) {
+  const link = `${env.appUrl}/admin/invite?token=${token}`;
+  return sendEmail(
+    to,
+    `You've been invited to the GO BIG OR GO HOME admin`,
+    `Hi,\n\n${inviterName} has invited you to join the store's admin as ${ROLE_NAMES[role] ?? role}.\n\n` +
+      `Accept the invite here (sign up or sign in with this email address):\n${link}\n\n` +
+      `The link expires in 7 days. If you weren't expecting this, you can ignore it.\n\nGO BIG OR GO HOME (portfolio demo)`,
+  );
+}
+
+export function sendStaffAccessEmail(to: string, firstName: string, role: string) {
+  return sendEmail(
+    to,
+    `You now have ${ROLE_NAMES[role] ?? role} access`,
+    `Hi ${firstName},\n\nYou've been given ${ROLE_NAMES[role] ?? role} access to the store admin.\n` +
+      `Sign in and go to ${env.appUrl}/admin to get started.\n\nGO BIG OR GO HOME (portfolio demo)`,
+  );
+}
