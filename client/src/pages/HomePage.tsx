@@ -7,6 +7,7 @@ import WhyShop from "@/components/home/WhyShop";
 import NewsletterOutro from "@/components/home/NewsletterOutro";
 import { useEffect } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Hero from '@/components/home/Hero';
 
 export default function HomePage() {
   const { data, isError, refetch } = useHome();
@@ -20,8 +21,7 @@ export default function HomePage() {
   }, [data]);
   return (
     <>
-      {/* H3: the BREAK THE FRAME hero goes here */}
-
+      <Hero />
       {isError ? (
         <div className="container-page section-space text-center">
           <p className="text-muted">We couldn't load the store just now.</p>

@@ -1,0 +1,387 @@
+/* BREAK THE FRAME hero, ported from the approved prototype.
+   The scene is sized with container query units (cqw/cqh), so it scales with the hero box
+   itself rather than the browser window. */
+
+.hero {
+  position: relative;
+  container-type: size;
+  height: clamp(600px, calc(100svh - 7rem), 880px);
+  overflow: hidden;
+  background: #eef4fd;
+  color: var(--color-navy);
+}
+
+/* ---------- The scene ---------- */
+.hero-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.hero-stage {
+  --sw: max(100cqw, calc(100cqh * 1.7917));
+  /* cover the box, keeping the art's 1376:768 shape */
+  position: absolute;
+  top: 50%;
+  left: min(0px, calc(46cqw - var(--sw) * .41));
+  /* keep the controller right of the headline */
+  width: var(--sw);
+  aspect-ratio: 1376 / 768;
+  translate: 0 -50%;
+}
+
+.hero-stage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.hero-layer {
+  position: absolute;
+}
+
+.hero-layer,
+.hero-px,
+.hero-bob {
+  will-change: transform;
+}
+
+.hero-wall {
+  inset: 0;
+}
+
+.hero-glow {
+  left: 39%; top: 12%; width: 45%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgb(123 187 255 / .85) 0%, rgb(184 169 255 / .45) 38%, rgb(5 15 42 / 0) 70%);
+  mix-blend-mode: screen; opacity: .7;
+}
+
+.hero-glow.is-hot {
+  opacity: 0;
+  background: radial-gradient(circle, rgb(242 253 255 / .7) 0%, rgb(123 187 255 / .5) 30%, rgb(5 15 42 / 0) 65%);
+}
+
+/* Where each product sits around the hole in the wall */
+.hero-ctrl { left: 43%; top: 25%; width: 37%; --chip-y: 88%; }
+.hero-case { left: 32%; top: 13%; width: 9.5%; rotate: -10deg; }
+.hero-headset { left: 82%; top: 15%; width: 12.5%; }
+.hero-console { left: 88.5%; top: 44%; width: 6.5%; rotate: 6deg; }
+.hero-handheld { left: 34%; top: 63%; width: 15%; rotate: -14deg; }
+
+.hero-prod {
+  display: block;
+  cursor: pointer;
+  border-radius: 12px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hero-prod .hero-bob {
+  position: relative;
+}
+
+.hero-prod img {
+  filter: drop-shadow(0 18px 22px rgb(5 15 42 / .35));
+  transition: scale .3s cubic-bezier(.2, .8, .2, 1);
+}
+
+.hero-ctrl img {
+  filter: drop-shadow(0 30px 40px rgb(5 15 42 / .45));
+}
+
+.hero-prod:hover img,
+.hero-prod.is-open img {
+  scale: 1.06;
+}
+
+/* The little "Controllers →" label under a product */
+.hero-chip {
+  position: absolute;
+  left: 50%;
+  top: var(--chip-y, 100%);
+  translate: -50% 8px;
+  background: var(--color-navy);
+  color: var(--color-ice);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1;
+  padding: 10px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  scale: .9;
+  transition: opacity .2s, scale .2s;
+  box-shadow: 0 8px 18px rgb(5 15 42 / .3);
+}
+
+.hero-prod:hover .hero-chip,
+.hero-prod:focus-visible .hero-chip,
+.hero-prod.is-open .hero-chip {
+  opacity: 1;
+  scale: 1;
+}
+
+/* A light sweep across the controller, masked to the controller's own shape */
+.hero-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  -webkit-mask: url(/hero/controller.webp) center / 100% 100% no-repeat;
+  mask: url(/hero/controller.webp) center / 100% 100% no-repeat;
+}
+
+.hero-sheen i {
+  position: absolute;
+  top: -20%;
+  left: -45%;
+  width: 30%;
+  height: 140%;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .55), transparent);
+}
+
+.hero-sym svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 10px rgb(5 15 42 / .3));
+}
+
+.hero-s1 { left: 56%; top: 11%; width: 4.4%; }
+.hero-s2 { left: 71.5%; top: 19%; width: 3.2%; }
+.hero-s3 { left: 64%; top: 79%; width: 5%; }
+.hero-s4 { left: 91%; top: 76%; width: 3.6%; }
+
+.hero-shard {
+  width: 2.2%;
+  aspect-ratio: 1;
+}
+
+.hero-shard .hero-px,
+.hero-shard .hero-bob {
+  width: 100%;
+  height: 100%;
+}
+
+.hero-shard .hero-bob {
+  background: linear-gradient(135deg, #fff, #c9d9f2 60%, #7d93bf);
+  clip-path: polygon(50% 0, 100% 38%, 72% 100%, 8% 70%);
+}
+
+.hero-sh1 { left: 46%; top: 17%; }
+.hero-sh2 { left: 85%; top: 62%; width: 1.6%; }
+.hero-sh3 { left: 55%; top: 88%; width: 1.8%; }
+.hero-sh4 { left: 96%; top: 8%; width: 1.4%; }
+
+/* ---------- The words ---------- */
+.hero-copy {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  left: max(4vw, 20px);
+  top: 50%;
+  translate: 0 -50%;
+  width: min(44cqw, 560px);
+}
+
+.hero-copy>* {
+  pointer-events: auto;
+}
+
+.hero-eyebrow {
+  font: italic 600 clamp(15px, 1.35vw, 22px) / 1 var(--font-sans);
+  letter-spacing: .36em; margin: 0 0 20px; color: var(--color-navy);
+}
+.hero-title {
+  font: 900 italic clamp(66px, 9.2cqw, 152px) / .8 var(--font-display);
+  margin: 0; letter-spacing: -.015em; text-transform: uppercase; color: var(--color-navy);
+}
+.hero-title span { display: block; width: max-content; }
+/* Bright blue into purple, left to right, exactly as in the mockup */
+.hero-title .hero-two {
+  background: linear-gradient(90deg, #5aa2ff 0%, #4f86f7 40%, #8a5cf6 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  padding-right: .1em; /* italic letters lean past the edge; this stops the full stop being cut off */
+  margin-top: .04em;
+}
+.hero-sub { font-size: clamp(17px, 1.45vw, 21px); line-height: 1.4; max-width: 23em; margin: 26px 0 34px; color: var(--color-navy); }
+
+/* ---------- Trust strip and scroll cue ---------- */
+.hero-foot {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 max(4vw, 20px) 26px;
+}
+
+.hero-foot>* {
+  pointer-events: auto;
+}
+
+.hero-trust {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.hero-trust li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  border-left: 1px solid rgb(5 15 42 / .2);
+}
+
+.hero-trust li:first-child {
+  padding-left: 0;
+  border: 0;
+}
+
+.hero-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-scroll {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  font: 500 12px / 1 var(--font-mono);
+  letter-spacing: .14em;
+  padding: 6px 0 6px 8px;
+}
+
+.hero-scroll i {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.hero-pause {
+  font: 500 12px / 1 var(--font-mono);
+  background: rgb(255 255 255 / .8);
+  color: inherit;
+  border: 1px solid rgb(5 15 42 / .25);
+  border-radius: 999px;
+  height: 44px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 1199px) {
+
+  .hero-console,
+  .hero-s4,
+  .hero-sh4 {
+    display: none;
+  }
+
+  .hero-trust li:nth-child(4) {
+    display: none;
+  }
+}
+
+/* Phones: words on top, the scene in its own box below, trust strip under that */
+@media (max-width: 899px) {
+  .hero {
+    height: auto;
+    container-type: inline-size;
+    padding-top: 36px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero-copy {
+    position: relative;
+    left: auto;
+    top: auto;
+    translate: none;
+    width: auto;
+    padding: 0 20px;
+  }
+
+  .hero-title {
+    font-size: clamp(46px, 14vw, 88px);
+  }
+
+  .hero-scene {
+    position: relative;
+    height: 96cqw;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+   .hero-stage { --sw: 190cqw; left: calc(50cqw - var(--sw) * .615); top: 52%; }
+  .hero-case { left: 30%; top: 14%; }
+  .hero-handheld { left: 33%; }
+  .hero-headset { left: 70%; top: 10%; width: 14%; }
+  .hero-sh2 {
+    display: none;
+  }
+
+  .hero-foot {
+    position: relative;
+    padding: 0 20px 24px;
+    flex-wrap: wrap;
+  }
+
+  .hero-trust {
+    flex-wrap: wrap;
+    gap: 14px 0;
+  }
+
+  .hero-trust li {
+    width: 50%;
+    border: 0;
+    padding: 0;
+  }
+
+  .hero-trust li:nth-child(4) {
+    display: flex;
+  }
+
+  .hero-scroll {
+    display: none;
+  }
+
+  .hero-chip {
+    font-size: 12px;
+    padding: 8px 11px;
+  }
+}
+/* Warp-speed streaks flying out of the portal. The mask fades them out at the hole's edge. */
+.hero-warp {
+  left: 41.7%; top: 8%; width: 46%; aspect-ratio: 1; pointer-events: none; mix-blend-mode: screen;
+  -webkit-mask: radial-gradient(circle, #000 45%, transparent 68%);
+  mask: radial-gradient(circle, #000 45%, transparent 68%);
+}
+
+/* The flash of light when the wall breaks */
+.hero-flash {
+  position: absolute; z-index: 3; left: 64.7%; top: 49%; width: 60%; aspect-ratio: 1;
+  translate: -50% -50%; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, rgb(255 255 255 / .95) 0%, rgb(150 200 255 / .6) 25%, transparent 60%);
+}
