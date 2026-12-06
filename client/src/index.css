@@ -121,6 +121,27 @@
       width: 100%;
     }
   }
+
+  /* The logo cracking: a line draws through it, then fades */
+@keyframes crack {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  60% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes crack-again {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  60% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+/* The bottom line of the logo jolts sideways as it cracks, then settles */
+@keyframes logo-split {
+  0%, 100% { transform: translate(0, 0); }
+  30% { transform: translate(6px, 2px); }
+}
+@keyframes logo-split-again {
+  0%, 100% { transform: translate(0, 0); }
+  30% { transform: translate(4px, 1px); }
+}
 }
 
 /* Page container: full width on phones, capped on large screens */

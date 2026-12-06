@@ -54,8 +54,10 @@ export default function Navbar() {
           : "bg-ice/90 shadow-[0_1px_0_var(--color-line)] backdrop-blur-md"
       }`}
     >
-      <div className="container-page flex h-16 items-center gap-4 lg:h-20 lg:gap-8">
-        <Logo />
+      <div
+        className={`container-page flex h-16 items-center gap-4 transition-[height] duration-300 lg:gap-8 ${scrolled ? "lg:h-16" : "lg:h-20"}`}
+      >
+        <Logo compact={scrolled} />
 
         {/* Desktop links: hidden below 1024px (lg) */}
         <nav aria-label="Main" className="hidden lg:ml-10 lg:block xl:ml-16">
@@ -78,7 +80,7 @@ export default function Navbar() {
         <form
           role="search"
           onSubmit={handleSearch}
-          className="ml-auto hidden h-11 w-56 items-center rounded-full border border-line bg-white pr-1 pl-4 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-navy lg:flex xl:w-64"
+          className="ml-auto hidden h-11 w-56 items-center rounded-full border border-line ${transparent ? 'bg-white/70 backdrop-blur' : 'bg-white'} pr-1 pl-4 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-navy lg:flex xl:w-64"
         >
           <label htmlFor="nav-search" className="sr-only">
             Search products
