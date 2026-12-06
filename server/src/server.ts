@@ -17,6 +17,7 @@ import orderRoutes from "./routes/order.routes";
 import productRoutes from "./routes/product.routes";
 import homeRoutes from './routes/home.routes';
 import newsletterRoutes from './routes/newsletter.routes';
+import adminRoutes from './routes/admin.routes';
 const app = express();
 
 app.set("trust proxy", 1);
@@ -56,6 +57,7 @@ app.use("/api/v1/checkout", checkoutRoutes);
 app.use("/api/v1/orders", orderRoutes);
 app.use('/api/v1/home', homeRoutes);
 app.use('/api/v1/newsletter', newsletterRoutes);
+app.use('/api/v1/admin', adminRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

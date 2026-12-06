@@ -10,7 +10,8 @@
     "seed": "tsx src/database/seed.ts",
     "jobs": "tsx src/jobs.ts",
     "check:sources": "tsx --env-file=.env src/database/check-sources.ts",
-    "import": "tsx --env-file=.env src/database/import/run.ts"
+    "import": "tsx --env-file=.env src/database/import/run.ts",
+    "make-owner": "tsx --env-file=.env src/database/make-owner.ts"
   },
   "dependencies": {
     "argon2": "^0.45.2",
