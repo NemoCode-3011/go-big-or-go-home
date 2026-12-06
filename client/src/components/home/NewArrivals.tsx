@@ -31,7 +31,7 @@ export default function NewArrivals({ products }: NewArrivalsProps) {
       aria-labelledby="new-title"
       onPointerEnter={() => setHovering(true)}
       onPointerLeave={() => setHovering(false)}
-      className="relative isolate flex min-h-[680px] flex-col justify-end overflow-hidden bg-navy text-ice lg:min-h-[780px]"
+      className="relative isolate flex min-h-170 flex-col justify-end overflow-hidden bg-navy text-ice lg:min-h-[780px]"
     >
       {/* Backdrop: a new key remounts the image, which replays the fade-in */}
       <div aria-hidden="true" className="absolute inset-0 -z-10">

@@ -32,6 +32,7 @@ export type ProductListResponse = {
     total: number;
     totalPages: number;
     brands: BrandFacet[];
+    specs: SpecFacet[];
   };
 };
 
@@ -74,3 +75,12 @@ export type HomeData = {
   deals: ProductSummary[];
   newArrivals: ProductSummary[];
 };
+
+export type SpecFacet = {
+  slug: string;
+  name: string;
+  unit: string | null;
+  type: 'text' | 'number' | 'boolean';
+  values: { value: string; count: number }[];
+};
+

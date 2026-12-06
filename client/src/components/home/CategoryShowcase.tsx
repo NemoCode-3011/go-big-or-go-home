@@ -32,7 +32,7 @@ export default function CategoryShowcase({
         intro="From the console in the living room to the GPU in the rig."
         link={{ to: "/shop", label: "All products" }}
       />
-      <ul className="grid auto-rows-[200px] grid-cols-2 gap-3 sm:auto-rows-[220px] lg:grid-cols-4 lg:gap-5">
+      <ul className="grid auto-rows-50 grid-cols-2 gap-3 sm:auto-rows-55 lg:grid-cols-4 lg:gap-5">
         {categories
           ? categories.map((c, i) => {
               const tile = TILES[i] ?? TILES[2]; // any extra category later just becomes a small tile
