@@ -21,7 +21,7 @@ import Button from '@/components/ui/Button';
 import ErrorState from '@/components/ui/ErrorState';
 import SelectField from '@/components/ui/SelectField';
 import TextField from '@/components/ui/TextField';
-
+import { uuid } from "@/lib/uuid"
 const phone = z
   .string()
   .transform((v) => v.replace(/[\s-]/g, ''))
@@ -101,7 +101,7 @@ export default function CheckoutPage() {
 
   // One idempotency key per checkout attempt. Repeated presses of Pay reuse it,
   // so the server returns the same order instead of creating another.
-  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
+  const [idempotencyKey, setIdempotencyKey] = useState(() => uuid());
 
   const pay = useMutation({
     mutationFn: (payload: unknown) =>
@@ -112,7 +112,7 @@ export default function CheckoutPage() {
     onError: (err) => {
       // The server clearly said no → the next press is a fresh attempt with a new key.
       // A network error (status 0) is different: the order MAY exist, so keep the key.
-      if (err instanceof ApiError && err.status !== 0) setIdempotencyKey(crypto.randomUUID());
+      if (err instanceof ApiError && err.status !== 0) setIdempotencyKey(uuid());
       if (err instanceof ApiError && ['PRICE_CHANGED', 'STOCK_CHANGED', 'OUT_OF_STOCK'].includes(err.code)) {
         queryClient.invalidateQueries({ queryKey: ['cart-quote'] }); // fetch the new numbers
       }
