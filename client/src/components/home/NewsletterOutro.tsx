@@ -79,21 +79,28 @@ export default function NewsletterOutro() {
         {join.isSuccess ? (
           <p role="status" className="font-semibold text-sky">You're on the list. See you in your inbox.</p>
         ) : (
-          <form onSubmit={onSubmit} noValidate className="flex flex-col gap-2 rounded-[22px] border border-ice/20 bg-ice/5 p-1.5 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-sky sm:flex-row sm:rounded-full">
+                    <form
+            onSubmit={onSubmit}
+            noValidate
+            // Phones: field and button stacked as two separate pills.
+            // From sm up: one pill, with the button sitting inside it on the right.
+            className="flex flex-col gap-3 sm:flex-row sm:gap-2 sm:rounded-full sm:border sm:border-ice/20 sm:bg-ice/5 sm:p-1.5 sm:focus-within:outline-3 sm:focus-within:outline-offset-2 sm:focus-within:outline-sky"
+          >
             <label htmlFor="nl-email" className="sr-only">Email address</label>
             <input
               id="nl-email"
               type="email"
               autoComplete="email"
+              inputMode="email"
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="h-12 min-w-0 flex-1 bg-transparent px-5 text-base text-ice outline-none placeholder:text-ice/50"
+                            className="h-14 min-w-0 rounded-full border border-ice/20 bg-ice/5 px-6 text-base text-ice outline-none placeholder:text-ice/50 focus:border-sky sm:h-12 sm:flex-1 sm:border-0 sm:bg-transparent sm:px-5"
             />
             <button
               type="submit"
               disabled={join.isPending}
-              className="h-12 rounded-full bg-sky px-7 font-semibold text-navy transition hover:-translate-y-0.5 disabled:opacity-60"
+              className="h-14 rounded-full bg-sky px-7 font-semibold text-navy transition hover:-translate-y-0.5 disabled:opacity-60 sm:h-12"
             >
               {join.isPending ? 'Joining…' : 'Join the list'}
             </button>
