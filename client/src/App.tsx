@@ -7,6 +7,7 @@ import HomePage from "@/pages/HomePage";
 import RequireAuth from "@/components/auth/RequireAuth";
 import AuthLayout from "@/components/auth/AuthLayout";
 import AccountLayout from "@/components/account/AccountLayout";
+import SearchPage from "./pages/SearchPage";
 
 function page(load: () => Promise<{ default: ComponentType }>) {
   return async () => ({ Component: (await load()).default });
@@ -31,6 +32,7 @@ const accountOrderDetail = page(
   () => import("@/pages/account/OrderDetailPage"),
 );
 const orderLookupPage = page(() => import("@/pages/OrderLookupPage"));
+const searchPage = page(() => import("@/pages/SearchPage"));
 
 const router = createBrowserRouter([
   {
@@ -41,7 +43,7 @@ const router = createBrowserRouter([
       { path: "shop", lazy: categoryPage },
       { path: "c/:category", lazy: categoryPage },
       { path: "p/:product", lazy: productPage },
-      { path: "search", lazy: comingSoon },
+      { path: "search", lazy: searchPage},
       { path: "build", lazy: comingSoon },
       { path: "cart", lazy: cartPage },
       { path: "checkout", lazy: checkoutPage },

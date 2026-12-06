@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import type { FormEvent } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, Search, ShoppingBag, User } from "lucide-react";
 import { NAV_LINKS } from "@/lib/constants";
 import Logo from "./Logo";
 import MobileMenu from "./MobileMenu";
 import NavDropdown from "./NavDropdown";
+import SearchBox from "./SearchBox";
 import CurrencySwitcher from "./CurrencySwitcher";
 import { useCart } from "@/store/cart";
 import { useMe } from "@/hooks/useAuth";
@@ -15,11 +15,10 @@ import { useNavMenus } from "@/hooks/useNavMenus";
 const iconBtn = "relative grid size-11 place-items-center rounded-full hover:bg-navy/5";
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `py-2 decoration-2 underline-offset-8 hover:underline ${isActive ? "underline" : ""}`;
+  `py-2 whitespace-nowrap decoration-2 underline-offset-8 hover:underline ${isActive ? "underline" : ""}`;
 
 export default function Navbar() {
   const { pathname, search } = useLocation(); // current URL, e.g. "/c/consoles-handhelds" and "?sub=handhelds"
-  const navigate = useNavigate(); // lets us change page from code
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuFor = useNavMenus();
@@ -44,12 +43,6 @@ export default function Navbar() {
   // See-through over the homepage hero, until you scroll
   const transparent = pathname === "/" && !scrolled;
 
-  function handleSearch(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault(); // stop the browser reloading the page
-    const q = new FormData(e.currentTarget).get("q")?.toString().trim();
-    if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
-  }
-
   return (
     <header
       className={`sticky top-0 z-40 transition-colors duration-300 ${
@@ -65,8 +58,8 @@ export default function Navbar() {
         <Logo compact={scrolled} />
 
         {/* Desktop links: hidden below 1024px (lg) */}
-        <nav aria-label="Main" className="hidden lg:ml-10 lg:block xl:ml-16">
-          <ul className="flex gap-5 text-[15px] font-semibold">
+        <nav aria-label="Main" className="hidden lg:ml-4 lg:block xl:ml-16">
+          <ul className="flex gap-3 text-[15px] font-semibold xl:gap-5">
             {NAV_LINKS.map((link) => {
               const items = menuFor(link.to);
               return items.length > 0 ? (
@@ -82,31 +75,12 @@ export default function Navbar() {
           </ul>
         </nav>
 
-        <form
-          role="search"
-          onSubmit={handleSearch}
-          className={`ml-auto hidden h-11 w-56 items-center rounded-full border border-line pr-1 pl-4 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-navy lg:flex xl:w-64 ${
-            transparent ? "bg-white/70 backdrop-blur" : "bg-white"
-          }`}
-        >
-          <label htmlFor="nav-search" className="sr-only">
-            Search products
-          </label>
-          <input
-            id="nav-search"
-            name="q"
-            type="search"
-            placeholder="Search for gear…"
-            className="w-full bg-transparent outline-none placeholder:text-muted"
-          />
-          <button type="submit" aria-label="Search" className={iconBtn}>
-            <Search size={20} />
-          </button>
-        </form>
+        {/* The full search box only from 1280px; smaller screens get the icon below */}
+        <SearchBox frosted={transparent} className="ml-auto hidden w-56 xl:flex xl:w-64" />
 
-        <div className="ml-auto flex items-center lg:ml-0">
+        <div className="ml-auto flex items-center xl:ml-0">
           <CurrencySwitcher className="mr-1 hidden lg:block" />
-          <Link to="/search" aria-label="Search" className={`${iconBtn} lg:hidden`}>
+          <Link to="/search" aria-label="Search" className={`${iconBtn} xl:hidden`}>
             <Search size={22} />
           </Link>
           <Link to="/account" aria-label={user ? `Your account, ${user.firstName}` : "Sign in"} className={iconBtn}>

@@ -45,7 +45,7 @@ export default function NavDropdown({ label, to, items }: NavDropdownProps) {
       <div className="flex items-center gap-0.5">
         <NavLink
           to={to}
-          className={({ isActive }) => `py-2 decoration-2 underline-offset-8 hover:underline ${isActive ? 'underline' : ''}`}
+                    className={({ isActive }) => `py-2 whitespace-nowrap decoration-2 underline-offset-8 hover:underline ${isActive ? 'underline' : ''}`}
         >
           {label}
         </NavLink>
