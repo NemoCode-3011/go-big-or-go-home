@@ -1,6 +1,8 @@
 import { pool } from "../database/db";
+import type { PoolClient } from "pg";
 
-export type Role = "customer" | "admin" | "super_admin";
+
+export type Role = "customer" | "owner" | "manager" | "support";
 
 export type SessionUser = {
   id: number;
@@ -103,4 +105,21 @@ export async function updateProfile(
 // ON DELETE CASCADE removes their sessions, tokens, addresses and saved cart too
 export async function deleteUser(userId: number) {
   await pool.query(`DELETE FROM users WHERE id = $1`, [userId]);
+}
+
+// Used by staff invites. Opening the emailed link proves they own the address,
+// so the account starts verified and already has its role.
+export async function createVerifiedUser(
+  db: PoolClient,
+  input: { firstName: string; lastName: string; email: string; passwordHash: string; role: Role },
+) {
+  const { rows } = await db.query<SessionUser>(
+    `
+    INSERT INTO users (first_name, last_name, email, password_hash, role, email_verified_at)
+    VALUES ($1, $2, $3, $4, $5, now())
+    RETURNING ${USER_COLUMNS}
+    `,
+    [input.firstName, input.lastName, input.email, input.passwordHash, input.role],
+  );
+  return rows[0];
 }

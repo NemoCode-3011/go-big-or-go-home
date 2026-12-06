@@ -21,8 +21,8 @@ import {
 } from "../services/email.service";
 import type { LoginInput, RegisterInput } from "../validators/auth.validator";
 
-const hashPassword = (password: string) =>
-  argon2.hash(password, { type: argon2.argon2id });
+
+export const hashPassword = (password: string) => argon2.hash(password, { type: argon2.argon2id });
 
 export async function register(req: Request, res: Response) {
   const { firstName, lastName, email, password } = req.body as RegisterInput;

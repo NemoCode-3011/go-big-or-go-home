@@ -15,6 +15,9 @@ import {
 } from '../models/admin.model';
 import { logAdminAction } from '../models/audit.model';
 import { sendStaffAccessEmail, sendStaffInviteEmail } from '../services/email.service';
+import { createVerifiedUser, findUserByEmail } from '../models/user.model';
+import { startSession } from '../services/session.service';
+import { hashPassword } from '../utils/password';
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 const fail = (res: Response, status: number, code: string, message: string) =>
@@ -118,7 +121,8 @@ export async function acceptInvite(req: Request, res: Response) {
     if (!invite) return { kind: 'invalid' as const };
     const user = await findUserForStaff(db, { id: userId });
     if (!user || user.email !== invite.email) return { kind: 'wrong_account' as const, email: invite.email };
-    if (!user.verified) return { kind: 'unverified' as const };
+       // They opened a link we emailed to this address, which proves they own it
+    if (!user.verified) await db.query(`UPDATE users SET email_verified_at = now(), updated_at = now() WHERE id = $1`, [userId]);
 
     await setUserRole(db, userId, invite.role);
     await markInviteAccepted(db, invite.id);
@@ -128,6 +132,49 @@ export async function acceptInvite(req: Request, res: Response) {
 
   if (outcome.kind === 'invalid') return fail(res, 404, 'INVITE_INVALID', 'This invite link has expired or has already been used.');
   if (outcome.kind === 'wrong_account') return fail(res, 403, 'WRONG_ACCOUNT', `This invite is for ${outcome.email}. Sign in with that account to accept it.`);
-  if (outcome.kind === 'unverified') return fail(res, 403, 'EMAIL_NOT_VERIFIED', 'Verify your email address first, then open the invite link again.');
-  res.json({ data: { role: outcome.role } });
+}
+
+// The invite page asks what the link is for before showing anything. Public: the token is the key.
+export async function previewInvite(req: Request, res: Response) {
+  const token = typeof req.query.token === 'string' ? req.query.token : '';
+  const invite = token ? await withTransaction((db) => findOpenInviteByHash(db, sha256(token))) : null;
+  if (!invite) return fail(res, 404, 'INVITE_INVALID', 'This invite link has expired or has already been used.');
+
+  const hasAccount = Boolean(await findUserByEmail(invite.email));
+  res.json({ data: { email: invite.email, role: invite.role, hasAccount } });
+}
+
+const signupSchema = z.object({
+  token: z.string().min(1),
+  firstName: z.string().trim().min(1).max(50),
+  lastName: z.string().trim().min(1).max(50),
+  password: z.string().min(8).max(200),
+});
+
+// Someone with no account accepts the invite by creating one, right there on the invite page.
+// The account, role, invite and audit entry are saved together, or not at all.
+export async function signupFromInvite(req: Request, res: Response) {
+  const parsed = signupSchema.safeParse(req.body);
+  if (!parsed.success) return fail(res, 400, 'VALIDATION_ERROR', 'Fill in your name and a password of at least 8 characters.');
+  const { token, firstName, lastName, password } = parsed.data;
+
+  // Hashing is slow on purpose, so do it before the transaction starts holding anything open
+  const passwordHash = await hashPassword(password);
+
+  const outcome = await withTransaction(async (db) => {
+    const invite = await findOpenInviteByHash(db, sha256(token));
+    if (!invite) return { kind: 'invalid' as const };
+    if (await findUserForStaff(db, { email: invite.email })) return { kind: 'has_account' as const };
+
+    const user = await createVerifiedUser(db, { firstName, lastName, email: invite.email, passwordHash, role: invite.role as 'owner' | 'manager' | 'support' });
+    await markInviteAccepted(db, invite.id);
+    await logAdminAction({ userId: user.id, action: 'team.invite_accepted', entityType: 'invite', entityId: invite.id, details: { role: invite.role, newAccount: true } }, db);
+    return { kind: 'ok' as const, user };
+  });
+
+  if (outcome.kind === 'invalid') return fail(res, 404, 'INVITE_INVALID', 'This invite link has expired or has already been used.');
+  if (outcome.kind === 'has_account') return fail(res, 409, 'ACCOUNT_EXISTS', 'You already have an account. Sign in to accept the invite.');
+
+  await startSession(req, res, outcome.user.id); // signed in straight away, like a normal sign-up
+  res.status(201).json({ data: { role: outcome.user.role } });
 }

@@ -7,7 +7,12 @@ import HomePage from "@/pages/HomePage";
 import RequireAuth from "@/components/auth/RequireAuth";
 import AuthLayout from "@/components/auth/AuthLayout";
 import AccountLayout from "@/components/account/AccountLayout";
-import SearchPage from "./pages/SearchPage";
+import RequireStaff from "@/components/admin/RequireStaff";
+import AdminLayout from "@/components/admin/AdminLayout";
+import AcceptInvitePage from "@/pages/admin/AcceptInvitePage";
+import OverviewPage from "@/pages/admin/OverviewPage";
+import TeamPage from "@/pages/admin/TeamPage";
+import AdminComingSoon from "./pages/admin/AdminComingSoon";
 
 function page(load: () => Promise<{ default: ComponentType }>) {
   return async () => ({ Component: (await load()).default });
@@ -80,10 +85,30 @@ const router = createBrowserRouter([
       { path: "terms", lazy: comingSoon },
       { path: "delivery-returns", lazy: comingSoon },
       { path: "*", lazy: page(() => import("@/pages/NotFoundPage")) }, // * matches anything else
+      { path: 'admin/invite', element: <AcceptInvitePage /> },
     ],
   },
   // Admin gets its own layout later, so it sits outside StoreLayout.
-  { path: "admin/*", lazy: comingSoon },
+   {
+    element: <RequireAuth />,
+    children: [
+      // The invite link: signed in, but not staff yet
+      {
+        path: 'admin',
+        element: <RequireStaff />,
+        children: [
+          {
+            element: <AdminLayout />,
+            children: [
+              { index: true, element: <OverviewPage /> },
+              { path: 'team', element: <TeamPage /> },
+              { path: '*', element: <AdminComingSoon /> },
+            ],
+          },
+        ],
+      },
+    ],
+  },
 ]);
 
 // The root component. QueryClientProvider is a "provider": it makes the
