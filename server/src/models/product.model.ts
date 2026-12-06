@@ -32,12 +32,12 @@ export type SortOption = keyof typeof SORTS;
 export type ProductFilters = {
   q?: string;
   category?: string;
-  // …the rest unchanged
   subcategory?: string;
   brands?: string[];
   minPriceKobo?: number;
   maxPriceKobo?: number;
   inStock?: boolean;
+  specs?: Record<string, string[]>; // e.g. { panel_type: ['OLED', 'IPS'], refresh_rate_hz: ['240'] }
   sort: SortOption;
   page: number;
   limit: number;
@@ -100,6 +100,19 @@ function buildWhere(f: Partial<ProductFilters>) {
     where.push(`stock.availability <> 'out_of_stock'`);
   }
 
+  // Spec filters: within one spec any chosen value counts (OLED or IPS); across specs all must
+  // match (OLED/IPS and 240Hz). Numbers are compared as text ("240"), so one check covers both kinds.
+  for (const [slug, values] of Object.entries(f.specs ?? {})) {
+    if (values.length === 0) continue;
+    params.push(slug, values);
+    where.push(`EXISTS (
+      SELECT 1 FROM product_attribute_values pav
+      JOIN attributes a ON a.id = pav.attribute_id AND a.slug = $${params.length - 1}
+      WHERE pav.product_id = p.id
+        AND COALESCE(pav.text_value, trim_scale(pav.numeric_value)::text, pav.boolean_value::text) = ANY($${params.length})
+    )`);
+  }
+
   return { where: where.join(" AND "), params, relevance };
 }
 
@@ -131,7 +144,7 @@ export const PRODUCT_JOINS = `
 
 // Games are imported once per platform ("1234:ps5", "1234:xbox"). The part before the colon
 // is the same RAWG game, so that's what ties the versions together. Everything else is its own group.
-const GROUP_KEY = `CASE WHEN p.source = 'rawg' THEN split_part(p.external_id, ':', 1) ELSE p.id::text END`;
+export const GROUP_KEY = `CASE WHEN p.source = 'rawg' THEN split_part(p.external_id, ':', 1) ELSE p.id::text END`;
 
 // Everything a product card needs, plus the bits used to group game versions.
 export const SUMMARY_COLUMNS = `
@@ -246,6 +259,60 @@ export async function findBrandFacets(
   return rows;
 }
 
+export type SpecFacet = {
+  slug: string;
+  name: string;
+  unit: string | null;
+  type: 'text' | 'number' | 'boolean';
+  values: { value: string; count: number }[];
+};
+
+type FacetFilters = Omit<ProductFilters, 'sort' | 'page' | 'limit'>;
+
+// The filters a category offers, with how many products each value has.
+// Each spec's counts apply every other filter but not its own, so ticking OLED
+// still shows how many IPS monitors there are instead of dropping them to 0.
+export async function findSpecFacets(f: FacetFilters): Promise<SpecFacet[]> {
+  if (!f.category) return []; // search results mix categories, so spec filters only make sense on a category page
+
+  const { rows: attributes } = await pool.query<Omit<SpecFacet, 'values'>>(
+    `
+    SELECT a.slug, a.name, a.unit, a.value_type AS type
+    FROM category_attributes ca
+    JOIN attributes a ON a.id = ca.attribute_id
+    JOIN categories c ON c.id = ca.category_id
+    WHERE c.slug = $1 AND a.is_filterable
+    ORDER BY ca.display_order
+    `,
+    [f.category],
+  );
+
+  const facets = await Promise.all(
+    attributes.map(async (attr) => {
+      const { [attr.slug]: _own, ...otherSpecs } = f.specs ?? {}; // everything except this spec's own selection
+      const { where, params } = buildWhere({ ...f, specs: otherSpecs });
+      params.push(attr.slug);
+
+      const { rows } = await pool.query<{ value: string; count: number }>(
+        `
+        SELECT COALESCE(pav.text_value, trim_scale(pav.numeric_value)::text, pav.boolean_value::text) AS value,
+               COUNT(DISTINCT ${GROUP_KEY})::int AS count  -- a game on three platforms counts once
+        ${PRODUCT_JOINS}
+        JOIN product_attribute_values pav ON pav.product_id = p.id
+        JOIN attributes a ON a.id = pav.attribute_id AND a.slug = $${params.length}
+        WHERE ${where}
+        GROUP BY 1
+        ORDER BY ${attr.type === 'number' ? 'MIN(pav.numeric_value)' : 'count DESC, 1'}
+        `,
+        params,
+      );
+      return { ...attr, values: rows };
+    }),
+  );
+
+  // A filter with only one option filters nothing, unless it's already selected (then it must stay, to be unticked)
+  return facets.filter((facet) => facet.values.length > 1 || (f.specs?.[facet.slug]?.length ?? 0) > 0);
+}
 // ---------- Product details ----------
 
 export type Variant = {
