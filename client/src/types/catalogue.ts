@@ -74,13 +74,32 @@ export type HomeData = {
   trending: Record<PlatformTab, ProductSummary[]>;
   deals: ProductSummary[];
   newArrivals: ProductSummary[];
+  campaign: LiveCampaign | null;
+  campaignProducts: ProductSummary[];
 };
 
 export type SpecFacet = {
   slug: string;
   name: string;
   unit: string | null;
-  type: 'text' | 'number' | 'boolean';
+  type: "text" | "number" | "boolean";
   values: { value: string; count: number }[];
 };
 
+export type LiveCampaign = {
+  id: number;
+  eyebrow: string;
+  headline: string;
+  highlight: string;
+  subtext: string;
+  ctaLabel: string;
+  ctaUrl: string;
+  announcement: string;
+  theme: "navy" | "sky" | "lavender";
+  imageUrl: string | null;
+  endsAt: string;
+  collectionSlug: string | null;
+  discountCode: string | null;
+  discountType: "percentage" | "fixed" | null;
+  discountValue: number | null;
+};

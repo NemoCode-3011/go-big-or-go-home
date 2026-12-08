@@ -37,7 +37,7 @@ export default function HomePage() {
         <>
           <CategoryShowcase categories={data?.categories} />
           <TrendingGear trending={data?.trending} />
-          <CampaignBanner deals={data?.deals} />
+          <CampaignBanner campaign={data?.campaign} campaignProducts={data?.campaignProducts} deals={data?.deals} />
           <NewArrivals products={data?.newArrivals} />
         </>
       )}

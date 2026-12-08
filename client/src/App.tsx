@@ -18,7 +18,11 @@ import AdminOrderDetailPage from "./pages/admin/OrderDetailPage";
 import AdminProductsPage from "./pages/admin/ProductsPage";
 import ProductEditPage from "./pages/admin/ProductEditPage";
 import AdminLoginPage from "./pages/admin/AdminLoginPage";
-import InventoryPage from './pages/admin/InventoryPage';
+import InventoryPage from "./pages/admin/InventoryPage";
+import PromotionsPage from "./pages/admin/PromotionsPage";
+import PromotionEditPage from "./pages/admin/PromotionEditPage";
+import CampaignsPage from "./pages/admin/CampaignsPage";
+import CampaignEditPage from "./pages/admin/CampaignEditPage";
 
 function page(load: () => Promise<{ default: ComponentType }>) {
   return async () => ({ Component: (await load()).default });
@@ -108,7 +112,11 @@ const router = createBrowserRouter([
           { path: "*", element: <AdminComingSoon /> },
           { path: "products", element: <AdminProductsPage /> },
           { path: "products/:id", element: <ProductEditPage /> },
-          { path: 'inventory', element: <InventoryPage /> },
+          { path: "inventory", element: <InventoryPage /> },
+          { path: "promotions", element: <PromotionsPage /> },
+          { path: "promotions/:id", element: <PromotionEditPage /> },
+          { path: "campaigns", element: <CampaignsPage /> },
+          { path: "campaigns/:id", element: <CampaignEditPage /> },
         ],
       },
     ],

@@ -261,3 +261,55 @@ export type StockMovement = {
   staffName: string | null;
   orderReference: string | null;
 };
+export type DiscountState = 'live' | 'scheduled' | 'ended' | 'used up' | 'off';
+
+export type Discount = {
+  id: number;
+  code: string;
+  type: 'percentage' | 'fixed';
+  value: number;
+  minSubtotalKobo: number;
+  usageLimit: number | null;
+  perCustomerLimit: number | null;
+  usedCount: number;
+  startsAt: string | null;
+  endsAt: string | null;
+  isActive: boolean;
+  createdAt: string;
+  state: DiscountState;
+};
+
+export type DiscountDetail = Discount & {
+  redemptions: { reference: string; email: string; createdAt: string; discountKobo: number; totalKobo: number }[];
+};
+
+export type DiscountPayload = Omit<Discount, 'id' | 'usedCount' | 'createdAt' | 'state'>;
+
+export type CampaignTheme = 'navy' | 'sky' | 'lavender';
+
+export type AdminCampaign = {
+  id: number;
+  name: string;
+  eyebrow: string;
+  headline: string;
+  highlight: string;
+  subtext: string;
+  ctaLabel: string;
+  ctaUrl: string;
+  announcement: string;
+  theme: CampaignTheme;
+  imageUrl: string | null;
+  collectionId: number | null;
+  discountId: number | null;
+  startsAt: string;
+  endsAt: string;
+  isActive: boolean;
+  state: 'live' | 'scheduled' | 'ended' | 'off';
+};
+
+export type CampaignPayload = Omit<AdminCampaign, 'id' | 'imageUrl' | 'state'>;
+
+export type CampaignFormMeta = {
+  collections: { id: number; name: string; isActive: boolean; productCount: number }[];
+  discounts: { id: number; code: string; isActive: boolean }[];
+};

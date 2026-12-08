@@ -25,6 +25,11 @@ import { createProduct, getProduct, getProductFormMeta, listProducts, updateProd
 import { setProductStatus } from "../controllers/adminProduct.controller";
 import { listProductImages, receiveImages, removeProductImage, reorderProductImages, updateImageAlt, uploadImages } from '../controllers/adminImage.controller';
 import { adjustVariantStock, getStockHistory, listInventory, updateThreshold } from '../controllers/adminInventory.controller';
+import { createDiscount, editDiscount, getDiscount, listDiscounts, toggleDiscount } from '../controllers/adminDiscount.controller';
+import {
+  createCampaign, editCampaign, getCampaign, getCampaignFormMeta, listCampaigns,
+  removeCampaignImage, toggleCampaign, uploadCampaignImage,
+} from '../controllers/adminCampaign.controller';
 
 const router = Router();
 
@@ -111,5 +116,23 @@ router.get('/inventory', requirePermission('inventory.write'), listInventory);
 router.get('/inventory/:variantId/history', requirePermission('inventory.write'), getStockHistory);
 router.post('/inventory/:variantId/adjust', requirePermission('inventory.write'), adjustVariantStock);
 router.patch('/inventory/:variantId/threshold', requirePermission('inventory.write'), updateThreshold);
+
+// discount routes
+router.get('/discounts', requirePermission('promotions.write'), listDiscounts);
+router.get('/discounts/:id', requirePermission('promotions.write'), getDiscount);
+router.post('/discounts', requirePermission('promotions.write'), createDiscount);
+router.put('/discounts/:id', requirePermission('promotions.write'), editDiscount);
+router.patch('/discounts/:id/active', requirePermission('promotions.write'), toggleDiscount);
+
+
+// campaign routes
+router.get('/campaigns', requirePermission('campaigns.write'), listCampaigns);
+router.get('/campaigns/meta', requirePermission('campaigns.write'), getCampaignFormMeta); // above /:id
+router.get('/campaigns/:id', requirePermission('campaigns.write'), getCampaign);
+router.post('/campaigns', requirePermission('campaigns.write'), createCampaign);
+router.put('/campaigns/:id', requirePermission('campaigns.write'), editCampaign);
+router.patch('/campaigns/:id/active', requirePermission('campaigns.write'), toggleCampaign);
+router.post('/campaigns/:id/image', requirePermission('campaigns.write'), receiveImages, uploadCampaignImage);
+router.delete('/campaigns/:id/image', requirePermission('campaigns.write'), removeCampaignImage);
 
 export default router;

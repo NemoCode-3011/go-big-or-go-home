@@ -15,6 +15,11 @@ const STYLE: Record<string, string> = {
   "in stock": "bg-[#e3f6ea] text-[#17663a]",
   low: "bg-[#fff4d6] text-[#7a5200]",
   "out of stock": "bg-[#ffe8e8] text-[#9b1c1c]",
+    live: 'bg-[#e3f6ea] text-[#17663a]',
+  scheduled: 'bg-[#e3efff] text-[#1d4ed8]',
+  ended: 'bg-[#eef2f7] text-muted',
+  'used up': 'bg-[#fff4d6] text-[#7a5200]',
+  off: 'bg-[#eef2f7] text-muted',
 };
 
 export function StatusPill({ status }: { status: string }) {

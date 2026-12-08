@@ -1,4 +1,4 @@
-import type { SessionUser } from '../models/user.model';
+import type { SessionUser } from "../models/user.model";
 
 declare global {
   namespace Express {

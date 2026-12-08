@@ -64,14 +64,12 @@ const NAV: NavItem[] = [
     label: "Promotions",
     icon: Percent,
     permission: "promotions.write",
-    soon: true,
   },
   {
     to: "/admin/campaigns",
     label: "Campaigns",
     icon: Megaphone,
     permission: "campaigns.write",
-    soon: true,
   },
   {
     to: "/admin/payments",

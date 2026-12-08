@@ -18,11 +18,11 @@ import productRoutes from "./routes/product.routes";
 import homeRoutes from './routes/home.routes';
 import newsletterRoutes from './routes/newsletter.routes';
 import adminRoutes from './routes/admin.routes';
+import campaignRoutes from './routes/campaign.routes';
 const app = express();
 
 app.set("trust proxy", 1);
 
-// ---- Server-to-server routes: BEFORE the JSON parser and CSRF ----
 // The webhook needs the raw bytes to check Paystack's signature, and it doesn't come
 // from a browser, so CSRF doesn't apply. Same for the scheduler's internal route.
 app.post(
@@ -32,7 +32,6 @@ app.post(
 );
 app.use("/internal", internalRoutes);
 
-// ---- Browser routes ----
 app.use(express.json());
 app.use(cookieParser());
 app.use(csrf);
@@ -58,6 +57,7 @@ app.use("/api/v1/orders", orderRoutes);
 app.use('/api/v1/home', homeRoutes);
 app.use('/api/v1/newsletter', newsletterRoutes);
 app.use('/api/v1/admin', adminRoutes);
+app.use('/api/v1/campaigns', campaignRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
