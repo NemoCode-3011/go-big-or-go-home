@@ -327,3 +327,7 @@ export type AdminCollection = {
 export type AdminCollectionDetail = Omit<AdminCollection, 'productCount'> & {
   products: { id: number; name: string; status: string; imageUrl: string | null }[];
 };
+
+
+export type SubscriberFilter = 'subscribed' | 'unsubscribed';
+export type Subscriber = { id: number; email: string; subscribedAt: string; unsubscribedAt: string | null };

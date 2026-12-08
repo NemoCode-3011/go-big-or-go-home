@@ -91,7 +91,6 @@ const NAV: NavItem[] = [
     label: "Newsletter",
     icon: Mail,
     permission: "newsletter.view",
-    soon: true,
   },
   { to: "/admin/team", label: "Team", icon: Users, permission: "team.manage" },
 ];
