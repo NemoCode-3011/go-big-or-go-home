@@ -1,10 +1,4 @@
-// Fills the catalogue with real products.
-//   npm run import              everything
-//   npm run import -- hardware  Icecat + hand-entered products only
-//   npm run import -- games     RAWG games only
-//
-// Safe to run again: products are matched on (source, external_id) and updated in place.
-// Stock is only set the first time a variant is created, so re-running never undoes real sales.
+
 
 import type { PoolClient } from "pg";
 import { pool, withTransaction } from "../db";
@@ -147,8 +141,16 @@ async function loadLookups(): Promise<Lookups> {
 
 async function saveProduct(client: PoolClient, p: ProductInput, lk: Lookups) {
   const sub = lk.subcategories.get(p.subcategory);
+  // Staff have changed this one in the admin: don't overwrite their work
+const { rows: existing } = await pool.query<{ edited: boolean }>(
+  `SELECT edited_in_admin AS edited FROM products WHERE source = $1 AND external_id = $2`,
+  [p.source, p.externalId],
+);
+if (existing[0]?.edited) {
+  console.log(`  skipped ${p.name} (edited in admin)`);
+  return;
+}
   if (!sub) throw new Error(`unknown subcategory "${p.subcategory}"`);
-
   let brandId: number | null = null;
   if (p.brand) {
     // DO UPDATE (rather than DO NOTHING) so RETURNING gives us the id even when the brand already exists.

@@ -21,6 +21,8 @@ import {
   listOrders,
   orderStep,
 } from "../controllers/adminOrder.controller";
+import { createProduct, getProduct, getProductFormMeta, listProducts, updateProduct, removeProduct} from '../controllers/adminProduct.controller';
+import { setProductStatus } from "../controllers/adminProduct.controller";
 
 const router = Router();
 
@@ -85,5 +87,14 @@ router.delete(
   requirePermission("team.manage"),
   cancelInvite,
 );
+
+// admin product routes
+router.get('/products', requirePermission('products.view'), listProducts);
+router.get('/products/meta', requirePermission('products.view'), getProductFormMeta); // must stay above /products/:id
+router.get('/products/:id', requirePermission('products.view'), getProduct);
+router.post('/products', requirePermission('products.write'), createProduct);
+router.put('/products/:id', requirePermission('products.write'), updateProduct);
+router.delete('/products/:id', requirePermission('products.write'), removeProduct);
+router.patch('/products/:id/status', requirePermission('products.write'), setProductStatus);
 
 export default router;

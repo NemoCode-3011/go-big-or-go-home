@@ -134,3 +134,98 @@ export type OrderHistoryEntry = {
   createdAt: string;
   staffName: string | null;
 };
+
+export type ProductStatus = "draft" | "published" | "archived";
+
+export type AdminProductRow = {
+  id: number;
+  name: string;
+  slug: string;
+  status: ProductStatus;
+  source: string;
+  editedInAdmin: boolean;
+  updatedAt: string;
+  categoryName: string;
+  brandName: string | null;
+  imageUrl: string | null;
+  minPriceKobo: number | null;
+  maxPriceKobo: number | null;
+  variantCount: number;
+  stock: number;
+};
+
+export type AdminVariant = {
+  id: number;
+  sku: string;
+  name: string;
+  priceKobo: number;
+  compareAtPriceKobo: number | null;
+  isDefault: boolean;
+  isActive: boolean;
+  stock: number;
+  options: { optionTypeId: number; value: string }[];
+};
+
+export type AttributeType = "text" | "number" | "boolean";
+
+export type AdminSpec = {
+  attributeId: number;
+  name: string;
+  valueType: AttributeType;
+  unit: string | null;
+  multi: boolean;
+  values: string[];
+};
+
+export type AdminProduct = {
+  id: number;
+  name: string;
+  slug: string;
+  description: string;
+  status: ProductStatus;
+  categoryId: number;
+  subcategoryId: number | null;
+  brandId: number | null;
+  source: string;
+  externalId: string | null;
+  editedInAdmin: boolean;
+  updatedAt: string;
+  variants: AdminVariant[];
+  specs: AdminSpec[];
+};
+
+export type ProductFormMeta = {
+  categories: { id: number; name: string }[];
+  subcategories: { id: number; categoryId: number; name: string }[];
+  brands: { id: number; name: string }[];
+  optionTypes: { id: number; name: string }[];
+  categoryAttributes: {
+    categoryId: number;
+    id: number;
+    name: string;
+    valueType: AttributeType;
+    unit: string | null;
+    multi: boolean;
+  }[];
+};
+
+export type ProductPayload = {
+  name: string;
+  slug: string;
+  description: string;
+  categoryId: number;
+  subcategoryId: number | null;
+  brandId: number | null;
+  status: ProductStatus;
+  specs: { attributeId: number; values: string[] }[];
+  variants: {
+    id?: number;
+    sku: string;
+    name: string;
+    priceKobo: number;
+    compareAtPriceKobo: number | null;
+    isDefault: boolean;
+    isActive: boolean;
+    options: { optionTypeId: number; value: string }[];
+  }[];
+};

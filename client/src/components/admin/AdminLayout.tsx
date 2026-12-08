@@ -52,7 +52,6 @@ const NAV: NavItem[] = [
     label: "Products",
     icon: Gamepad2,
     permission: "products.view",
-    soon: true,
   },
   {
     to: "/admin/inventory",

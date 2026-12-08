@@ -1,0 +1,2 @@
+// Imported images are full URLs; the few i added by hand are file names in /public/products.
+export const imageSrc = (url: string) => (/^(https?:)?\/\//.test(url) || url.startsWith('/') ? url : `/products/${url}`);

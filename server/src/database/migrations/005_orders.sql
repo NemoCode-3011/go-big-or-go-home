@@ -6,11 +6,11 @@ CREATE TABLE orders (
   email              TEXT NOT NULL,
   customer_name      TEXT NOT NULL,
   phone              TEXT NOT NULL,
-  delivery_address   JSONB NOT NULL,                       -- a snapshot, not a link to addresses
+  delivery_address   JSONB NOT NULL,                       
   delivery_zone      TEXT NOT NULL,
   currency           TEXT NOT NULL,                        -- what i charged in
   ngn_per_unit       NUMERIC(12, 4) NOT NULL,              -- the rate used
-  subtotal           BIGINT NOT NULL,                      -- amounts in the charged currency…
+  subtotal           BIGINT NOT NULL,                      
   delivery_fee       BIGINT NOT NULL,
   discount           BIGINT NOT NULL DEFAULT 0,
   total              BIGINT NOT NULL,

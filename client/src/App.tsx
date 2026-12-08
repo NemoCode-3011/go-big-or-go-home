@@ -15,6 +15,8 @@ import TeamPage from "@/pages/admin/TeamPage";
 import AdminComingSoon from "./pages/admin/AdminComingSoon";
 import AdminOrdersPage from "./pages/admin/OrdersPage";
 import AdminOrderDetailPage from "./pages/admin/OrderDetailPage";
+import AdminProductsPage from "./pages/admin/ProductsPage";
+import ProductEditPage from "./pages/admin/ProductEditPage";
 import AdminLoginPage from "./pages/admin/AdminLoginPage";
 
 function page(load: () => Promise<{ default: ComponentType }>) {
@@ -90,23 +92,25 @@ const router = createBrowserRouter([
       { path: "admin/invite", element: <AcceptInvitePage /> },
     ],
   },
- { path: 'admin/login', element: <AdminLoginPage /> },
-{
-  path: 'admin',
-  element: <RequireStaff />,
-  children: [
-    {
-      element: <AdminLayout />,
-      children: [
-        { index: true, element: <OverviewPage /> },
-        { path: 'orders', element: <AdminOrdersPage /> },
-        { path: 'orders/:reference', element: <AdminOrderDetailPage /> },
-        { path: 'team', element: <TeamPage /> },
-        { path: '*', element: <AdminComingSoon /> },
-      ],
-    },
-  ],
-},
+  { path: "admin/login", element: <AdminLoginPage /> },
+  {
+    path: "admin",
+    element: <RequireStaff />,
+    children: [
+      {
+        element: <AdminLayout />,
+        children: [
+          { index: true, element: <OverviewPage /> },
+          { path: "orders", element: <AdminOrdersPage /> },
+          { path: "orders/:reference", element: <AdminOrderDetailPage /> },
+          { path: "team", element: <TeamPage /> },
+          { path: "*", element: <AdminComingSoon /> },
+          { path: "products", element: <AdminProductsPage /> },
+          { path: "products/:id", element: <ProductEditPage /> },
+        ],
+      },
+    ],
+  },
 ]);
 
 // The root component. QueryClientProvider is a "provider": it makes the
