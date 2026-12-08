@@ -313,3 +313,17 @@ export type CampaignFormMeta = {
   collections: { id: number; name: string; isActive: boolean; productCount: number }[];
   discounts: { id: number; code: string; isActive: boolean }[];
 };
+
+export type AdminCollection = {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  isActive: boolean;
+  isSystem: boolean;
+  productCount: number;
+};
+
+export type AdminCollectionDetail = Omit<AdminCollection, 'productCount'> & {
+  products: { id: number; name: string; status: string; imageUrl: string | null }[];
+};

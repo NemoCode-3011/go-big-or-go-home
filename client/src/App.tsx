@@ -23,6 +23,8 @@ import PromotionsPage from "./pages/admin/PromotionsPage";
 import PromotionEditPage from "./pages/admin/PromotionEditPage";
 import CampaignsPage from "./pages/admin/CampaignsPage";
 import CampaignEditPage from "./pages/admin/CampaignEditPage";
+import CollectionsPage from "./pages/admin/CollectionsPage";
+import CollectionEditPage from "./pages/admin/CollectionEditPage";
 
 function page(load: () => Promise<{ default: ComponentType }>) {
   return async () => ({ Component: (await load()).default });
@@ -48,6 +50,7 @@ const accountOrderDetail = page(
 );
 const orderLookupPage = page(() => import("@/pages/OrderLookupPage"));
 const searchPage = page(() => import("@/pages/SearchPage"));
+const collectionPage = page(() => import("@/pages/CollectionPage"));
 
 const router = createBrowserRouter([
   {
@@ -62,6 +65,7 @@ const router = createBrowserRouter([
       { path: "cart", lazy: cartPage },
       { path: "checkout", lazy: checkoutPage },
       { path: "checkout/result", lazy: checkoutResultPage },
+      { path: "collections/:slug", lazy: collectionPage },
 
       {
         element: <AuthLayout />,
@@ -117,6 +121,8 @@ const router = createBrowserRouter([
           { path: "promotions/:id", element: <PromotionEditPage /> },
           { path: "campaigns", element: <CampaignsPage /> },
           { path: "campaigns/:id", element: <CampaignEditPage /> },
+          { path: "collections", element: <CollectionsPage /> },
+          { path: "collections/:id", element: <CollectionEditPage /> },
         ],
       },
     ],

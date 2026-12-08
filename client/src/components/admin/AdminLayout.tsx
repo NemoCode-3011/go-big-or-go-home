@@ -13,6 +13,7 @@ import {
   Store,
   Users,
   X,
+  Layers,
   type LucideIcon,
 } from "lucide-react";
 import Logo from "@/components/layout/Logo";
@@ -69,6 +70,13 @@ const NAV: NavItem[] = [
     to: "/admin/campaigns",
     label: "Campaigns",
     icon: Megaphone,
+    permission: "campaigns.write",
+  },
+
+  {
+    to: "/admin/collections",
+    label: "Collections",
+    icon: Layers,
     permission: "campaigns.write",
   },
   {

@@ -141,3 +141,11 @@ export async function findCollectionProducts(slug: string, limit = 12) {
   );
   return rows.map(toSummary);
 }
+// For the public collection page: only switched-on collections can be visited
+export async function findCollectionBySlug(slug: string) {
+  const { rows } = await pool.query<{ name: string; slug: string; description: string | null }>(
+    `SELECT name, slug, description FROM collections WHERE slug = $1 AND is_active`,
+    [slug],
+  );
+  return rows[0] ?? null;
+}

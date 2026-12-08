@@ -30,6 +30,10 @@ import {
   createCampaign, editCampaign, getCampaign, getCampaignFormMeta, listCampaigns,
   removeCampaignImage, toggleCampaign, uploadCampaignImage,
 } from '../controllers/adminCampaign.controller';
+import {
+  addCollectionProduct, createCollection, editCollection, getCollection, listCollections,
+  removeCollection, removeCollectionProduct, reorderCollectionProducts,
+} from '../controllers/adminCollection.controller';
 
 const router = Router();
 
@@ -134,5 +138,15 @@ router.put('/campaigns/:id', requirePermission('campaigns.write'), editCampaign)
 router.patch('/campaigns/:id/active', requirePermission('campaigns.write'), toggleCampaign);
 router.post('/campaigns/:id/image', requirePermission('campaigns.write'), receiveImages, uploadCampaignImage);
 router.delete('/campaigns/:id/image', requirePermission('campaigns.write'), removeCampaignImage);
+
+// collections in admin routes
+router.get('/collections', requirePermission('campaigns.write'), listCollections);
+router.post('/collections', requirePermission('campaigns.write'), createCollection);
+router.get('/collections/:id', requirePermission('campaigns.write'), getCollection);
+router.put('/collections/:id', requirePermission('campaigns.write'), editCollection);
+router.delete('/collections/:id', requirePermission('campaigns.write'), removeCollection);
+router.post('/collections/:id/products', requirePermission('campaigns.write'), addCollectionProduct);
+router.put('/collections/:id/products/order', requirePermission('campaigns.write'), reorderCollectionProducts);
+router.delete('/collections/:id/products/:productId', requirePermission('campaigns.write'), removeCollectionProduct);
 
 export default router;

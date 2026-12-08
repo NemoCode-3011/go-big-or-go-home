@@ -19,6 +19,7 @@ import homeRoutes from './routes/home.routes';
 import newsletterRoutes from './routes/newsletter.routes';
 import adminRoutes from './routes/admin.routes';
 import campaignRoutes from './routes/campaign.routes';
+import collectionRoutes from './routes/collection.routes';
 const app = express();
 
 app.set("trust proxy", 1);
@@ -58,6 +59,7 @@ app.use('/api/v1/home', homeRoutes);
 app.use('/api/v1/newsletter', newsletterRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/campaigns', campaignRoutes);
+app.use('/api/v1/collections', collectionRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

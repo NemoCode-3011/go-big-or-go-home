@@ -245,7 +245,7 @@ function CampaignForm({
               required
               value={form.ctaUrl}
               onChange={(e) => set({ ctaUrl: e.target.value })}
-              placeholder="/c/controllers"
+              placeholder="/collections/black-friday-picks"
               className={`${input} font-mono`}
             />,
           )}
