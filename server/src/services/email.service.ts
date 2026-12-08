@@ -71,3 +71,33 @@ export function sendStaffAccessEmail(to: string, firstName: string, role: string
       `Sign in and go to ${env.appUrl}/admin to get started.\n\nGO BIG OR GO HOME (portfolio demo)`,
   );
 }
+
+export function sendOrderShippedEmail(to: string, name: string, reference: string, courier: string, tracking: string) {
+  return sendEmail(
+    to,
+    `Your order ${reference} is on its way`,
+    `Hi ${name},\n\nGood news: your order ${reference} has shipped.\n\n` +
+      `Courier: ${courier}\nTracking number: ${tracking}\n\n` +
+      `You can see your order any time at ${env.appUrl}/account/orders/${reference}\n\nGO BIG OR GO HOME (portfolio demo: no real goods are shipped)`,
+  );
+}
+
+export function sendOrderDeliveredEmail(to: string, name: string, reference: string) {
+  return sendEmail(
+    to,
+    `Delivered: ${reference}`,
+    `Hi ${name},\n\nYour order ${reference} has been delivered. Enjoy!\n\n` +
+      `If something's wrong, you have 7 days to report a problem or request a return from your order page:\n` +
+      `${env.appUrl}/account/orders/${reference}\n\nGO BIG OR GO HOME (portfolio demo)`,
+  );
+}
+
+export function sendOrderCancelledEmail(to: string, name: string, reference: string, amount: string) {
+  return sendEmail(
+    to,
+    `Order cancelled: ${reference}`,
+    `Hi ${name},\n\nYour order ${reference} has been cancelled.\n\n` +
+      `We'll refund ${amount} to your original payment method. Refunds usually show up within 5 to 10 working days.\n\n` +
+      `Sorry about this. If you have any questions, just reply to this email.\n\nGO BIG OR GO HOME (portfolio demo)`,
+  );
+}

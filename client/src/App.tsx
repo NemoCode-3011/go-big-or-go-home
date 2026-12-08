@@ -13,6 +13,9 @@ import AcceptInvitePage from "@/pages/admin/AcceptInvitePage";
 import OverviewPage from "@/pages/admin/OverviewPage";
 import TeamPage from "@/pages/admin/TeamPage";
 import AdminComingSoon from "./pages/admin/AdminComingSoon";
+import AdminOrdersPage from "./pages/admin/OrdersPage";
+import AdminOrderDetailPage from "./pages/admin/OrderDetailPage";
+import AdminLoginPage from "./pages/admin/AdminLoginPage";
 
 function page(load: () => Promise<{ default: ComponentType }>) {
   return async () => ({ Component: (await load()).default });
@@ -41,20 +44,19 @@ const searchPage = page(() => import("@/pages/SearchPage"));
 
 const router = createBrowserRouter([
   {
-    // Every store page renders inside StoreLayout (announcement bar, navbar, footer).
     element: <StoreLayout />,
     children: [
-      { index: true, element: <HomePage /> }, // not lazy: the homepage must load fastest
+      { index: true, element: <HomePage /> },
       { path: "shop", lazy: categoryPage },
       { path: "c/:category", lazy: categoryPage },
       { path: "p/:product", lazy: productPage },
-      { path: "search", lazy: searchPage},
+      { path: "search", lazy: searchPage },
       { path: "build", lazy: comingSoon },
       { path: "cart", lazy: cartPage },
       { path: "checkout", lazy: checkoutPage },
       { path: "checkout/result", lazy: checkoutResultPage },
+
       {
-        // Shared background and card; only the form inside changes
         element: <AuthLayout />,
         children: [
           { path: "login", lazy: loginPage },
@@ -69,7 +71,7 @@ const router = createBrowserRouter([
         children: [
           {
             path: "account",
-            element: <AccountLayout />, // sidebar/tabs around every account page
+            element: <AccountLayout />,
             children: [
               { index: true, lazy: accountOverview },
               { path: "addresses", lazy: accountAddresses },
@@ -80,35 +82,31 @@ const router = createBrowserRouter([
           },
         ],
       },
-      { path: 'order-lookup', lazy: orderLookupPage },
+      { path: "order-lookup", lazy: orderLookupPage },
       { path: "privacy", lazy: comingSoon },
       { path: "terms", lazy: comingSoon },
       { path: "delivery-returns", lazy: comingSoon },
-      { path: "*", lazy: page(() => import("@/pages/NotFoundPage")) }, // * matches anything else
-      { path: 'admin/invite', element: <AcceptInvitePage /> },
+      { path: "*", lazy: page(() => import("@/pages/NotFoundPage")) },
+      { path: "admin/invite", element: <AcceptInvitePage /> },
     ],
   },
-  // Admin gets its own layout later, so it sits outside StoreLayout.
-   {
-    element: <RequireAuth />,
-    children: [
-      // The invite link: signed in, but not staff yet
-      {
-        path: 'admin',
-        element: <RequireStaff />,
-        children: [
-          {
-            element: <AdminLayout />,
-            children: [
-              { index: true, element: <OverviewPage /> },
-              { path: 'team', element: <TeamPage /> },
-              { path: '*', element: <AdminComingSoon /> },
-            ],
-          },
-        ],
-      },
-    ],
-  },
+ { path: 'admin/login', element: <AdminLoginPage /> },
+{
+  path: 'admin',
+  element: <RequireStaff />,
+  children: [
+    {
+      element: <AdminLayout />,
+      children: [
+        { index: true, element: <OverviewPage /> },
+        { path: 'orders', element: <AdminOrdersPage /> },
+        { path: 'orders/:reference', element: <AdminOrderDetailPage /> },
+        { path: 'team', element: <TeamPage /> },
+        { path: '*', element: <AdminComingSoon /> },
+      ],
+    },
+  ],
+},
 ]);
 
 // The root component. QueryClientProvider is a "provider": it makes the

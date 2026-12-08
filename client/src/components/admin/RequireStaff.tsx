@@ -1,14 +1,18 @@
-import { Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { useMe } from '@/hooks/useAuth';
 import { useAdminMe } from '@/hooks/useAdmin';
 import NotFoundPage from '@/pages/NotFoundPage';
 
-// Lets staff into /admin. Anyone else sees the normal 404 page: the admin doesn't
-// announce that it exists.
 export default function RequireStaff() {
-  const me = useAdminMe();
-  if (me.isPending) {
+  const location = useLocation();
+  const { data: me, isPending: mePending } = useMe();
+  const signedIn = Boolean(me?.data);
+  const admin = useAdminMe();
+
+  if (mePending || (signedIn && admin.isPending)) {
     return <div className="grid min-h-svh place-items-center text-muted">Loading…</div>;
   }
-  if (me.isError) return <NotFoundPage />;
+  if (!signedIn) return <Navigate to="/admin/login" state={{ from: location }} replace />;
+  if (admin.isError) return <NotFoundPage />;
   return <Outlet />;
 }

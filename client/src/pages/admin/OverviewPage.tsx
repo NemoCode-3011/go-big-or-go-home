@@ -140,35 +140,28 @@ function LowStock({ items }: { items: Overview['lowStock'] }) {
   );
 }
 
-const STATUS_STYLE: Record<string, string> = {
-  successful: 'bg-[#e3f6ea] text-[#17663a]',
-  pending: 'bg-[#eef2f7] text-muted',
-  processing: 'bg-[#e3efff] text-[#1d4ed8]',
-  shipped: 'bg-[#e3efff] text-[#1d4ed8]',
-  delivered: 'bg-[#e3f6ea] text-[#17663a]',
-  refunded: 'bg-[#fff4d6] text-[#7a5200]',
-  cancelled: 'bg-[#ffe8e8] text-[#9b1c1c]',
-};
 
-function StatusPill({ status }: { status: string }) {
-  return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${STATUS_STYLE[status] ?? 'bg-[#eef2f7]'}`}>{status}</span>;
-}
+import { OrderStatus } from '@/components/admin/StatusPill';
 
 function LatestOrders({ orders }: { orders: Overview['latestOrders'] }) {
   return (
     <section className="mt-6 rounded-2xl bg-white p-5 shadow-card">
-      <h2 className="font-semibold">Latest orders</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="font-semibold">Latest orders</h2>
+        <Link to="/admin/orders?tab=all" className="text-sm font-semibold hover:underline">See all</Link>
+      </div>
       {orders.length === 0 ? (
         <p className="mt-4 text-sm text-muted">No orders yet.</p>
       ) : (
         <ul className="mt-3 divide-y divide-line">
           {orders.map((o) => (
-            <li key={o.reference} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[150px_minmax(0,1fr)_auto_auto_auto]">
-              <span className="font-mono text-sm font-medium">{o.reference}</span>
-              <span className="truncate text-sm text-muted sm:text-navy">{o.customerName}</span>
-              <span className="font-mono text-sm">{formatMoney(o.totalKobo, 'NGN')}</span>
-              <StatusPill status={o.paymentStatus} />
-              <StatusPill status={o.fulfilmentStatus} />
+            <li key={o.reference}>
+              <Link to={`/admin/orders/${o.reference}`} className="-mx-2 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg px-2 py-3 hover:bg-[#f4f8fc]">
+                <span className="w-40 font-mono text-sm font-medium">{o.reference}</span>
+                <span className="min-w-0 flex-1 truncate text-sm">{o.customerName}</span>
+                <span className="font-mono text-sm">{formatMoney(o.totalKobo, 'NGN')}</span>
+                <OrderStatus paymentStatus={o.paymentStatus} fulfilmentStatus={o.fulfilmentStatus} />
+              </Link>
             </li>
           ))}
         </ul>
