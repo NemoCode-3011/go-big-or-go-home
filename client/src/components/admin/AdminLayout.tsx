@@ -58,7 +58,6 @@ const NAV: NavItem[] = [
     label: "Inventory",
     icon: Boxes,
     permission: "inventory.write",
-    soon: true,
   },
   {
     to: "/admin/promotions",

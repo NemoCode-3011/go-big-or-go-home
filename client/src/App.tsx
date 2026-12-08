@@ -18,6 +18,7 @@ import AdminOrderDetailPage from "./pages/admin/OrderDetailPage";
 import AdminProductsPage from "./pages/admin/ProductsPage";
 import ProductEditPage from "./pages/admin/ProductEditPage";
 import AdminLoginPage from "./pages/admin/AdminLoginPage";
+import InventoryPage from './pages/admin/InventoryPage';
 
 function page(load: () => Promise<{ default: ComponentType }>) {
   return async () => ({ Component: (await load()).default });
@@ -107,6 +108,7 @@ const router = createBrowserRouter([
           { path: "*", element: <AdminComingSoon /> },
           { path: "products", element: <AdminProductsPage /> },
           { path: "products/:id", element: <ProductEditPage /> },
+          { path: 'inventory', element: <InventoryPage /> },
         ],
       },
     ],

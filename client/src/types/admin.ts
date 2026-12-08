@@ -229,4 +229,35 @@ export type ProductPayload = {
     options: { optionTypeId: number; value: string }[];
   }[];
 };
-export type AdminImage = { id: number; url: string; altText: string; isPrimary: boolean };
+export type AdminImage = {
+  id: number;
+  url: string;
+  altText: string;
+  isPrimary: boolean;
+};
+
+export type StockFilter = "low" | "out" | "all";
+export type AdjustReason = "restock" | "damaged" | "correction";
+
+export type InventoryRow = {
+  variantId: number;
+  productId: number;
+  productName: string;
+  variantName: string;
+  sku: string;
+  productStatus: string;
+  imageUrl: string | null;
+  onHand: number;
+  threshold: number;
+  held: number;
+};
+
+export type StockMovement = {
+  id: number;
+  change: number;
+  reason: "sale" | "restock" | "adjustment" | "cancellation" | "refund";
+  note: string | null;
+  createdAt: string;
+  staffName: string | null;
+  orderReference: string | null;
+};

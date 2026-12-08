@@ -24,6 +24,7 @@ import {
 import { createProduct, getProduct, getProductFormMeta, listProducts, updateProduct, removeProduct} from '../controllers/adminProduct.controller';
 import { setProductStatus } from "../controllers/adminProduct.controller";
 import { listProductImages, receiveImages, removeProductImage, reorderProductImages, updateImageAlt, uploadImages } from '../controllers/adminImage.controller';
+import { adjustVariantStock, getStockHistory, listInventory, updateThreshold } from '../controllers/adminInventory.controller';
 
 const router = Router();
 
@@ -104,5 +105,11 @@ router.post('/products/:id/images', requirePermission('products.write'), receive
 router.put('/products/:id/images/order', requirePermission('products.write'), reorderProductImages);
 router.patch('/products/:id/images/:imageId', requirePermission('products.write'), updateImageAlt);
 router.delete('/products/:id/images/:imageId', requirePermission('products.write'), removeProductImage);
+
+// admin inventory routes
+router.get('/inventory', requirePermission('inventory.write'), listInventory);
+router.get('/inventory/:variantId/history', requirePermission('inventory.write'), getStockHistory);
+router.post('/inventory/:variantId/adjust', requirePermission('inventory.write'), adjustVariantStock);
+router.patch('/inventory/:variantId/threshold', requirePermission('inventory.write'), updateThreshold);
 
 export default router;

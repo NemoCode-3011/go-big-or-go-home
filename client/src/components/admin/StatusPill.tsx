@@ -12,6 +12,9 @@ const STYLE: Record<string, string> = {
   draft: "bg-[#eef2f7] text-muted",
   published: "bg-[#e3f6ea] text-[#17663a]",
   archived: "bg-[#e9e3d8] text-[#5c4a2a]",
+  "in stock": "bg-[#e3f6ea] text-[#17663a]",
+  low: "bg-[#fff4d6] text-[#7a5200]",
+  "out of stock": "bg-[#ffe8e8] text-[#9b1c1c]",
 };
 
 export function StatusPill({ status }: { status: string }) {
