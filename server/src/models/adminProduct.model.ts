@@ -1,16 +1,19 @@
-import type { PoolClient } from 'pg';
-import { pool } from '../database/db';
+import type { PoolClient } from "pg";
+import { pool } from "../database/db";
 
-export const PRODUCT_STATUSES = ['draft', 'published', 'archived'] as const;
+export const PRODUCT_STATUSES = ["draft", "published", "archived"] as const;
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
 
 // Thrown inside a save to stop and roll everything back, with a message for the admin
 export class ProductSaveError extends Error {
-  constructor(public status: number, public code: string, message: string) {
+  constructor(
+    public status: number,
+    public code: string,
+    message: string,
+  ) {
     super(message);
   }
 }
-
 
 export async function findAdminProducts(opts: {
   q: string;
@@ -23,11 +26,14 @@ export async function findAdminProducts(opts: {
   const params: unknown[] = [];
   const add = (sql: string, value: unknown) => {
     params.push(value);
-    where.push(sql.replaceAll('$?', `$${params.length}`));
+    where.push(sql.replaceAll("$?", `$${params.length}`));
   };
 
   if (opts.q) {
-    add(`(p.name ILIKE $? OR EXISTS (SELECT 1 FROM product_variants s WHERE s.product_id = p.id AND s.sku ILIKE $?))`, `%${opts.q}%`);
+    add(
+      `(p.name ILIKE $? OR EXISTS (SELECT 1 FROM product_variants s WHERE s.product_id = p.id AND s.sku ILIKE $?))`,
+      `%${opts.q}%`,
+    );
   }
   if (opts.status) add(`p.status = $?`, opts.status);
   if (opts.categoryId) add(`p.category_id = $?`, opts.categoryId);
@@ -53,7 +59,7 @@ export async function findAdminProducts(opts: {
       LEFT JOIN inventory i ON i.variant_id = pv.id
       WHERE pv.product_id = p.id AND pv.is_active
     ) v ON true
-    ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+    ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
     ORDER BY p.updated_at DESC
     LIMIT $${params.length - 1} OFFSET $${params.length}
     `,
@@ -67,19 +73,24 @@ export async function findAdminProducts(opts: {
 // ---------- Everything the edit form needs for its dropdowns ----------
 
 export async function findProductFormMeta() {
-  const [categories, subcategories, brands, optionTypes, categoryAttributes] = await Promise.all([
-    pool.query(`SELECT id, name FROM categories ORDER BY display_order, name`),
-    pool.query(`SELECT id, category_id AS "categoryId", name FROM subcategories ORDER BY display_order, name`),
-    pool.query(`SELECT id, name FROM brands ORDER BY name`),
-    pool.query(`SELECT id, name FROM option_types ORDER BY name`),
-    pool.query(`
+  const [categories, subcategories, brands, optionTypes, categoryAttributes] =
+    await Promise.all([
+      pool.query(
+        `SELECT id, name FROM categories ORDER BY display_order, name`,
+      ),
+      pool.query(
+        `SELECT id, category_id AS "categoryId", name FROM subcategories ORDER BY display_order, name`,
+      ),
+      pool.query(`SELECT id, name FROM brands ORDER BY name`),
+      pool.query(`SELECT id, name FROM option_types ORDER BY name`),
+      pool.query(`
       SELECT ca.category_id AS "categoryId", a.id, a.name, a.value_type AS "valueType", a.unit,
              a.is_multi_value AS "multi"
       FROM category_attributes ca
       JOIN attributes a ON a.id = ca.attribute_id
       ORDER BY ca.display_order, a.name
     `),
-  ]);
+    ]);
   return {
     categories: categories.rows,
     subcategories: subcategories.rows,
@@ -139,16 +150,19 @@ export async function findAdminProduct(id: number) {
 
 export const slugify = (text: string) =>
   text
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '') // é → e
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "") // é → e
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 80) || 'product';
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80) || "product";
 
 // "ps5-controller", then "ps5-controller-2", "-3"… until one is free
 async function uniqueSlug(db: PoolClient, base: string) {
-  const { rows } = await db.query<{ slug: string }>(`SELECT slug FROM products WHERE slug = $1 OR slug LIKE $1 || '-%'`, [base]);
+  const { rows } = await db.query<{ slug: string }>(
+    `SELECT slug FROM products WHERE slug = $1 OR slug LIKE $1 || '-%'`,
+    [base],
+  );
   const taken = new Set(rows.map((r) => r.slug));
   if (!taken.has(base)) return base;
   let n = 2;
@@ -157,7 +171,10 @@ async function uniqueSlug(db: PoolClient, base: string) {
 }
 
 // A new product starts as a draft with one "Standard" variant, so the edit page always has something to work with
-export async function createDraftProduct(db: PoolClient, input: { name: string; categoryId: number }) {
+export async function createDraftProduct(
+  db: PoolClient,
+  input: { name: string; categoryId: number },
+) {
   const slug = await uniqueSlug(db, slugify(input.name));
   const { rows } = await db.query<{ id: number }>(
     `
@@ -173,7 +190,9 @@ export async function createDraftProduct(db: PoolClient, input: { name: string; 
     `INSERT INTO product_variants (product_id, sku, name, price_kobo, is_default) VALUES ($1, $2, 'Standard', 0, true) RETURNING id`,
     [productId, `GBGH-P${productId}`],
   );
-  await db.query(`INSERT INTO inventory (variant_id) VALUES ($1)`, [variant[0].id]);
+  await db.query(`INSERT INTO inventory (variant_id) VALUES ($1)`, [
+    variant[0].id,
+  ]);
   return productId;
 }
 
@@ -202,9 +221,17 @@ export type ProductInput = {
   variants: VariantInput[];
 };
 
-export async function saveProduct(db: PoolClient, id: number, input: ProductInput) {
-  const { rowCount } = await db.query(`SELECT 1 FROM products WHERE id = $1 FOR UPDATE`, [id]);
-  if (!rowCount) throw new ProductSaveError(404, 'NOT_FOUND', 'Product not found.');
+export async function saveProduct(
+  db: PoolClient,
+  id: number,
+  input: ProductInput,
+) {
+  const { rowCount } = await db.query(
+    `SELECT 1 FROM products WHERE id = $1 FOR UPDATE`,
+    [id],
+  );
+  if (!rowCount)
+    throw new ProductSaveError(404, "NOT_FOUND", "Product not found.");
 
   await db.query(
     `
@@ -212,11 +239,23 @@ export async function saveProduct(db: PoolClient, id: number, input: ProductInpu
            brand_id = $7, status = $8, edited_in_admin = true, updated_at = now()
     WHERE id = $1
     `,
-    [id, input.name, input.slug, input.description, input.categoryId, input.subcategoryId, input.brandId, input.status],
+    [
+      id,
+      input.name,
+      input.slug,
+      input.description,
+      input.categoryId,
+      input.subcategoryId,
+      input.brandId,
+      input.status,
+    ],
   );
 
   // Clear the old default first: only one default is allowed at a time, even mid-save
-  await db.query(`UPDATE product_variants SET is_default = false WHERE product_id = $1`, [id]);
+  await db.query(
+    `UPDATE product_variants SET is_default = false WHERE product_id = $1`,
+    [id],
+  );
 
   for (const v of input.variants) {
     let variantId = v.id;
@@ -227,22 +266,48 @@ export async function saveProduct(db: PoolClient, id: number, input: ProductInpu
                is_default = $7, is_active = $8, updated_at = now()
         WHERE id = $1 AND product_id = $2
         `,
-        [variantId, id, v.sku, v.name, v.priceKobo, v.compareAtPriceKobo, v.isDefault, v.isActive],
+        [
+          variantId,
+          id,
+          v.sku,
+          v.name,
+          v.priceKobo,
+          v.compareAtPriceKobo,
+          v.isDefault,
+          v.isActive,
+        ],
       );
-      if (!updated.rowCount) throw new ProductSaveError(400, 'BAD_VARIANT', 'One of the variants doesn\'t belong to this product.');
+      if (!updated.rowCount)
+        throw new ProductSaveError(
+          400,
+          "BAD_VARIANT",
+          "One of the variants doesn't belong to this product.",
+        );
     } else {
       const { rows } = await db.query<{ id: number }>(
         `
         INSERT INTO product_variants (product_id, sku, name, price_kobo, compare_at_price_kobo, is_default, is_active)
         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id
         `,
-        [id, v.sku, v.name, v.priceKobo, v.compareAtPriceKobo, v.isDefault, v.isActive],
+        [
+          id,
+          v.sku,
+          v.name,
+          v.priceKobo,
+          v.compareAtPriceKobo,
+          v.isDefault,
+          v.isActive,
+        ],
       );
       variantId = rows[0].id;
-      await db.query(`INSERT INTO inventory (variant_id) VALUES ($1)`, [variantId]); // starts at 0; stock is set on the Inventory page
+      await db.query(`INSERT INTO inventory (variant_id) VALUES ($1)`, [
+        variantId,
+      ]); // starts at 0; stock is set on the Inventory page
     }
 
-    await db.query(`DELETE FROM variant_option_values WHERE variant_id = $1`, [variantId]);
+    await db.query(`DELETE FROM variant_option_values WHERE variant_id = $1`, [
+      variantId,
+    ]);
     for (const o of v.options) {
       await db.query(
         `INSERT INTO variant_option_values (variant_id, option_type_id, value) VALUES ($1, $2, $3)`,
@@ -252,16 +317,38 @@ export async function saveProduct(db: PoolClient, id: number, input: ProductInpu
   }
 
   await saveSpecs(db, id, input.specs);
+  if (input.status === "published") {
+    const { rows } = await db.query<{ ok: boolean }>(
+      `SELECT EXISTS (SELECT 1 FROM product_images WHERE product_id = $1) AS ok`,
+      [id],
+    );
+    if (!rows[0]?.ok)
+      throw new ProductSaveError(
+        400,
+        "NO_IMAGE",
+        "Add at least one image before publishing.",
+      );
+  }
   await db.query(`SELECT refresh_product_search($1::bigint[])`, [[id]]); // keep search in step with the edit
 }
 
 // Specs are replaced as a set. Each value goes in the right column for its attribute's type.
-async function saveSpecs(db: PoolClient, productId: number, specs: ProductInput['specs']) {
-  await db.query(`DELETE FROM product_attribute_values WHERE product_id = $1`, [productId]);
-  const filled = specs.filter((s) => s.values.some((v) => v !== ''));
+async function saveSpecs(
+  db: PoolClient,
+  productId: number,
+  specs: ProductInput["specs"],
+) {
+  await db.query(`DELETE FROM product_attribute_values WHERE product_id = $1`, [
+    productId,
+  ]);
+  const filled = specs.filter((s) => s.values.some((v) => v !== ""));
   if (!filled.length) return;
 
-  const { rows: attrs } = await db.query<{ id: number; name: string; valueType: 'text' | 'number' | 'boolean' }>(
+  const { rows: attrs } = await db.query<{
+    id: number;
+    name: string;
+    valueType: "text" | "number" | "boolean";
+  }>(
     `SELECT id, name, value_type AS "valueType" FROM attributes WHERE id = ANY($1)`,
     [filled.map((s) => s.attributeId)],
   );
@@ -269,21 +356,37 @@ async function saveSpecs(db: PoolClient, productId: number, specs: ProductInput[
 
   for (const spec of filled) {
     const attr = byId.get(spec.attributeId);
-    if (!attr) throw new ProductSaveError(400, 'BAD_SPEC', 'One of the specs no longer exists. Reload and try again.');
+    if (!attr)
+      throw new ProductSaveError(
+        400,
+        "BAD_SPEC",
+        "One of the specs no longer exists. Reload and try again.",
+      );
 
-    for (const raw of spec.values.filter((v) => v !== '')) {
-      let column: 'text_value' | 'numeric_value' | 'boolean_value' = 'text_value';
+    for (const raw of spec.values.filter((v) => v !== "")) {
+      let column: "text_value" | "numeric_value" | "boolean_value" =
+        "text_value";
       let value: string | number | boolean = raw;
 
-      if (attr.valueType === 'number') {
+      if (attr.valueType === "number") {
         const n = Number(raw);
-        if (!Number.isFinite(n)) throw new ProductSaveError(400, 'BAD_SPEC', `${attr.name} must be a number.`);
-        column = 'numeric_value';
+        if (!Number.isFinite(n))
+          throw new ProductSaveError(
+            400,
+            "BAD_SPEC",
+            `${attr.name} must be a number.`,
+          );
+        column = "numeric_value";
         value = n;
-      } else if (attr.valueType === 'boolean') {
-        if (raw !== 'true' && raw !== 'false') throw new ProductSaveError(400, 'BAD_SPEC', `${attr.name} must be Yes or No.`);
-        column = 'boolean_value';
-        value = raw === 'true';
+      } else if (attr.valueType === "boolean") {
+        if (raw !== "true" && raw !== "false")
+          throw new ProductSaveError(
+            400,
+            "BAD_SPEC",
+            `${attr.name} must be Yes or No.`,
+          );
+        column = "boolean_value";
+        value = raw === "true";
       }
 
       await db.query(
@@ -293,11 +396,16 @@ async function saveSpecs(db: PoolClient, productId: number, specs: ProductInput[
     }
   }
 }
+
 // Only products that never sold can be deleted. Anything with orders or stock history gets
 // archived instead, so the records behind old orders stay intact.
 export async function deleteProduct(db: PoolClient, id: number) {
-  const { rows } = await db.query<{ name: string }>(`SELECT name FROM products WHERE id = $1 FOR UPDATE`, [id]);
-  if (!rows[0]) throw new ProductSaveError(404, 'NOT_FOUND', 'Product not found.');
+  const { rows } = await db.query<{ name: string }>(
+    `SELECT name FROM products WHERE id = $1 FOR UPDATE`,
+    [id],
+  );
+  if (!rows[0])
+    throw new ProductSaveError(404, "NOT_FOUND", "Product not found.");
 
   const { rows: history } = await db.query<{ used: boolean }>(
     `
@@ -309,10 +417,19 @@ export async function deleteProduct(db: PoolClient, id: number) {
     [id],
   );
   if (history[0].used) {
-    throw new ProductSaveError(409, 'HAS_HISTORY', 'This product has orders or stock history, so it can\'t be deleted. Archive it instead: it leaves the store, and old orders stay intact.');
+    throw new ProductSaveError(
+      409,
+      "HAS_HISTORY",
+      "This product has orders or stock history, so it can't be deleted. Archive it instead: it leaves the store, and old orders stay intact.",
+    );
   }
 
-  // Variants, stock rows, specs, images and collection links go with it (ON DELETE CASCADE)
+  // Note the image links first: once the product is gone, so are its image rows
+  const { rows: images } = await db.query<{ url: string }>(
+    `SELECT image_url AS url FROM product_images WHERE product_id = $1`,
+    [id],
+  );
+
   await db.query(`DELETE FROM products WHERE id = $1`, [id]);
-  return rows[0].name;
+  return { name: rows[0].name, imageUrls: images.map((i) => i.url) };
 }

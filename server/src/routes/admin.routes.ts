@@ -23,6 +23,7 @@ import {
 } from "../controllers/adminOrder.controller";
 import { createProduct, getProduct, getProductFormMeta, listProducts, updateProduct, removeProduct} from '../controllers/adminProduct.controller';
 import { setProductStatus } from "../controllers/adminProduct.controller";
+import { listProductImages, receiveImages, removeProductImage, reorderProductImages, updateImageAlt, uploadImages } from '../controllers/adminImage.controller';
 
 const router = Router();
 
@@ -96,5 +97,12 @@ router.post('/products', requirePermission('products.write'), createProduct);
 router.put('/products/:id', requirePermission('products.write'), updateProduct);
 router.delete('/products/:id', requirePermission('products.write'), removeProduct);
 router.patch('/products/:id/status', requirePermission('products.write'), setProductStatus);
+
+// admin upload product image routes
+router.get('/products/:id/images', requirePermission('products.view'), listProductImages);
+router.post('/products/:id/images', requirePermission('products.write'), receiveImages, uploadImages);
+router.put('/products/:id/images/order', requirePermission('products.write'), reorderProductImages);
+router.patch('/products/:id/images/:imageId', requirePermission('products.write'), updateImageAlt);
+router.delete('/products/:id/images/:imageId', requirePermission('products.write'), removeProductImage);
 
 export default router;

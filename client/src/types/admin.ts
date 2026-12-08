@@ -229,3 +229,4 @@ export type ProductPayload = {
     options: { optionTypeId: number; value: string }[];
   }[];
 };
+export type AdminImage = { id: number; url: string; altText: string; isPrimary: boolean };

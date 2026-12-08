@@ -1,15 +1,10 @@
 import { useMemo, useState, type FormEvent, } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, ExternalLink, Plus } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, ExternalLink, ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { useAdminProduct, useDeleteProduct, useImageActions, useProductFormMeta, useProductImages, useSaveProduct, useSetProductStatus } from '@/hooks/useAdminProducts';
+import { imageSrc } from '@/lib/adminImage';
 import { StatusPill } from "@/components/admin/StatusPill";
 import { useCan } from "@/hooks/useAdmin";
-import {
-  useAdminProduct,
-  useProductFormMeta,
-  useSaveProduct,
-  useDeleteProduct,
-  useSetProductStatus
-} from "@/hooks/useAdminProducts";
 import { ApiError } from "@/lib/api";
 import { uuid } from "@/lib/uuid";
 import type {
@@ -18,6 +13,7 @@ import type {
   ProductPayload,
   ProductStatus,
 } from "@/types/admin";
+
 
 const card = "rounded-2xl bg-white p-5 shadow-card sm:p-6";
 const input =
@@ -654,12 +650,7 @@ function ProductForm({
           </button>
         </section>
 
-        <section className={card}>
-          <h2 className="font-semibold">Images</h2>
-          <p className="mt-2 text-sm text-muted">
-            Uploading and ordering images comes in the next step.
-          </p>
-        </section>
+        <ImagesSection productId={product.id} />
       </fieldset>
       {canEdit && (
         <div className="mt-6">
@@ -735,6 +726,100 @@ function RetireProduct({ product }: { product: AdminProduct }) {
           </button>
         )}
       </div>
+
+      {error && (
+        <p role="alert" className="mt-3 text-sm font-semibold text-[#9b1c1c]">
+          {error instanceof ApiError ? error.message : 'Something went wrong. Try again.'}
+        </p>
+      )}
+    </section>
+  );
+}
+// Images save straight away: they're separate from the Save button above
+function ImagesSection({ productId }: { productId: number }) {
+  const images = useProductImages(productId);
+  const { upload, reorder, alt, remove } = useImageActions(productId);
+  const [confirmRemove, setConfirmRemove] = useState<number | null>(null);
+  const list = images.data ?? [];
+  const busy = upload.isPending || reorder.isPending || remove.isPending;
+  const error = upload.error ?? reorder.error ?? alt.error ?? remove.error;
+
+  const move = (from: number, to: number) => {
+    const ids = list.map((img) => img.id);
+    const [moved] = ids.splice(from, 1);
+    ids.splice(to, 0, moved);
+    reorder.mutate(ids);
+  };
+
+  const onFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files?.length) return;
+    const form = new FormData();
+    for (const file of files) form.append('images', file);
+    upload.mutate(form);
+    e.target.value = ''; // so picking the same file again still triggers a change
+  };
+
+  const iconButton = 'grid size-8 place-items-center rounded-full hover:bg-[#f4f8fc] disabled:opacity-30';
+
+  return (
+    <section className={card}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-semibold">Images <span className="font-normal text-muted">({list.length}/12)</span></h2>
+        {list.length < 12 && (
+          <label className={`flex h-10 cursor-pointer items-center gap-2 rounded-full border border-line px-4 text-sm font-semibold hover:border-navy ${busy ? 'pointer-events-none opacity-60' : ''}`}>
+            <ImagePlus size={16} /> {upload.isPending ? 'Uploading…' : 'Add images'}
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={onFiles} className="sr-only" />
+          </label>
+        )}
+      </div>
+      <p className="mt-1 text-sm text-muted">The first image is the main one. Uploads are resized and converted to WebP automatically. Changes here save straight away.</p>
+
+      {images.isPending ? (
+        <p className="mt-4 text-sm text-muted">Loading images…</p>
+      ) : list.length === 0 ? (
+        <p className="mt-4 rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">No images yet. A product needs at least one before it can be published.</p>
+      ) : (
+        <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+          {list.map((img, i) => (
+            <li key={img.id} className="rounded-2xl border border-line p-2">
+              <div className="relative aspect-square overflow-hidden rounded-xl bg-[#f4f8fc]">
+                <img src={imageSrc(img.url)} alt={img.altText} className="size-full object-contain mix-blend-multiply" />
+                {i === 0 && <span className="absolute top-2 left-2 rounded-full bg-navy px-2 py-0.5 text-xs font-semibold text-ice">Main</span>}
+              </div>
+
+              <label className="sr-only" htmlFor={`alt-${img.id}`}>Description of image {i + 1}</label>
+              <input
+                key={`${img.id}-${img.altText}`}
+                id={`alt-${img.id}`}
+                defaultValue={img.altText}
+                placeholder="Describe the image"
+                maxLength={200}
+                onBlur={(e) => e.target.value.trim() !== img.altText && alt.mutate({ imageId: img.id, altText: e.target.value.trim() })}
+                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), e.currentTarget.blur())} // Enter saves this, not the whole form
+                className="mt-2 h-9 w-full rounded-lg border border-line px-2 text-sm"
+              />
+
+              <div className="mt-2 flex items-center gap-1">
+                <button type="button" aria-label="Move left" disabled={busy || i === 0} onClick={() => move(i, i - 1)} className={iconButton}><ChevronLeft size={16} /></button>
+                <button type="button" aria-label="Move right" disabled={busy || i === list.length - 1} onClick={() => move(i, i + 1)} className={iconButton}><ChevronRight size={16} /></button>
+                {i > 0 && (
+                  <button type="button" disabled={busy} onClick={() => move(i, 0)} className="h-8 rounded-full px-2 text-xs font-semibold hover:bg-[#f4f8fc]">Make main</button>
+                )}
+                <span className="flex-1" />
+                {confirmRemove === img.id ? (
+                  <>
+                    <button type="button" disabled={busy} onClick={() => remove.mutate(img.id, { onSettled: () => setConfirmRemove(null) })} className="h-8 rounded-full bg-[#9b1c1c] px-2.5 text-xs font-semibold text-white">Remove</button>
+                    <button type="button" onClick={() => setConfirmRemove(null)} className="h-8 rounded-full px-2 text-xs font-semibold">Keep</button>
+                  </>
+                ) : (
+                  <button type="button" aria-label="Remove image" disabled={busy} onClick={() => setConfirmRemove(img.id)} className={`${iconButton} text-[#9b1c1c]`}><Trash2 size={16} /></button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {error && (
         <p role="alert" className="mt-3 text-sm font-semibold text-[#9b1c1c]">
