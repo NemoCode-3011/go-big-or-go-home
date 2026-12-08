@@ -43,11 +43,12 @@ export async function getProductFormMeta(_req: Request, res: Response) {
 }
 
 export async function getProduct(req: Request, res: Response) {
-  const product = await findAdminProduct(Number(req.params.id));
-  if (!product) return fail(res, 404, "NOT_FOUND", "Product not found.");
-  res.json({ data: product });
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return fail(res, 404, 'NOT_FOUND', 'Product not found.');
+  const product = await findAdminProduct(id);
+  if (!product) return fail(res, 404, 'NOT_FOUND', 'Product not found.');
+  return res.json({ data: product });
 }
-
 const createSchema = z.object({
   name: z.string().trim().min(2).max(200),
   categoryId: z.number().int().positive(),

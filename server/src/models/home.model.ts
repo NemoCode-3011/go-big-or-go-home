@@ -1,18 +1,28 @@
-import { pool } from '../database/db';
-import { CARD_JOINS, PRODUCT_JOINS, SUMMARY_COLUMNS, oneCardPerGame, toSummary } from './product.model';
+import { pool } from "../database/db";
+import {
+  CARD_JOINS,
+  PRODUCT_JOINS,
+  SUMMARY_COLUMNS,
+  oneCardPerGame,
+  toSummary,
+} from "./product.model";
 
 // How each Trending tab matches products. Games store their platform as "PS5", "Xbox Series X|S",
 // "Nintendo Switch 2" and so on; accessories list them under compatible platforms.
 export const PLATFORMS = {
-  playstation: ['PS%', 'PlayStation%'],
-  xbox: ['Xbox%'],
-  nintendo: ['Nintendo%'],
-  pc: ['PC'],
+  playstation: ["PS%", "PlayStation%"],
+  xbox: ["Xbox%"],
+  nintendo: ["Nintendo%"],
+  pc: ["PC"],
 } as const;
 
 export type PlatformKey = keyof typeof PLATFORMS;
 
-export type HomeCategory = { name: string; slug: string; imageUrl: string | null };
+export type HomeCategory = {
+  name: string;
+  slug: string;
+  imageUrl: string | null;
+};
 
 // One picture per category: a featured product's photo if the category has one, otherwise its newest product.
 export async function findHomeCategories() {
@@ -41,7 +51,7 @@ export async function findHomeCategories() {
 // Because it's all one ORDER BY, the list is never empty and always fills up to the limit.
 export async function findTrending(platform: PlatformKey | null, limit = 8) {
   const params: unknown[] = [limit];
-  let platformFilter = '';
+  let platformFilter = "";
   if (platform) {
     params.push(PLATFORMS[platform]);
     platformFilter = `
@@ -62,7 +72,7 @@ export async function findTrending(platform: PlatformKey | null, limit = 8) {
       FROM order_items oi
       JOIN orders o ON o.id = oi.order_id
       JOIN product_variants v ON v.id = oi.variant_id
-      WHERE o.payment_status = 'paid'
+          WHERE o.payment_status = 'successful'
         AND o.fulfilment_status <> 'cancelled'
         AND o.created_at > now() - interval '14 days'
       GROUP BY v.product_id
