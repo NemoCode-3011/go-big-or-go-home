@@ -60,6 +60,7 @@ export async function checkRefund(req: Request, res: Response) {
   try {
     return res.json({ data: { status: await syncRefund(reference) } });
   } catch (err) {
+    if (err instanceof RefundError) return fail(res, err.status, err.code, err.message);
     if (err instanceof PaystackError) return fail(res, 502, 'PAYSTACK_ERROR', `Paystack said: ${err.message}`);
     return fail(res, 504, 'NO_ANSWER', "Paystack didn't answer. Try again in a minute.");
   }

@@ -76,6 +76,15 @@ export function createRefund(input: {
   });
 }
 
-export function fetchRefund(reference: string) {
-  return paystack<PaystackRefund>(`/refund/${encodeURIComponent(reference)}`);
+export function fetchRefund(id: number) {
+  return paystack<PaystackRefund & { refund_reference?: string; reference?: string }>(`/refund/${id}`);
+}
+
+// For refunds where we never saved Paystack's ID: find it by the reference we sent.
+// Matched on our side as well, so a list of other refunds can never be mistaken for this one.
+export async function findRefundByReference(reference: string) {
+  const list = await paystack<(PaystackRefund & { refund_reference?: string; reference?: string })[]>(
+    `/refund?reference=${encodeURIComponent(reference)}`,
+  );
+  return list.find((r) => r.refund_reference === reference || r.reference === reference) ?? null;
 }

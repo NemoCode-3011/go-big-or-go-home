@@ -119,3 +119,15 @@ export async function findOrderRefunds(orderReference: string) {
   const refunded = await refundedSoFar(pool, pay[0].paymentId);
   return { paid: Number(pay[0].amount), refunded, currency: pay[0].currency, refunds };
 }
+
+export async function findRefundForSync(reference: string) {
+  const { rows } = await pool.query<{ providerRefundId: number | null; createdAt: Date }>(
+    `SELECT provider_refund_id AS "providerRefundId", created_at AS "createdAt" FROM refunds WHERE reference = $1`,
+    [reference],
+  );
+  return rows[0] ?? null;
+}
+
+export async function saveProviderRefundId(reference: string, providerRefundId: number) {
+  await pool.query(`UPDATE refunds SET provider_refund_id = $2 WHERE reference = $1`, [reference, providerRefundId]);
+}
