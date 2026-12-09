@@ -5,7 +5,7 @@ import type { OrderAddress } from './order.model';
 export const ORDER_TABS = ['to_ship', 'shipped', 'delivered', 'cancelled', 'all'] as const;
 export type OrderTab = (typeof ORDER_TABS)[number];
 
-// What each tab means. "To ship" is the daily queue: paid, not sent yet.
+//"To ship" is the daily queue: paid, is not sent yet.
 const TAB_WHERE: Record<OrderTab, string> = {
   to_ship: `o.payment_status = 'successful' AND o.fulfilment_status = 'processing'`,
   shipped: `o.fulfilment_status = 'shipped'`,
@@ -23,6 +23,7 @@ export type AdminOrderRow = {
   itemCount: number;
   paymentStatus: string;
   fulfilmentStatus: string;
+  
 };
 
 export async function findAdminOrders(opts: { tab: OrderTab; q: string; page: number; pageSize: number }) {
@@ -94,6 +95,7 @@ export type AdminOrderDetail = {
   deliveredAt: Date | null;
   cancelledAt: Date | null;
   items: { productName: string; variantName: string; sku: string; quantity: number; unitPrice: number; lineTotal: number; imageUrl: string | null }[];
+  cancelledByCustomer: boolean;
 };
 
 export async function findAdminOrder(reference: string) {
@@ -105,7 +107,7 @@ export async function findAdminOrder(reference: string) {
            o.discount_code AS "discountCode", o.payment_status AS "paymentStatus",
            (SELECT reference FROM payments WHERE order_id = o.id ORDER BY id DESC LIMIT 1) AS "paymentReference",
            o.fulfilment_status AS "fulfilmentStatus", o.courier, o.tracking_reference AS "trackingReference",
-           o.paid_at AS "paidAt", o.shipped_at AS "shippedAt", o.delivered_at AS "deliveredAt", o.cancelled_at AS "cancelledAt",
+           o.paid_at AS "paidAt", o.shipped_at AS "shippedAt", o.delivered_at AS "deliveredAt", o.cancelled_at AS "cancelledAt",o.cancelled_by_customer AS "cancelledByCustomer",
            COALESCE(json_agg(json_build_object(
              'productName', i.product_name, 'variantName', i.variant_name, 'sku', i.sku, 'quantity', i.quantity,
              'unitPrice', i.unit_price, 'lineTotal', i.line_total, 'imageUrl', i.image_url
@@ -182,7 +184,7 @@ export async function markDelivered(db: PoolClient, orderId: number) {
 
 // Cancels a paid order and puts its stock back. Only stock that was actually taken for this
 // order goes back: if an item was already short when it was paid for, there's nothing to return.
-export async function cancelPaidOrder(db: PoolClient, orderId: number, adminUserId: number) {
+export async function cancelPaidOrder(db: PoolClient, orderId: number, adminUserId: number | null) {
   await db.query(
     `UPDATE orders SET fulfilment_status = 'cancelled', cancelled_at = now(), updated_at = now() WHERE id = $1`,
     [orderId],

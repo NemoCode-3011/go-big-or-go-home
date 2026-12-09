@@ -126,6 +126,7 @@ export type AdminOrderDetail = {
     lineTotal: number;
     imageUrl: string | null;
   }[];
+  cancelledByCustomer: boolean;
 };
 
 export type OrderHistoryEntry = {
@@ -368,3 +369,27 @@ export type PaymentIssue = {
 };
 
 export type RefundNeeded = { orderReference: string; customerName: string; cancelledAt: string; currency: string; paid: number; refunded: number };
+
+export type ProblemRow = {
+  id: number;
+  reason: string;
+  status: 'open' | 'resolved';
+  createdAt: string;
+  updatedAt: string;
+  orderReference: string;
+  customerName: string;
+  messageCount: number;
+  needsReply: boolean;
+};
+
+export type ProblemDetail = {
+  id: number;
+  reason: string;
+  status: 'open' | 'resolved';
+  createdAt: string;
+  resolvedAt: string | null;
+  orderReference: string;
+  customerName: string;
+  email: string;
+  messages: { id: number; author: 'customer' | 'staff'; body: string; createdAt: string; staffName: string | null }[];
+};

@@ -101,3 +101,12 @@ export function sendOrderCancelledEmail(to: string, name: string, reference: str
       `Sorry about this. If you have any questions, just reply to this email.\n\nGO BIG OR GO HOME (portfolio demo)`,
   );
 }
+
+export function sendProblemReplyEmail(to: string, name: string, reference: string, body: string) {
+  return sendEmail(
+    to,
+    `Re: your order ${reference}`,
+    `Hi ${name},\n\nWe've replied about your order ${reference}:\n\n"${body}"\n\n` +
+      `To reply, open the order (sign in, or use Track an order with your reference and email):\n${env.appUrl}/order-lookup\n\nGO BIG OR GO HOME (portfolio demo)`,
+  );
+}

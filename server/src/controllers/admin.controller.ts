@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { ROLE_PERMISSIONS, can, type StaffRole } from '../utils/permissions';
 import { findOverview } from '../models/admin.model';
+import { findAdminBadges } from '../models/problem.model';
 
 // Tells the admin app who you are and what you can do, so it can show only those sections
 export function getAdminMe(_req: Request, res: Response) {
@@ -22,4 +23,13 @@ export async function getOverview(_req: Request, res: Response) {
       newsletter: can(role, 'newsletter.view') ? overview.newsletter : null,
     },
   });
+}
+
+
+
+// The numbers in the sidebar. Payment issues only for roles that can see payments.
+export async function getBadges(_req: Request, res: Response) {
+  const role = res.locals.staffRole as StaffRole;
+  const badges = await findAdminBadges();
+  res.json({ data: { ...badges, paymentIssues: can(role, 'payments.view') ? badges.paymentIssues : 0 } });
 }

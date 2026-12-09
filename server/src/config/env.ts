@@ -20,5 +20,6 @@ export const env = {
   },
   mailFrom: required("MAIL_FROM"),
   jobSecret: required("JOB_SECRET"),
-  paystackSecretKey: required("PAYSTACK_SECRET_KEY")
+  paystackSecretKey: required("PAYSTACK_SECRET_KEY"),
+  orderTokenSecret: required("ORDER_TOKEN_SECRET"),
 };

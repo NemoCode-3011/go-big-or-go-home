@@ -9,6 +9,7 @@ import {
 import { deleteOtherSessions } from "../models/session.model";
 import { clearSessionCookie } from "../services/session.service";
 import type { ProfileInput } from "../validators/account.validator";
+import { hashPassword } from "../utils/password";
 
 export async function saveProfile(req: Request, res: Response) {
   const user = await updateProfile(req.user!.id, req.body as ProfileInput);
@@ -46,10 +47,7 @@ export async function changePassword(req: Request, res: Response) {
     return;
   }
 
-  await updatePassword(
-    req.user!.id,
-    await argon2.hash(newPassword, { type: argon2.argon2id }),
-  );
+  await updatePassword(req.user!.id, await hashPassword(newPassword));
   await deleteOtherSessions(req.user!.id, req.sessionId!); // other devices are signed out, this one stays
   res.json({ data: { changed: true } });
 }

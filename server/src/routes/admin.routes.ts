@@ -39,6 +39,8 @@ import { exportSubscribers, listSubscribers, removeSubscriber, unsubscribeSubscr
 import {
   checkRefund, createOrderRefund, getOrderRefunds, listPaymentIssues, listRefunds, listRefundsNeeded, resolveIssue,
 } from '../controllers/adminPayment.controller';
+import { getProblem, listProblems, markProblemResolved, replyAsStaff } from '../controllers/adminProblem.controller';
+import { getBadges } from "../controllers/admin.controller";
 
 const router = Router();
 
@@ -172,4 +174,15 @@ router.get('/payments/refunds', requirePermission('payments.view'), listRefunds)
 router.get('/orders/:reference/refunds', requirePermission('payments.view'), getOrderRefunds);
 router.post('/orders/:reference/refunds', requirePermission('payments.write'), createOrderRefund);
 router.post('/refunds/:reference/sync', requirePermission('payments.write'), checkRefund);
+
+//  report problem route
+
+router.get('/problems', requirePermission('orders.view'), listProblems);
+router.get('/problems/:id', requirePermission('orders.view'), getProblem);
+router.post('/problems/:id/reply', requirePermission('orders.write'), replyAsStaff);
+router.post('/problems/:id/resolve', requirePermission('orders.write'), markProblemResolved);
+
+
+router.get('/badges', requirePermission('overview.view'), getBadges);
+
 export default router;

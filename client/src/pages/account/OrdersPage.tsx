@@ -33,17 +33,28 @@ export default function OrdersPage() {
         <ul className="mt-6 space-y-3">
           {orders.map((o) => {
             const status = orderStatus(o);
+            const unread = o.unreadReplies ?? 0;
             return (
               <li key={o.reference}>
                 <Link
                   to={`/account/orders/${o.reference}`}
-                  className="flex items-center gap-4 rounded-card bg-white p-4 shadow-card transition hover:shadow-lift"
+                  className={`flex items-center gap-4 rounded-card bg-white p-4 shadow-card transition hover:shadow-lift ${
+                    unread ? 'ring-2 ring-[#e11d48]/30' : ''
+                  }`}
                 >
                   <div className="size-16 shrink-0 rounded-xl bg-surface">
                     <ProductImage src={o.imageUrl} alt="" className="size-full p-1.5" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-mono text-sm">{o.reference}</p>
+                    <p className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-sm">{o.reference}</span>
+                      {/* Support has replied and they haven't read it yet */}
+                      {unread > 0 && (
+                        <span className="rounded-full bg-[#e11d48] px-2 py-0.5 text-[11px] font-bold text-white">
+                          {unread === 1 ? 'New reply' : `${unread} new replies`}
+                        </span>
+                      )}
+                    </p>
                     <p className="text-sm text-muted">
                       {formatDate(o.createdAt)} · {o.itemCount} {o.itemCount === 1 ? 'item' : 'items'} · {formatMoney(o.total, o.currency)}
                     </p>

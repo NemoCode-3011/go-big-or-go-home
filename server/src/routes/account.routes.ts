@@ -17,6 +17,7 @@ import {
   profileSchema,
 } from '../validators/account.validator';
 import { getMyOrder, listMyOrders } from '../controllers/order.controller';
+import { myNotifications } from '../controllers/orderActions.controller';
 const router = Router();
 
 router.use(requireAuth); // every route below needs a signed-in user
@@ -35,5 +36,9 @@ router.delete('/addresses/:id', removeAddress);
 
 router.get('/orders', listMyOrders);
 router.get('/orders/:reference', getMyOrder);
+
+
+
+router.get('/notifications', requireAuth, myNotifications);
 
 export default router;

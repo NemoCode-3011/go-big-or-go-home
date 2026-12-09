@@ -1,5 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { useLogout } from '@/hooks/useAuth';
+import { useLogout, useMe } from '@/hooks/useAuth';
+import { useAccountNotifications } from '@/hooks/useOrderHelp';
+import CountBadge from '@/components/ui/CountBadge';
 import { LayoutGrid, LogOut, MapPin, Package, Settings } from 'lucide-react';
 
 const LINKS = [
@@ -13,6 +15,11 @@ const item = 'flex shrink-0 items-center gap-3 rounded-full px-4 py-2.5 text-sm 
 
 export default function AccountLayout() {
   const logout = useLogout();
+  const { data: me } = useMe();
+
+  // Same request as the navbar's, so React Query serves both from one fetch
+  const { data: notes } = useAccountNotifications(Boolean(me?.data));
+  const unread = notes?.unreadReplies ?? 0;
 
   return (
     <div className="container-page py-10 lg:py-14">
@@ -35,6 +42,7 @@ export default function AccountLayout() {
             >
               <Icon size={18} aria-hidden="true" />
               {label}
+              {to === '/account/orders' && <CountBadge count={unread} label="new replies from support" />}
             </NavLink>
           ))}
           <button

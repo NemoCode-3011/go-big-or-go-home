@@ -7,6 +7,7 @@ export type OrderListItem = {
   fulfilmentStatus: string;
   itemCount: number;
   imageUrl: string | null;
+  unreadReplies: number;
 };
 
 export type OrderDetail = {
@@ -31,4 +32,15 @@ export type OrderDetail = {
   deliveredAt: string | null;
   cancelledAt: string | null;
   items: { productName: string; variantName: string; quantity: number; unitPrice: number; lineTotal: number; imageUrl: string | null }[];
+};
+
+export type ProblemReason = 'not_arrived' | 'missing_item' | 'damaged' | 'wrong_item' | 'payment' | 'refund' | 'other';
+
+export type OrderProblem = {
+  id: number;
+  reason: ProblemReason;
+  status: 'open' | 'resolved';
+  createdAt: string;
+  seenAt: string;
+  messages: { id: number; author: 'customer' | 'staff'; body: string; createdAt: string; staffName: string | null; images: string[] }[];
 };

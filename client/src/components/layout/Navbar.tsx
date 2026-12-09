@@ -10,9 +10,13 @@ import CurrencySwitcher from "./CurrencySwitcher";
 import { useCart } from "@/store/cart";
 import { useMe } from "@/hooks/useAuth";
 import { useNavMenus } from "@/hooks/useNavMenus";
+import { useAccountNotifications } from "@/hooks/useOrderHelp";
 
 // Shared classes for the round 44px icon buttons (44px = minimum comfortable tap size).
 const iconBtn = "relative grid size-11 place-items-center rounded-full hover:bg-navy/5";
+
+// The little number in the corner of an icon
+const cornerCount = "absolute top-1 right-0.5 min-w-4 rounded-full px-1 text-center font-mono text-[10px] leading-4";
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `py-2 whitespace-nowrap decoration-2 underline-offset-8 hover:underline ${isActive ? "underline" : ""}`;
@@ -28,6 +32,10 @@ export default function Navbar() {
   const { data: me } = useMe();
   const user = me?.data;
 
+  // Replies from support they haven't read yet (signed-in customers only)
+  const { data: notes } = useAccountNotifications(Boolean(user));
+  const unread = notes?.unreadReplies ?? 0;
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
@@ -42,6 +50,10 @@ export default function Navbar() {
 
   // See-through over the homepage hero, until you scroll
   const transparent = pathname === "/" && !scrolled;
+
+  const accountLabel = user
+    ? `Your account, ${user.firstName}${unread ? `, ${unread} new ${unread === 1 ? "reply" : "replies"} from support` : ""}`
+    : "Sign in";
 
   return (
     <header
@@ -83,7 +95,9 @@ export default function Navbar() {
           <Link to="/search" aria-label="Search" className={`${iconBtn} xl:hidden`}>
             <Search size={22} />
           </Link>
-          <Link to="/account" aria-label={user ? `Your account, ${user.firstName}` : "Sign in"} className={iconBtn}>
+
+          {/* With an unread reply, the icon goes straight to their orders */}
+          <Link to={unread ? "/account/orders" : "/account"} aria-label={accountLabel} className={iconBtn}>
             {user ? (
               <span className="grid size-8 place-items-center rounded-full bg-navy text-sm font-semibold text-ice">
                 {user.firstName.charAt(0).toUpperCase()}
@@ -91,13 +105,17 @@ export default function Navbar() {
             ) : (
               <User size={22} />
             )}
+            {unread > 0 && (
+              <span aria-hidden="true" className={`${cornerCount} bg-[#e11d48] font-bold text-white`}>
+                {unread > 9 ? "9+" : unread}
+              </span>
+            )}
           </Link>
+
           <Link to="/cart" aria-label={`Bag, ${cartCount} items`} className={iconBtn}>
             <ShoppingBag size={22} />
             {cartCount > 0 && (
-              <span className="absolute top-1 right-0.5 min-w-4 rounded-full bg-navy px-1 text-center font-mono text-[10px] leading-4 text-ice">
-                {cartCount}
-              </span>
+              <span className={`${cornerCount} bg-navy text-ice`}>{cartCount}</span>
             )}
           </Link>
           <button

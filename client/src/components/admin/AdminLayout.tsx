@@ -14,6 +14,7 @@ import {
   Users,
   X,
   Layers,
+  MessageSquare,
   type LucideIcon,
 } from "lucide-react";
 import Logo from "@/components/layout/Logo";
@@ -43,6 +44,7 @@ const NAV: NavGroup[] = [
     items: [
       { to: '/admin', label: 'Overview', icon: LayoutDashboard, permission: 'overview.view', end: true },
       { to: '/admin/orders', label: 'Orders', icon: Package, permission: 'orders.view' },
+      { to: '/admin/problems', label: 'Problems', icon: MessageSquare, permission: 'orders.view' },
       { to: '/admin/products', label: 'Products', icon: Gamepad2, permission: 'products.view' },
       { to: '/admin/inventory', label: 'Inventory', icon: Boxes, permission: 'inventory.write' },
     ],

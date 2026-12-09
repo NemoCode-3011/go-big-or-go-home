@@ -409,9 +409,10 @@ export type OrderListItem = {
   fulfilmentStatus: string;
   itemCount: number;
   imageUrl: string | null;
+  unreadReplies: number;
 };
 
-// The user's own orders, plus guest orders with their email once it's verified (APRD 5.5)
+// The user's own orders, plus guest orders with their email once it's verified
 export async function listOrdersForUser(
   userId: number,
   email: string,
@@ -422,7 +423,12 @@ export async function listOrdersForUser(
     SELECT o.reference, o.created_at AS "createdAt", o.currency, o.total,
            o.payment_status AS "paymentStatus", o.fulfilment_status AS "fulfilmentStatus",
            (SELECT COALESCE(SUM(quantity), 0)::int FROM order_items WHERE order_id = o.id) AS "itemCount",
-           (SELECT image_url FROM order_items WHERE order_id = o.id ORDER BY id LIMIT 1) AS "imageUrl"
+           (SELECT image_url FROM order_items WHERE order_id = o.id ORDER BY id LIMIT 1) AS "imageUrl",
+           -- Staff replies they haven't read yet, for the "New reply" badge
+           (SELECT COUNT(*)::int
+              FROM order_problem_messages m
+              JOIN order_problems pr ON pr.id = m.problem_id
+             WHERE pr.order_id = o.id AND m.author = 'staff' AND m.created_at > pr.customer_seen_at) AS "unreadReplies"
     FROM orders o
     WHERE (o.user_id = $1 OR ($3 AND o.email = $2))
       AND o.payment_status NOT IN ('failed', 'abandoned') -- hide attempts that never completed

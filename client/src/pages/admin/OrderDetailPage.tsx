@@ -477,7 +477,7 @@ function Timeline({
     {
       label: "Cancelled",
       at: order.cancelledAt,
-      by: cancelled?.staffName,
+      by: order.cancelledByCustomer ? "the customer" : cancelled?.staffName,
       note: cancelled?.details?.reason,
     },
   ].filter((e) => e.at);

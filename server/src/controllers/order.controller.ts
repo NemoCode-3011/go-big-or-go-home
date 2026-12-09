@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { getOrderDetail, listOrdersForUser } from '../models/order.model';
 import type { OrderDetail } from '../models/order.model';
+import { signOrderToken } from '../utils/orderToken';
 
 const notFound = (res: Response) =>
   res.status(404).json({
@@ -34,5 +35,5 @@ export async function lookupOrder(req: Request, res: Response) {
   if (!order || order.email !== email || ['failed', 'abandoned'].includes(order.paymentStatus)) {
     return notFound(res); // one message for every failure: never reveal which part was wrong
   }
-  res.json({ data: toPublic(order) });
+   res.json({ data: toPublic(order), meta: { accessToken: signOrderToken(order.reference) } });
 }
