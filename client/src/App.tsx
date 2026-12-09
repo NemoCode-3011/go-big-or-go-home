@@ -26,6 +26,7 @@ import CampaignEditPage from "./pages/admin/CampaignEditPage";
 import CollectionsPage from "./pages/admin/CollectionsPage";
 import CollectionEditPage from "./pages/admin/CollectionEditPage";
 import NewsletterPage from './pages/admin/NewsletterPage';
+import PaymentsPage from './pages/admin/PaymentsPage';
 
 function page(load: () => Promise<{ default: ComponentType }>) {
   return async () => ({ Component: (await load()).default });
@@ -125,6 +126,7 @@ const router = createBrowserRouter([
           { path: "collections", element: <CollectionsPage /> },
           { path: "collections/:id", element: <CollectionEditPage /> },
           { path: 'newsletter', element: <NewsletterPage /> },
+          { path: 'payments', element: <PaymentsPage /> },
         ],
       },
     ],

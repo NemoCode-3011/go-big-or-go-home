@@ -51,3 +51,31 @@ export type PaystackTransaction = {
 export function verifyTransaction(reference: string) {
   return paystack<PaystackTransaction>(`/transaction/verify/${encodeURIComponent(reference)}`);
 }
+
+export type PaystackRefund = { id: number; status: string; amount: number; currency: string };
+
+// We send our own reference: Paystack refuses to reuse one, so a refund can't be sent twice
+export function createRefund(input: {
+  transaction: string; // the payment's reference
+  amount: number;
+  currency: string;
+  reference: string;
+  customerNote: string;
+  merchantNote: string;
+}) {
+  return paystack<PaystackRefund>('/refund', {
+    method: 'POST',
+    body: JSON.stringify({
+      transaction: input.transaction,
+      amount: input.amount,
+      currency: input.currency,
+      reference: input.reference,
+      customer_note: input.customerNote,
+      merchant_note: input.merchantNote,
+    }),
+  });
+}
+
+export function fetchRefund(reference: string) {
+  return paystack<PaystackRefund>(`/refund/${encodeURIComponent(reference)}`);
+}

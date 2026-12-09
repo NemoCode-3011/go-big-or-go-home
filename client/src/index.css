@@ -221,3 +221,27 @@
     scroll-behavior: auto !important;
   }
 }
+/* A thin, quiet scrollbar for dark panels like the admin sidebar */
+@utility scroll-dark {
+  scrollbar-width: thin; /* Firefox, and Chrome/Edge 121+ */
+  scrollbar-color: rgb(255 255 255 / 0.15) transparent;
+
+  &:hover {
+    scrollbar-color: rgb(255 255 255 / 0.35) transparent;
+  }
+
+  /* Older Chrome, Edge and Safari */
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.15);
+  }
+  &:hover::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.35);
+  }
+}

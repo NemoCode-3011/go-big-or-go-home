@@ -34,65 +34,35 @@ type NavItem = {
 };
 
 // The admin's sections. Each one is only shown to roles that have its permission.
-const NAV: NavItem[] = [
-  {
-    to: "/admin",
-    label: "Overview",
-    icon: LayoutDashboard,
-    permission: "overview.view",
-    end: true,
-  },
-  {
-    to: "/admin/orders",
-    label: "Orders",
-    icon: Package,
-    permission: "orders.view",
-  },
-  {
-    to: "/admin/products",
-    label: "Products",
-    icon: Gamepad2,
-    permission: "products.view",
-  },
-  {
-    to: "/admin/inventory",
-    label: "Inventory",
-    icon: Boxes,
-    permission: "inventory.write",
-  },
-  {
-    to: "/admin/promotions",
-    label: "Promotions",
-    icon: Percent,
-    permission: "promotions.write",
-  },
-  {
-    to: "/admin/campaigns",
-    label: "Campaigns",
-    icon: Megaphone,
-    permission: "campaigns.write",
-  },
+type NavGroup = { label: string; items: NavItem[] };
 
+// Grouped so the sidebar reads in sections: running the shop, selling, and admin
+const NAV: NavGroup[] = [
   {
-    to: "/admin/collections",
-    label: "Collections",
-    icon: Layers,
-    permission: "campaigns.write",
+    label: 'Store',
+    items: [
+      { to: '/admin', label: 'Overview', icon: LayoutDashboard, permission: 'overview.view', end: true },
+      { to: '/admin/orders', label: 'Orders', icon: Package, permission: 'orders.view' },
+      { to: '/admin/products', label: 'Products', icon: Gamepad2, permission: 'products.view' },
+      { to: '/admin/inventory', label: 'Inventory', icon: Boxes, permission: 'inventory.write' },
+    ],
   },
   {
-    to: "/admin/payments",
-    label: "Payment issues",
-    icon: AlertTriangle,
-    permission: "payments.view",
-    soon: true,
+    label: 'Marketing',
+    items: [
+      { to: '/admin/promotions', label: 'Promotions', icon: Percent, permission: 'promotions.write' },
+      { to: '/admin/campaigns', label: 'Campaigns', icon: Megaphone, permission: 'campaigns.write' },
+      { to: '/admin/collections', label: 'Collections', icon: Layers, permission: 'campaigns.write' },
+      { to: '/admin/newsletter', label: 'Newsletter', icon: Mail, permission: 'newsletter.view' },
+    ],
   },
   {
-    to: "/admin/newsletter",
-    label: "Newsletter",
-    icon: Mail,
-    permission: "newsletter.view",
+    label: 'Admin',
+    items: [
+      { to: '/admin/payments', label: 'Payment issues', icon: AlertTriangle, permission: 'payments.view' },
+      { to: '/admin/team', label: 'Team', icon: Users, permission: 'team.manage' },
+    ],
   },
-  { to: "/admin/team", label: "Team", icon: Users, permission: "team.manage" },
 ];
 
 const ROLE_LABEL = {
@@ -117,34 +87,34 @@ export default function AdminLayout() {
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
-  const items = NAV.filter((item) => can(item.permission));
+    // Only the sections this role can use; a group with nothing left is hidden entirely
+  const groups = NAV.map((g) => ({ ...g, items: g.items.filter((item) => can(item.permission)) })).filter((g) => g.items.length);
 
   const nav = (
-    <nav
-      aria-label="Admin"
-      className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto"
-    >
-      {items.map(({ to, label, icon: Icon, soon, end }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={end}
-          className={({ isActive }) =>
-            `flex h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition ${
-              isActive
-                ? "bg-ice text-navy"
-                : "text-ice/75 hover:bg-ice/10 hover:text-ice"
-            }`
-          }
-        >
-          <Icon size={19} strokeWidth={1.9} />
-          <span className="flex-1">{label}</span>
-          {soon && (
-            <span className="rounded-full bg-ice/10 px-2 py-0.5 text-[10px] tracking-wide text-ice/60 uppercase">
-              Soon
-            </span>
-          )}
-        </NavLink>
+   <nav aria-label="Admin" className="scroll-dark flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto pr-1">
+      {groups.map((group) => (
+        <div key={group.label}>
+          <p className="mb-2 px-3 font-mono text-[11px] tracking-[.14em] text-ice/45 uppercase">{group.label}</p>
+          <ul className="flex flex-col gap-1.5">
+            {group.items.map(({ to, label, icon: Icon, soon, end }) => (
+              <li key={to}>
+                <NavLink
+                  to={to}
+                  end={end}
+                  className={({ isActive }) =>
+                    `flex h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition ${
+                      isActive ? 'bg-ice text-navy' : 'text-ice/75 hover:bg-ice/10 hover:text-ice'
+                    }`
+                  }
+                >
+                  <Icon size={19} strokeWidth={1.9} />
+                  <span className="flex-1">{label}</span>
+                  {soon && <span className="rounded-full bg-ice/10 px-2 py-0.5 text-[10px] tracking-wide text-ice/60 uppercase">Soon</span>}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </div>
       ))}
     </nav>
   );

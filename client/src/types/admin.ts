@@ -331,3 +331,40 @@ export type AdminCollectionDetail = Omit<AdminCollection, 'productCount'> & {
 
 export type SubscriberFilter = 'subscribed' | 'unsubscribed';
 export type Subscriber = { id: number; email: string; subscribedAt: string; unsubscribedAt: string | null };
+
+export type RefundStatus = 'pending' | 'processing' | 'processed' | 'failed' | 'needs-attention';
+
+export type RefundRow = {
+  reference: string;
+  orderReference: string;
+  customerName: string;
+  amount: number;
+  currency: string;
+  status: RefundStatus;
+  reason: string;
+  lastError: string | null;
+  requestedBy: string | null;
+  createdAt: string;
+  processedAt: string | null;
+};
+
+export type OrderRefunds = { paid: number; refunded: number; currency: string; refunds: RefundRow[] } | null;
+
+export type PaymentIssue = {
+  id: number;
+  type: 'amount_mismatch' | 'currency_mismatch' | 'stock_unavailable' | 'paid_after_failure' | 'duplicate_charge';
+  details: Record<string, unknown>;
+  status: 'open' | 'resolved';
+  resolutionNote: string | null;
+  resolvedBy: string | null;
+  resolvedAt: string | null;
+  createdAt: string;
+  orderReference: string;
+  customerName: string;
+  currency: string;
+  orderTotal: number;
+  paidAmount: number | null;
+  paidCurrency: string | null;
+};
+
+export type RefundNeeded = { orderReference: string; customerName: string; cancelledAt: string; currency: string; paid: number; refunded: number };

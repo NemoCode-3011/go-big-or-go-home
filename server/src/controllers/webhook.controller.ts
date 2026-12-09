@@ -3,8 +3,9 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { env } from '../config/env';
 import { markWebhookProcessed, saveWebhookEvent } from '../models/webhook.model';
 import { handleSuccessfulCharge } from '../services/checkout.service';
+import { refundExists } from '../models/refund.model';
+import { syncRefund } from '../services/refund.service';
 
-// POST /api/v1/webhooks/paystack
 export async function paystackWebhook(req: Request, res: Response) {
   // 1. Check seal: Paystack signs the RAW body with our secret key (HMAC SHA-512).
   //    We compute the same signature; if they don't match, it's not from Paystack.
@@ -22,7 +23,8 @@ export async function paystackWebhook(req: Request, res: Response) {
   const event = JSON.parse(raw.toString('utf8'));
 
   // 2. Store it once. Paystack retries until it gets a 200, so duplicates are normal.
-  const key = `${event.event}:${event.data?.id ?? event.data?.reference}`;
+  const d = event.data ?? {};
+  const key = `${event.event}:${d.id ?? d.refund_reference ?? d.reference ?? d.transaction_reference}`;
   const eventId = await saveWebhookEvent(event.event, key, event);
 
   // 3. Reply straight away. Paystack only needs to know we got it.
@@ -33,6 +35,15 @@ export async function paystackWebhook(req: Request, res: Response) {
   try {
     if (event.event === 'charge.success' && event.data?.reference) {
       await handleSuccessfulCharge(event.data.reference);
+    }
+        // Refund updates: find which of our refunds it is, then ask Paystack for the real status
+    if (typeof event.event === 'string' && event.event.startsWith('refund.')) {
+      for (const candidate of [d.refund_reference, d.reference]) {
+        if (typeof candidate === 'string' && (await refundExists(candidate))) {
+          await syncRefund(candidate);
+          break;
+        }
+      }
     }
     await markWebhookProcessed(eventId);
   } catch (err) {
