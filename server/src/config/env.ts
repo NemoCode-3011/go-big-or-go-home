@@ -24,4 +24,6 @@ export const env = {
   orderTokenSecret: required("ORDER_TOKEN_SECRET"),
     // Where customers send returns. Shown in the "return approved" email.
   returnAddress: process.env.RETURN_ADDRESS ?? "We'll email you the returns address separately.",
+    // How many proxies sit in front of the app: 1 locally, 2 on Render behind Vercel's /api forwarding
+  trustProxyHops: Number(process.env.TRUST_PROXY_HOPS ?? 1),
 };

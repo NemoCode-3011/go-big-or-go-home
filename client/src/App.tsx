@@ -31,6 +31,7 @@ import ProblemsPage from "./pages/admin/ProblemsPage";
 import ProblemDetailPage from "./pages/admin/ProblemDetailPage";
 import ReturnsPage from "./pages/admin/ReturnsPage";
 import ReturnDetailPage from "./pages/admin/ReturnDetailPage";
+import ServerWakeNotice from "./components/ui/ServerWakeNotice";
 
 function page(load: () => Promise<{ default: ComponentType }>) {
   return async () => ({ Component: (await load()).default });
@@ -57,9 +58,11 @@ const accountOrderDetail = page(
 const orderLookupPage = page(() => import("@/pages/OrderLookupPage"));
 const searchPage = page(() => import("@/pages/SearchPage"));
 const collectionPage = page(() => import("@/pages/CollectionPage"));
-const privacyPage = page(() => import('@/pages/legal/PrivacyPage'));
-const termsPage = page(() => import('@/pages/legal/TermsPage'));
-const deliveryReturnsPage = page(() => import('@/pages/legal/DeliveryReturnsPage'));
+const privacyPage = page(() => import("@/pages/legal/PrivacyPage"));
+const termsPage = page(() => import("@/pages/legal/TermsPage"));
+const deliveryReturnsPage = page(
+  () => import("@/pages/legal/DeliveryReturnsPage"),
+);
 
 const router = createBrowserRouter([
   {
@@ -103,9 +106,9 @@ const router = createBrowserRouter([
         ],
       },
       { path: "order-lookup", lazy: orderLookupPage },
-       { path: 'privacy', lazy: privacyPage },
-      { path: 'terms', lazy: termsPage },
-      { path: 'delivery-returns', lazy: deliveryReturnsPage },
+      { path: "privacy", lazy: privacyPage },
+      { path: "terms", lazy: termsPage },
+      { path: "delivery-returns", lazy: deliveryReturnsPage },
       { path: "*", lazy: page(() => import("@/pages/NotFoundPage")) },
       { path: "admin/invite", element: <AcceptInvitePage /> },
     ],
@@ -150,6 +153,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
+      <ServerWakeNotice />
     </QueryClientProvider>
   );
 }

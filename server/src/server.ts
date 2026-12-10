@@ -22,7 +22,8 @@ import campaignRoutes from './routes/campaign.routes';
 import collectionRoutes from './routes/collection.routes';
 const app = express();
 
-app.set("trust proxy", 1);
+
+app.set("trust proxy", env.trustProxyHops);
 
 // The webhook needs the raw bytes to check Paystack's signature, and it doesn't come
 // from a browser, so CSRF doesn't apply. Same for the scheduler's internal route.
@@ -38,9 +39,9 @@ app.use(cookieParser());
 app.use(csrf);
 app.use(loadUser);
 
-app.get("/api/health", async (_req, res) => {
+app.get("/api/health", async (req, res) => {
   await pool.query("SELECT 1");
-  res.json({ status: "ok" });
+  res.json({ status: "ok", ip: req.ip }); 
 });
 
 app.get("/api/v1/csrf", (_req, res) => {
