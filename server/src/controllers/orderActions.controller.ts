@@ -64,7 +64,7 @@ const reportSchema = z.object({
 });
 
 export async function reportProblem(req: Request, res: Response) {
-  const parsed = reportSchema.safeParse(req.body);
+  const parsed = reportSchema.safeParse(req.body ?? {});
   if (!parsed.success) return fail(res, 400, 'VALIDATION_ERROR', parsed.error.issues[0].message);
   const order = theOrder(res);
   if (['failed', 'abandoned'].includes(order.paymentStatus)) return fail(res, 400, 'NOT_PAID', 'Problems can only be reported on paid orders.');
@@ -83,7 +83,7 @@ export async function reportProblem(req: Request, res: Response) {
 const messageSchema = z.object({ message: z.string().trim().min(1).max(2000) });
 
 export async function replyToProblem(req: Request, res: Response) {
-  const parsed = messageSchema.safeParse(req.body);
+  const parsed = messageSchema.safeParse(req.body ?? {});
   const problemId = Number(req.params.problemId);
   if (!parsed.success || !Number.isInteger(problemId)) return fail(res, 400, 'VALIDATION_ERROR', 'Write a message first.');
   const order = theOrder(res);
@@ -139,7 +139,7 @@ export async function requestReturn(req: Request, res: Response) {
   const window = returnWindow(order);
   if (!window.open) return fail(res, 400, 'WINDOW_CLOSED', window.message);
 
-  const parsed = returnSchema.safeParse(req.body);
+  const parsed = returnSchema.safeParse(req.body ?? {});
   if (!parsed.success) return fail(res, 400, 'VALIDATION_ERROR', parsed.error.issues[0].message);
   let items: z.infer<typeof returnItemsSchema>;
   try {

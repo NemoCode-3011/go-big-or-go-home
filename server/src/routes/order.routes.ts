@@ -1,20 +1,26 @@
 import { Router } from "express";
 import { lookupOrder } from "../controllers/order.controller";
+import { receiveImages } from "../controllers/adminImage.controller";
+import {
+  cancelMyOrder,
+  getMyReturns,
+  listMyProblems,
+  markSeen,
+  replyToProblem,
+  reportProblem,
+  requestReturn,
+} from "../controllers/orderActions.controller";
 import { requireOrderAccess } from "../middleware/orderAccess";
 import { rateLimit } from "../middleware/rateLimit";
 import { validate } from "../middleware/validate";
 import { orderLookupSchema } from "../validators/order.validator";
-import { receiveImages } from '../controllers/adminImage.controller';
-import { cancelMyOrder, listMyProblems, markSeen, replyToProblem, reportProblem } from '../controllers/orderActions.controller';
-import { getMyReturns, requestReturn } from '../controllers/orderActions.controller';
-
 
 const router = Router();
 
 router.post(
   "/lookup",
   rateLimit({
-    name: "order-lookup", // its own counter, separate from the newsletter's
+    name: "order-lookup",
     limit: 5,
     windowSeconds: 3600,
     key: (req) => req.ip ?? "unknown",
@@ -32,20 +38,15 @@ const messageLimiter = rateLimit({
 });
 
 router.post("/:reference/cancel", requireOrderAccess, cancelMyOrder);
+
+// Problems: receiveImages reads the form upload (text fields and photos) before the handler runs
 router.get("/:reference/problems", requireOrderAccess, listMyProblems);
-router.post("/:reference/problems", messageLimiter, requireOrderAccess, reportProblem);
-router.post("/:reference/problems/:problemId/messages", messageLimiter, requireOrderAccess, replyToProblem);
+router.post("/:reference/problems", messageLimiter, requireOrderAccess, receiveImages, reportProblem);
+router.post("/:reference/problems/:problemId/messages", messageLimiter, requireOrderAccess, receiveImages, replyToProblem);
+router.post("/:reference/problems/:problemId/seen", requireOrderAccess, markSeen);
 
+// Returns
+router.get("/:reference/returns", requireOrderAccess, getMyReturns);
+router.post("/:reference/returns", messageLimiter, requireOrderAccess, receiveImages, requestReturn);
 
-
-
-
-router.post('/:reference/problems', messageLimiter, requireOrderAccess, receiveImages, reportProblem);
-router.post('/:reference/problems/:problemId/messages', messageLimiter, requireOrderAccess, receiveImages, replyToProblem);
-router.post('/:reference/problems/:problemId/seen', requireOrderAccess, markSeen);
-
-
-
-router.get('/:reference/returns', requireOrderAccess, getMyReturns);
-router.post('/:reference/returns', messageLimiter, requireOrderAccess, receiveImages, requestReturn);
 export default router;
