@@ -30,6 +30,7 @@ const STYLE: Record<string, string> = {
   rejected: 'bg-[#eef2f7] text-muted',
   declined: 'bg-[#ffe8e8] text-[#9b1c1c]',
   received: 'bg-[#e3efff] text-[#1d4ed8]',
+  refunding: 'bg-[#fff4d6] text-[#7a5200]',
 };
 
 export function StatusPill({ status }: { status: string }) {

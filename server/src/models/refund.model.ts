@@ -36,14 +36,14 @@ export async function refundedSoFar(db: Pick<PoolClient, 'query'>, paymentId: nu
 
 export async function insertRefund(
   db: PoolClient,
-  r: { orderId: number; paymentId: number; reference: string; amount: number; currency: string; reason: string; requestedBy: number },
+  r: { orderId: number; paymentId: number; returnId?: number; reference: string; amount: number; currency: string; reason: string; requestedBy: number },
 ) {
   await db.query(
     `
-    INSERT INTO refunds (order_id, payment_id, reference, amount, currency, reason, requested_by)
-    VALUES ($1, $2, $3, $4, $5, $6, $7)
+    INSERT INTO refunds (order_id, payment_id, return_id, reference, amount, currency, reason, requested_by)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
     `,
-    [r.orderId, r.paymentId, r.reference, r.amount, r.currency, r.reason, r.requestedBy],
+    [r.orderId, r.paymentId, r.returnId ?? null, r.reference, r.amount, r.currency, r.reason, r.requestedBy],
   );
 }
 

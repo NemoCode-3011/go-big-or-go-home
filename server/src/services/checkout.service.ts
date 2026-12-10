@@ -23,6 +23,7 @@ import { newOrderReference } from "../utils/orderReference";
 import type { CheckoutInput } from "../validators/checkout.validator";
 import { recordDiscrepancy } from "../models/discrepancy.model";
 import { claimDiscount } from "../models/discount.model";
+import { signOrderToken } from "../utils/orderToken";
 
 // An expected problem with a clear message for the shopper (as opposed to a crash)
 export class CheckoutError extends Error {
@@ -180,16 +181,17 @@ export async function placeOrder(input: CheckoutInput, userId: number | null) {
 
   // 5. Ask Paystack for a payment page. Outside the transaction, so a slow Paystack never holds locks.
   try {
+    const accessToken = signOrderToken(reference);
     const tx = await initializeTransaction({
       email: input.email,
       amount: quote.total,
       currency: quote.currency,
       reference,
-      callbackUrl: `${env.appUrl}/checkout/result`,
+      callbackUrl: `${env.appUrl}/checkout/result?t=${encodeURIComponent(accessToken)}`,
       metadata: { orderReference: reference },
     });
     await setAuthorizationUrl(reference, tx.authorization_url);
-    return { reference, authorizationUrl: tx.authorization_url };
+    return { reference, authorizationUrl: tx.authorization_url, accessToken };
   } catch (err) {
     console.error("Paystack initialize failed:", err);
     await failPayment(reference, "failed", "Could not start payment");
@@ -210,6 +212,7 @@ function existingResult(order: {
     return {
       reference: order.reference,
       authorizationUrl: order.authorizationUrl,
+      accessToken: signOrderToken(order.reference),
     };
   }
   throw new CheckoutError(

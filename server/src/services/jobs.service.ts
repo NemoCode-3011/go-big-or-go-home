@@ -43,6 +43,21 @@ async function reconcilePendingPayments() {
     results[status] = (results[status] ?? 0) + 1;
   }
 
+  // Two hours is old enough to know a checkout has been abandoned, even if its Paystack
+  // answer is not terminal. Release the claim and stock instead of blocking the code forever.
+  const { rows: staleClaims } = await pool.query<{ reference: string }>(
+    `
+    SELECT reference FROM payments
+    WHERE status = 'pending' AND created_at < now() - interval '2 hours'
+    `,
+  );
+  for (const { reference } of staleClaims) {
+    const status = await confirmPayment(reference);
+    if (status === 'pending') {
+      await failPayment(reference, 'abandoned', 'No confirmation after 2 hours');
+    }
+  }
+
   // Still no answer after a full day: give up and record it as abandoned
   const { rows: stale } = await pool.query<{ reference: string }>(
     `SELECT reference FROM payments WHERE status = 'pending' AND created_at < now() - interval '24 hours'`,

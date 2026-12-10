@@ -1,6 +1,6 @@
 import type { PoolClient } from 'pg';
 
-export type DiscrepancyType = 'amount_mismatch' | 'currency_mismatch' | 'stock_unavailable' | 'paid_after_failure';
+export type DiscrepancyType = 'amount_mismatch' | 'currency_mismatch' | 'stock_unavailable' | 'paid_after_failure' | 'discount_over_limit';
 
 // Takes a transaction client so it can be part of a bigger transaction
 export async function recordDiscrepancy(

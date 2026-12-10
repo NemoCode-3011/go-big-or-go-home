@@ -33,6 +33,7 @@ export async function requestRefund(input: {
   amount: number;
   reason: string;
   actorId: number;
+  returnId?: number;
 }) {
   // 1. Write the record first, inside a lock, so the total can never exceed what was paid
   const created = await withTransaction(async (db) => {
@@ -63,6 +64,7 @@ export async function requestRefund(input: {
     const reference = `GBGH-RF-${randomBytes(5).toString("hex").toUpperCase()}`;
     await insertRefund(db, {
       ...payment,
+      returnId: input.returnId,
       reference,
       amount: input.amount,
       reason: input.reason,

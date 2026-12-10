@@ -133,7 +133,11 @@ export const RETURN_TABS = [
 export type ReturnTab = (typeof RETURN_TABS)[number];
 
 export async function findReturns(tab: ReturnTab) {
-   const where = tab === 'closed' ? `r.status IN ('rejected', 'refunded', 'declined')` : `r.status = $1`;
+  const where = tab === 'closed'
+    ? `r.status IN ('rejected', 'refunded', 'declined')`
+    : tab === 'received'
+      ? `r.status IN ('received', 'refunding')`
+      : `r.status = $1`;
   const { rows } = await pool.query(
     `
     SELECT r.id, r.reason, r.status, r.created_at AS "createdAt", r.updated_at AS "updatedAt",
@@ -144,7 +148,7 @@ export async function findReturns(tab: ReturnTab) {
     ORDER BY r.updated_at ${tab === "closed" ? "DESC" : "ASC"}
     LIMIT 200
     `,
-    tab === "closed" ? [] : [tab],
+    tab === "closed" || tab === "received" ? [] : [tab],
   );
   return rows;
 }
@@ -182,7 +186,7 @@ export async function updateReturn(
     status: string;
     staffNote?: string | null;
     decidedBy?: number;
-    stamp?: "decided_at" | "received_at" | "refunded_at";
+    stamp?: "decided_at" | "received_at" | "refunded_at" | null;
   },
 ) {
   await db.query(
@@ -212,6 +216,7 @@ export async function restockReturnItems(
     FROM return_items ri JOIN order_items i ON i.id = ri.order_item_id
     WHERE ri.return_id = $1 AND ri.order_item_id = ANY($2) AND NOT ri.restocked
     ORDER BY i.variant_id
+    FOR UPDATE OF ri
     `,
     [returnId, orderItemIds],
   );

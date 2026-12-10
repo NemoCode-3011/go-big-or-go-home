@@ -23,6 +23,7 @@ const STATUS: Record<OrderReturn['status'], string> = {
   rejected: 'Not accepted',
   declined: 'Checked: not accepted. We’ll send it back to you (see the note below)',
   received: 'Received: we’re checking it',
+  refunding: 'Being refunded',
   refunded: 'Checked and refunded',
 };
 
@@ -32,7 +33,7 @@ export default function OrderReturns({ order, token }: { order: OrderDetail; tok
   if (order.fulfilmentStatus !== 'delivered' || !info.data) return null;
 
   const { window, items, returns } = info.data;
-  const inProgress = returns.some((r) => ['requested', 'approved', 'received'].includes(r.status));
+  const inProgress = returns.some((r) => ['requested', 'approved', 'received', 'refunding'].includes(r.status));
   const anyLeft = items.some((i) => i.returnable > 0);
 
   return (

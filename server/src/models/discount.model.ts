@@ -8,6 +8,7 @@ export type Discount = {
   value: number;
   minSubtotalKobo: number;
   usageLimit: number | null;
+  perCustomerLimit: number | null;
   usedCount: number;
   startsAt: Date | null;
   endsAt: Date | null;
@@ -22,6 +23,7 @@ export async function findDiscountByCode(
     SELECT id, code, type, value,
            min_subtotal_kobo AS "minSubtotalKobo",
            usage_limit AS "usageLimit",
+           per_customer_limit AS "perCustomerLimit",
            used_count AS "usedCount",
            starts_at AS "startsAt",
            ends_at AS "endsAt",
@@ -103,9 +105,9 @@ export async function claimDiscount(
   }>(
     `
     SELECT
-      -- Other people's checkouts still waiting for payment (same 30 minutes as stock holds)
+      -- Every checkout still waiting for payment; old claims are released by reconciliation.
       (SELECT COUNT(*) FROM orders
-        WHERE discount_code = $1 AND payment_status = 'pending' AND created_at > now() - interval '30 minutes')::int AS pending,
+        WHERE discount_code = $1 AND payment_status = 'pending')::int AS pending,
       -- Times this email has already used it successfully
       (SELECT COUNT(*) FROM discount_redemptions r JOIN discounts dd ON dd.id = r.discount_id
         WHERE dd.code = $1 AND lower(r.email) = lower($2))::int AS "usedByThem"

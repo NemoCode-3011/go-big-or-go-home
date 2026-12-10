@@ -7,30 +7,6 @@ import HomePage from "@/pages/HomePage";
 import RequireAuth from "@/components/auth/RequireAuth";
 import AuthLayout from "@/components/auth/AuthLayout";
 import AccountLayout from "@/components/account/AccountLayout";
-import RequireStaff from "@/components/admin/RequireStaff";
-import AdminLayout from "@/components/admin/AdminLayout";
-import AcceptInvitePage from "@/pages/admin/AcceptInvitePage";
-import OverviewPage from "@/pages/admin/OverviewPage";
-import TeamPage from "@/pages/admin/TeamPage";
-import AdminComingSoon from "./pages/admin/AdminComingSoon";
-import AdminOrdersPage from "./pages/admin/OrdersPage";
-import AdminOrderDetailPage from "./pages/admin/OrderDetailPage";
-import AdminProductsPage from "./pages/admin/ProductsPage";
-import ProductEditPage from "./pages/admin/ProductEditPage";
-import AdminLoginPage from "./pages/admin/AdminLoginPage";
-import InventoryPage from "./pages/admin/InventoryPage";
-import PromotionsPage from "./pages/admin/PromotionsPage";
-import PromotionEditPage from "./pages/admin/PromotionEditPage";
-import CampaignsPage from "./pages/admin/CampaignsPage";
-import CampaignEditPage from "./pages/admin/CampaignEditPage";
-import CollectionsPage from "./pages/admin/CollectionsPage";
-import CollectionEditPage from "./pages/admin/CollectionEditPage";
-import NewsletterPage from "./pages/admin/NewsletterPage";
-import PaymentsPage from "./pages/admin/PaymentsPage";
-import ProblemsPage from "./pages/admin/ProblemsPage";
-import ProblemDetailPage from "./pages/admin/ProblemDetailPage";
-import ReturnsPage from "./pages/admin/ReturnsPage";
-import ReturnDetailPage from "./pages/admin/ReturnDetailPage";
 import ServerWakeNotice from "./components/ui/ServerWakeNotice";
 
 function page(load: () => Promise<{ default: ComponentType }>) {
@@ -63,6 +39,30 @@ const termsPage = page(() => import("@/pages/legal/TermsPage"));
 const deliveryReturnsPage = page(
   () => import("@/pages/legal/DeliveryReturnsPage"),
 );
+const acceptInvitePage = page(() => import("@/pages/admin/AcceptInvitePage"));
+const adminLoginPage = page(() => import("@/pages/admin/AdminLoginPage"));
+const requireStaffPage = page(() => import("@/components/admin/RequireStaff"));
+const adminLayoutPage = page(() => import("@/components/admin/AdminLayout"));
+const adminOverviewPage = page(() => import("@/pages/admin/OverviewPage"));
+const adminTeamPage = page(() => import("@/pages/admin/TeamPage"));
+const adminComingSoonPage = page(() => import("@/pages/admin/AdminComingSoon"));
+const adminOrdersPage = page(() => import("@/pages/admin/OrdersPage"));
+const adminOrderDetailPage = page(() => import("@/pages/admin/OrderDetailPage"));
+const adminProductsPage = page(() => import("@/pages/admin/ProductsPage"));
+const adminProductEditPage = page(() => import("@/pages/admin/ProductEditPage"));
+const adminInventoryPage = page(() => import("@/pages/admin/InventoryPage"));
+const adminPromotionsPage = page(() => import("@/pages/admin/PromotionsPage"));
+const adminPromotionEditPage = page(() => import("@/pages/admin/PromotionEditPage"));
+const adminCampaignsPage = page(() => import("@/pages/admin/CampaignsPage"));
+const adminCampaignEditPage = page(() => import("@/pages/admin/CampaignEditPage"));
+const adminCollectionsPage = page(() => import("@/pages/admin/CollectionsPage"));
+const adminCollectionEditPage = page(() => import("@/pages/admin/CollectionEditPage"));
+const adminNewsletterPage = page(() => import("@/pages/admin/NewsletterPage"));
+const adminPaymentsPage = page(() => import("@/pages/admin/PaymentsPage"));
+const adminProblemsPage = page(() => import("@/pages/admin/ProblemsPage"));
+const adminProblemDetailPage = page(() => import("@/pages/admin/ProblemDetailPage"));
+const adminReturnsPage = page(() => import("@/pages/admin/ReturnsPage"));
+const adminReturnDetailPage = page(() => import("@/pages/admin/ReturnDetailPage"));
 
 const router = createBrowserRouter([
   {
@@ -110,37 +110,37 @@ const router = createBrowserRouter([
       { path: "terms", lazy: termsPage },
       { path: "delivery-returns", lazy: deliveryReturnsPage },
       { path: "*", lazy: page(() => import("@/pages/NotFoundPage")) },
-      { path: "admin/invite", element: <AcceptInvitePage /> },
+      { path: "admin/invite", lazy: acceptInvitePage },
     ],
   },
-  { path: "admin/login", element: <AdminLoginPage /> },
+  { path: "admin/login", lazy: adminLoginPage },
   {
     path: "admin",
-    element: <RequireStaff />,
+    lazy: requireStaffPage,
     children: [
       {
-        element: <AdminLayout />,
+        lazy: adminLayoutPage,
         children: [
-          { index: true, element: <OverviewPage /> },
-          { path: "orders", element: <AdminOrdersPage /> },
-          { path: "orders/:reference", element: <AdminOrderDetailPage /> },
-          { path: "team", element: <TeamPage /> },
-          { path: "*", element: <AdminComingSoon /> },
-          { path: "products", element: <AdminProductsPage /> },
-          { path: "products/:id", element: <ProductEditPage /> },
-          { path: "inventory", element: <InventoryPage /> },
-          { path: "promotions", element: <PromotionsPage /> },
-          { path: "promotions/:id", element: <PromotionEditPage /> },
-          { path: "campaigns", element: <CampaignsPage /> },
-          { path: "campaigns/:id", element: <CampaignEditPage /> },
-          { path: "collections", element: <CollectionsPage /> },
-          { path: "collections/:id", element: <CollectionEditPage /> },
-          { path: "newsletter", element: <NewsletterPage /> },
-          { path: "payments", element: <PaymentsPage /> },
-          { path: "problems", element: <ProblemsPage /> },
-          { path: "problems/:id", element: <ProblemDetailPage /> },
-          { path: "returns", element: <ReturnsPage /> },
-          { path: "returns/:id", element: <ReturnDetailPage /> },
+          { index: true, lazy: adminOverviewPage },
+          { path: "orders", lazy: adminOrdersPage },
+          { path: "orders/:reference", lazy: adminOrderDetailPage },
+          { path: "team", lazy: adminTeamPage },
+          { path: "*", lazy: adminComingSoonPage },
+          { path: "products", lazy: adminProductsPage },
+          { path: "products/:id", lazy: adminProductEditPage },
+          { path: "inventory", lazy: adminInventoryPage },
+          { path: "promotions", lazy: adminPromotionsPage },
+          { path: "promotions/:id", lazy: adminPromotionEditPage },
+          { path: "campaigns", lazy: adminCampaignsPage },
+          { path: "campaigns/:id", lazy: adminCampaignEditPage },
+          { path: "collections", lazy: adminCollectionsPage },
+          { path: "collections/:id", lazy: adminCollectionEditPage },
+          { path: "newsletter", lazy: adminNewsletterPage },
+          { path: "payments", lazy: adminPaymentsPage },
+          { path: "problems", lazy: adminProblemsPage },
+          { path: "problems/:id", lazy: adminProblemDetailPage },
+          { path: "returns", lazy: adminReturnsPage },
+          { path: "returns/:id", lazy: adminReturnDetailPage },
         ],
       },
     ],

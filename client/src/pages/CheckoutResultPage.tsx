@@ -15,13 +15,14 @@ export default function CheckoutResultPage() {
   const [params] = useSearchParams();
   // Paystack adds both ?reference= and ?trxref= to the return URL
   const reference = params.get('reference') ?? params.get('trxref') ?? '';
+  const accessToken = params.get('t') ?? '';
   const startedAt = useRef(Date.now());
   const queryClient = useQueryClient();
   const { data: me } = useMe();
 
   const result = useQuery({
-    queryKey: ['checkout-result', reference],
-    queryFn: () => apiGet<{ data: CheckoutResult }>('/checkout/result', { reference }),
+    queryKey: ['checkout-result', reference, accessToken],
+    queryFn: () => apiGet<{ data: CheckoutResult }>('/checkout/result', { reference, t: accessToken }),
     enabled: Boolean(reference),
     // Keep asking every 3s while it's pending, for up to 2 minutes
     refetchInterval: (q) =>

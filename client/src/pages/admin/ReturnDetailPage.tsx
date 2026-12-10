@@ -91,7 +91,7 @@ function NextStep({ ret, itemsTotal }: { ret: ReturnDetail; itemsTotal: number }
   const [outcome, setOutcome] = useState<'accept' | 'decline' | null>(null);
   const error = approve.error ?? reject.error ?? receive.error ?? refund.error ?? decline.error;
 
-  if (!can('orders.write') || ['rejected', 'refunded', 'declined'].includes(ret.status)) return null;
+  if (!can('orders.write') || ['rejected', 'refunded', 'declined', 'refunding'].includes(ret.status)) return null;
 
   return (
     <section className={card}>

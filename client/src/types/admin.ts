@@ -353,7 +353,7 @@ export type OrderRefunds = { paid: number; refunded: number; currency: string; r
 
 export type PaymentIssue = {
   id: number;
-  type: 'amount_mismatch' | 'currency_mismatch' | 'stock_unavailable' | 'paid_after_failure' | 'duplicate_charge';
+  type: 'amount_mismatch' | 'currency_mismatch' | 'stock_unavailable' | 'paid_after_failure' | 'duplicate_charge' | 'discount_over_limit';
   details: Record<string, unknown>;
   status: 'open' | 'resolved';
   resolutionNote: string | null;
@@ -412,7 +412,7 @@ export type ReturnDetail = {
   reason: string;
   details: string;
   images: string[];
-  status: 'requested' | 'approved' | 'rejected' | 'received' | 'refunded' | 'declined';
+  status: 'requested' | 'approved' | 'rejected' | 'received' | 'refunding' | 'refunded' | 'declined';
   staffNote: string | null;
   createdAt: string;
   orderReference: string;

@@ -331,15 +331,57 @@ export async function completePayment(
     // Count the discount use now that payment succeeded (APRD 6.9)
     const code = orders[0]?.discountCode;
     if (code) {
-      const { rows: discounts } = await client.query<{ id: number }>(
-        `UPDATE discounts SET used_count = used_count + 1, updated_at = now() WHERE code = $1 RETURNING id`,
+      const { rows: discounts } = await client.query<{
+        id: number;
+        usageLimit: number | null;
+        usedCount: number;
+        perCustomerLimit: number | null;
+      }>(
+        `
+        SELECT id, usage_limit AS "usageLimit", used_count AS "usedCount",
+               per_customer_limit AS "perCustomerLimit"
+        FROM discounts WHERE code = $1
+        FOR UPDATE
+        `,
         [code],
       );
       if (discounts[0]) {
-        await client.query(
-          `INSERT INTO discount_redemptions (discount_id, order_id, email) VALUES ($1, $2, $3) ON CONFLICT (order_id) DO NOTHING`,
-          [discounts[0].id, orderId, orders[0].email],
+        const discount = discounts[0];
+        const { rows: counts } = await client.query<{ usedByThem: number }>(
+          `
+          SELECT COUNT(*)::int AS "usedByThem"
+          FROM discount_redemptions r
+          WHERE r.discount_id = $1 AND lower(r.email) = lower($2)
+          `,
+          [discount.id, orders[0].email],
         );
+        const usedByThem = counts[0]?.usedByThem ?? 0;
+        const overGlobal = discount.usageLimit !== null && discount.usedCount >= discount.usageLimit;
+        const overCustomer = discount.perCustomerLimit !== null && usedByThem >= discount.perCustomerLimit;
+
+        if (!overGlobal && !overCustomer) {
+          await client.query(
+            `UPDATE discounts SET used_count = used_count + 1, updated_at = now() WHERE id = $1`,
+            [discount.id],
+          );
+          await client.query(
+            `INSERT INTO discount_redemptions (discount_id, order_id, email) VALUES ($1, $2, $3) ON CONFLICT (order_id) DO NOTHING`,
+            [discount.id, orderId, orders[0].email],
+          );
+        } else {
+          await recordDiscrepancy(client, {
+            orderId,
+            paymentId,
+            type: "discount_over_limit",
+            details: {
+              code,
+              usageLimit: discount.usageLimit,
+              usedCount: discount.usedCount,
+              perCustomerLimit: discount.perCustomerLimit,
+              usedByThem,
+            },
+          });
+        }
       }
     }
     return true;

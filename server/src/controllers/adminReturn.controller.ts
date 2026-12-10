@@ -84,18 +84,45 @@ export async function refundReturn(req: Request, res: Response) {
   const parsed = acceptSchema.safeParse(req.body ?? {});
   if (!parsed.success) return fail(res, 400, 'VALIDATION_ERROR', parsed.error.issues[0].message);
 
+  const claimed = await withTransaction(async (db) => {
+    const current = await lockReturn(db, id);
+    if (!current) return null;
+    if (current.status !== 'received') return false;
+    await updateReturn(db, id, { status: 'refunding', stamp: null });
+    return true;
+  });
+  if (claimed === null) return fail(res, 404, 'NOT_FOUND', 'Return not found.');
+  if (claimed === false) return fail(res, 409, 'INVALID_STATUS', 'Check the item first: refund once the return has been received.');
+
   const current = await findReturn(id);
   if (!current) return fail(res, 404, 'NOT_FOUND', 'Return not found.');
-  if (current.status !== 'received') return fail(res, 409, 'INVALID_STATUS', 'Check the item first: refund once the return has been received.');
 
   try {
-    await requestRefund({ orderReference: current.orderReference, amount: parsed.data.amount, reason: `Return #${id}`, actorId: req.user!.id });
+    await requestRefund({ orderReference: current.orderReference, amount: parsed.data.amount, reason: `Return #${id}`, actorId: req.user!.id, returnId: id });
   } catch (err) {
-    if (err instanceof RefundError) return fail(res, err.status, err.code, err.message);
+    if (err instanceof RefundError) {
+      if (err.code === 'NO_ANSWER') {
+        await withTransaction(async (db) => {
+          await lockReturn(db, id);
+          await restockReturnItems(db, id, parsed.data.restock, req.user!.id);
+          await updateReturn(db, id, { status: 'refunded', stamp: 'refunded_at' });
+          await logAdminAction({ userId: req.user!.id, action: 'return.refunded', entityType: 'return', entityId: id, details: { amount: parsed.data.amount, restocked: parsed.data.restock, providerAnswer: 'unknown' } }, db);
+        });
+        const updated = await findReturn(id);
+        sendReturnEmail(updated.email, updated.customerName, updated.orderReference, 'refunded', null).catch((emailErr) => console.error('Return email failed', emailErr));
+        return res.json({ data: updated });
+      }
+      await withTransaction(async (db) => {
+        await lockReturn(db, id);
+        await updateReturn(db, id, { status: 'received', stamp: null });
+      });
+      return fail(res, err.status, err.code, err.message);
+    }
     throw err;
   }
 
   await withTransaction(async (db) => {
+    await lockReturn(db, id);
     await restockReturnItems(db, id, parsed.data.restock, req.user!.id); // only what passed inspection
     await updateReturn(db, id, { status: 'refunded', stamp: 'refunded_at' });
     await logAdminAction({ userId: req.user!.id, action: 'return.refunded', entityType: 'return', entityId: id, details: { amount: parsed.data.amount, restocked: parsed.data.restock } }, db);

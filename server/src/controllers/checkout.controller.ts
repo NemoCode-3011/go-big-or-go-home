@@ -1,7 +1,9 @@
 import type { Request, Response } from 'express';
-import { getOrderSummary } from '../models/order.model';
+import { getOrderDetail, getOrderSummary } from '../models/order.model';
 import { CheckoutError, confirmPayment, placeOrder } from '../services/checkout.service';
 import type { CheckoutInput } from '../validators/checkout.validator';
+import { hasOrderAccess } from '../middleware/orderAccess';
+import { signOrderToken } from '../utils/orderToken';
 
 function maskEmail(email: string) {
   const [name, domain] = email.split('@');
@@ -24,10 +26,21 @@ export async function createCheckout(req: Request, res: Response) {
 
 export async function getCheckoutResult(req: Request, res: Response) {
   const reference = typeof req.query.reference === 'string' ? req.query.reference : '';
+  const token = typeof req.query.t === 'string' ? req.query.t : '';
+  const normalized = reference.toUpperCase();
+  const orderDetail = normalized ? await getOrderDetail(normalized) : null;
+  if (!normalized || !hasOrderAccess(orderDetail, req.user, token, normalized)) {
+    res.status(404).json({
+      error: { code: 'NOT_FOUND', message: 'We couldn’t find an order with those details.' },
+    });
+    return;
+  }
+
   const status = reference ? await confirmPayment(reference) : 'not_found';
-  const order = status === 'not_found' ? null : await getOrderSummary(reference);
+  const order = status === 'not_found' ? null : await getOrderSummary(normalized);
 
   res.json({
+    meta: { accessToken: signOrderToken(normalized) },
     data: {
       status,
       order: order && {

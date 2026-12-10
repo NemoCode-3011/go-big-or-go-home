@@ -23,6 +23,7 @@ const ISSUE_TEXT: Record<PaymentIssue['type'], { title: string; hint: string }> 
   stock_unavailable: { title: 'Paid, but items were out of stock', hint: 'Restock and ship, or refund the missing items.' },
   paid_after_failure: { title: 'Payment arrived after the order failed', hint: 'Fulfil the order, or refund it.' },
   duplicate_charge: { title: 'Charged twice', hint: 'Refund the extra payment.' },
+  discount_over_limit: { title: 'Discount used over its limit', hint: 'Honour it, or contact the customer.' },
 };
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' });

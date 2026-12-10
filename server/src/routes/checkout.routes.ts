@@ -12,6 +12,10 @@ router.post(
   validate(checkoutSchema),
   createCheckout,
 );
-router.get('/result', getCheckoutResult);
+router.get(
+  '/result',
+  rateLimit({ name: 'checkout-result', limit: 30, windowSeconds: 900, key: (req) => req.ip ?? 'unknown' }),
+  getCheckoutResult,
+);
 
 export default router;
