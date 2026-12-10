@@ -18,6 +18,13 @@ export const pool = new pg.Pool({
 pool.on('error', (err) => {
   console.error('A database connection dropped (the pool will reconnect):', err.message);
 });
+// Also listen on each connection itself, so a drop while it's BUSY (mid-query, or waiting
+// inside a transaction) is handled too. The query in flight fails with a normal error instead.
+pool.on('connect', (client) => {
+  client.on('error', (err) => {
+    console.error('A database connection dropped while in use:', err.message);
+  });
+});
 
 // Runs fn inside BEGIN/COMMIT, and rolls back if anything throws.
 // <T> is a generic: whatever fn returns, withTransaction returns the same type.
@@ -33,8 +40,6 @@ export async function withTransaction<T>(fn: (client: PoolClient) => Promise<T>)
     try {
       await client.query('ROLLBACK');
     } catch (rollbackErr) {
-      // The connection itself died, so ROLLBACK can't run. Postgres rolls back on its own when a
-      // connection drops. Remember it's broken, and still report the ORIGINAL error, not this one.
       broken = rollbackErr as Error;
     }
     throw err;
