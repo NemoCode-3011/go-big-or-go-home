@@ -44,7 +44,7 @@ const campaignSchema = z
     subtext: z.string().trim().max(200),
     ctaLabel: z.string().trim().min(2).max(30),
     // Only pages on this site: a campaign can't send shoppers somewhere else
-    ctaUrl: z.string().trim().max(200).regex(/^\/(?!\/)/, 'The button link must be a page on this site, starting with /.'),
+    ctaUrl: z.string().trim().max(200).refine(isOnSiteLink, 'The button link must be a page on this site, like /shop or /collections/black-friday-picks.'),
     announcement: z.string().trim().max(120),
     theme: z.enum(THEMES),
     collectionId: z.number().int().positive().nullable(),
@@ -74,7 +74,19 @@ export async function getCampaign(req: Request, res: Response) {
   return res.json({ data: campaign });
 }
 
+function isOnSiteLink(value: string) {
+  if (!value.startsWith('/') || value.includes('\\') || /[\u0000-\u001f\s]/.test(value)) return false;
+  try {
+    const base = 'https://store.invalid';
+    return new URL(value, base).origin === base;
+  } catch {
+    return false;
+  }
+}
+
 export async function createCampaign(req: Request, res: Response) {
+  // A link is only allowed if it's a path on this site. Parsing it the way a browser would
+// catches tricks like "/\evil.com" or "//evil.com", which look like paths but leave the site.
   const parsed = campaignSchema.safeParse(req.body);
   if (!parsed.success) return fail(res, 400, 'VALIDATION_ERROR', firstIssue(parsed.error));
   try {

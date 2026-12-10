@@ -34,6 +34,10 @@ export default function CampaignBanner({ campaign, campaignProducts, deals }: Pr
   return <WeeklyDeals deals={deals} />;
 }
 
+
+// Belt and braces: never send shoppers off-site, even if a bad link got saved somehow
+const safeLink = (url: string) => (url.startsWith('/') && !url.startsWith('//') && !url.includes('\\') ? url : '/shop');
+
 function CampaignSection({ campaign, products }: { campaign: LiveCampaign; products: ProductSummary[] }) {
   const t = THEME[campaign.theme];
   const top = products[0];
@@ -75,7 +79,7 @@ function CampaignSection({ campaign, products }: { campaign: LiveCampaign; produ
               Use <CodeChip code={campaign.discountCode} /> {offText && <>for {offText}</>} at checkout
             </p>
           )}
-          <Link to={campaign.ctaUrl} className={`mt-7 inline-flex h-13 items-center gap-2 rounded-full px-7 font-semibold shadow-lift transition hover:-translate-y-0.5 ${t.button}`}>
+          <Link to={safeLink(campaign.ctaUrl)} className={`mt-7 inline-flex h-13 items-center gap-2 rounded-full px-7 font-semibold shadow-lift transition hover:-translate-y-0.5 ${t.button}`}>
             {campaign.ctaLabel} <ArrowRight size={18} />
           </Link>
           <Countdown endsAt={new Date(campaign.endsAt).getTime()} label="Time left on this campaign" />
