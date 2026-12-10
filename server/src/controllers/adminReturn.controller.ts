@@ -27,7 +27,7 @@ async function step(
   res: Response,
   opts: {
     from: string;
-    to: 'approved' | 'rejected' | 'received';
+    to: 'approved' | 'rejected' | 'received' | 'declined';
     stamp: 'decided_at' | 'received_at';
     note: string | null;
     extra?: (db: Parameters<Parameters<typeof withTransaction>[0]>[0], id: number) => Promise<void>;
@@ -63,26 +63,30 @@ export async function rejectReturn(req: Request, res: Response) {
 }
 
 export async function receiveReturn(req: Request, res: Response) {
-  const parsed = z.object({ restock: z.array(z.number().int().positive()).max(50) }).safeParse(req.body ?? {});
-  if (!parsed.success) return fail(res, 400, 'VALIDATION_ERROR', 'Invalid items.');
-  return step(req, res, {
-    from: 'approved',
-    to: 'received',
-    stamp: 'received_at',
-    note: null,
-    extra: (db, id) => restockReturnItems(db, id, parsed.data.restock, req.user!.id),
-  });
+  return step(req, res, { from: 'approved', to: 'received', stamp: 'received_at', note: null });
+}
+
+export async function declineReturn(req: Request, res: Response) {
+  const parsed = z.object({ note: z.string().trim().min(10, 'Explain what you found, and how the item will get back to them.').max(1000) }).safeParse(req.body ?? {});
+  if (!parsed.success) return fail(res, 400, 'VALIDATION_ERROR', parsed.error.issues[0].message);
+  return step(req, res, { from: 'received', to: 'declined', stamp: 'decided_at', note: parsed.data.note });
 }
 
 // Refunds through the same safe path as the order page, then closes the return
+const acceptSchema = z.object({
+  amount: z.number().int().positive('Enter an amount above 0.'),
+  restock: z.array(z.number().int().positive()).max(50).default([]),
+});
+
+// After inspection, the return is accepted: refund through the safe path, then put back what's sellable
 export async function refundReturn(req: Request, res: Response) {
   const id = Number(req.params.id);
-  const parsed = z.object({ amount: z.number().int().positive('Enter an amount above 0.') }).safeParse(req.body ?? {});
+  const parsed = acceptSchema.safeParse(req.body ?? {});
   if (!parsed.success) return fail(res, 400, 'VALIDATION_ERROR', parsed.error.issues[0].message);
 
   const current = await findReturn(id);
   if (!current) return fail(res, 404, 'NOT_FOUND', 'Return not found.');
-  if (current.status !== 'received') return fail(res, 409, 'INVALID_STATUS', 'Refund a return once it has been received.');
+  if (current.status !== 'received') return fail(res, 409, 'INVALID_STATUS', 'Check the item first: refund once the return has been received.');
 
   try {
     await requestRefund({ orderReference: current.orderReference, amount: parsed.data.amount, reason: `Return #${id}`, actorId: req.user!.id });
@@ -92,8 +96,9 @@ export async function refundReturn(req: Request, res: Response) {
   }
 
   await withTransaction(async (db) => {
+    await restockReturnItems(db, id, parsed.data.restock, req.user!.id); // only what passed inspection
     await updateReturn(db, id, { status: 'refunded', stamp: 'refunded_at' });
-    await logAdminAction({ userId: req.user!.id, action: 'return.refunded', entityType: 'return', entityId: id, details: { amount: parsed.data.amount } }, db);
+    await logAdminAction({ userId: req.user!.id, action: 'return.refunded', entityType: 'return', entityId: id, details: { amount: parsed.data.amount, restocked: parsed.data.restock } }, db);
   });
   const updated = await findReturn(id);
   sendReturnEmail(updated.email, updated.customerName, updated.orderReference, 'refunded', null).catch((err) => console.error('Return email failed', err));

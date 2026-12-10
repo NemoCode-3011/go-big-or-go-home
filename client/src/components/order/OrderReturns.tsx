@@ -21,8 +21,9 @@ const STATUS: Record<OrderReturn['status'], string> = {
   requested: "Requested: we'll get back to you within a working day",
   approved: 'Approved: please send it back (details in your email)',
   rejected: 'Not accepted',
+  declined: 'Checked: not accepted. We’ll send it back to you (see the note below)',
   received: 'Received: we’re checking it',
-  refunded: 'Refunded',
+  refunded: 'Checked and refunded',
 };
 
 // Only shown for delivered orders: request a return, and follow any already made

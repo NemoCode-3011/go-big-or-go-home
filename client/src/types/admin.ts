@@ -391,7 +391,7 @@ export type ProblemDetail = {
   orderReference: string;
   customerName: string;
   email: string;
-  messages: { id: number; author: 'customer' | 'staff'; body: string; createdAt: string; staffName: string | null }[];
+   messages: { id: number; author: 'customer' | 'staff'; body: string; createdAt: string; staffName: string | null; images: string[] }[];
 };
 
 export type ReturnTab = 'requested' | 'approved' | 'received' | 'closed';
@@ -412,7 +412,7 @@ export type ReturnDetail = {
   reason: string;
   details: string;
   images: string[];
-  status: 'requested' | 'approved' | 'rejected' | 'received' | 'refunded';
+  status: 'requested' | 'approved' | 'rejected' | 'received' | 'refunded' | 'declined';
   staffNote: string | null;
   createdAt: string;
   orderReference: string;

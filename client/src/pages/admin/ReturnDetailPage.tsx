@@ -82,15 +82,16 @@ export default function ReturnDetailPage() {
 // The one thing to do next, depending on where the return is
 function NextStep({ ret, itemsTotal }: { ret: ReturnDetail; itemsTotal: number }) {
   const can = useCan();
-  const { approve, reject, receive, refund } = useReturnActions(ret.id);
+  const { approve, reject, receive, refund, decline } = useReturnActions(ret.id);
   const [note, setNote] = useState('');
   const [restock, setRestock] = useState<number[]>(ret.items.map((i) => i.orderItemId));
-  // The store pays delivery back when it was our mistake
+  // The store pays delivery back when it was our mistake; change of mind is items only
   const suggested = itemsTotal + (ret.reason === 'changed_mind' ? 0 : ret.deliveryFee);
   const [amount, setAmount] = useState(String(suggested / 100));
-  const error = approve.error ?? reject.error ?? receive.error ?? refund.error;
+  const [outcome, setOutcome] = useState<'accept' | 'decline' | null>(null);
+  const error = approve.error ?? reject.error ?? receive.error ?? refund.error ?? decline.error;
 
-  if (!can('orders.write') || ['rejected', 'refunded'].includes(ret.status)) return null;
+  if (!can('orders.write') || ['rejected', 'refunded', 'declined'].includes(ret.status)) return null;
 
   return (
     <section className={card}>
@@ -104,42 +105,71 @@ function NextStep({ ret, itemsTotal }: { ret: ReturnDetail; itemsTotal: number }
             <button type="button" disabled={approve.isPending} onClick={() => approve.mutate({ note: note.trim() || undefined })} className="h-11 rounded-full bg-sky px-5 font-semibold">Approve</button>
             <button type="button" disabled={reject.isPending} onClick={() => reject.mutate({ note: note.trim() })} className="h-11 rounded-full border border-[#f3c4c4] px-5 font-semibold text-[#9b1c1c]">Reject</button>
           </div>
-          <p className="text-xs text-muted">Approving emails them your returns address.</p>
+          <p className="text-xs text-muted">Approving emails them your returns address. Nothing is refunded until you've checked the item.</p>
         </div>
       )}
 
       {ret.status === 'approved' && (
         <div className="mt-3 grid gap-3">
-          <p className="text-sm">When the parcel arrives, check it and tick what can go back on the shelf.</p>
-          {ret.items.map((i) => (
-            <label key={i.orderItemId} className="flex items-center gap-2 text-sm">
-              <input type="checkbox" className="size-4" checked={restock.includes(i.orderItemId)}
-                onChange={(e) => setRestock((r) => (e.target.checked ? [...r, i.orderItemId] : r.filter((x) => x !== i.orderItemId)))} />
-              Put {i.quantity} × {i.productName} back in stock
-            </label>
-          ))}
-          <button type="button" disabled={receive.isPending} onClick={() => receive.mutate({ restock })} className="h-11 rounded-full bg-sky px-5 font-semibold">Mark received</button>
+          <p className="text-sm">Waiting for the parcel. When it arrives, mark it received, then check it before deciding.</p>
+          <button type="button" disabled={receive.isPending} onClick={() => receive.mutate({})} className="h-11 rounded-full bg-sky px-5 font-semibold">Mark received</button>
         </div>
       )}
 
       {ret.status === 'received' && (
-        can('payments.write') ? (
-          <form
-            onSubmit={(e) => { e.preventDefault(); refund.mutate({ amount: Math.round(Number(amount) * 100) }); }}
-            className="mt-3 grid gap-3"
-          >
-            <label className="text-sm font-semibold" htmlFor="ret-amount">Refund ({ret.currency})</label>
-            <input id="ret-amount" required inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-11 rounded-xl border border-line px-3.5 font-mono text-base" />
-            <p className="text-xs text-muted">
-              Suggested: items {ret.reason === 'changed_mind' ? 'only (change of mind)' : '+ the delivery fee (our mistake)'}.
-            </p>
-            <button type="submit" disabled={refund.isPending} className="h-11 rounded-full bg-[#9b1c1c] px-5 font-semibold text-white disabled:opacity-60">
-              {refund.isPending ? 'Sending to Paystack…' : 'Refund and close'}
-            </button>
-          </form>
-        ) : (
-          <p className="mt-3 text-sm text-muted">Received and checked. The owner needs to send the refund.</p>
-        )
+        <div className="mt-3 grid gap-4">
+          <p className="text-sm">Check the item, then choose the outcome.</p>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setOutcome('accept')} className={`h-10 flex-1 rounded-full border text-sm font-semibold ${outcome === 'accept' ? 'border-navy bg-navy text-ice' : 'border-line'}`}>Accept</button>
+            <button type="button" onClick={() => setOutcome('decline')} className={`h-10 flex-1 rounded-full border text-sm font-semibold ${outcome === 'decline' ? 'border-navy bg-navy text-ice' : 'border-line'}`}>Decline</button>
+          </div>
+
+          {outcome === 'accept' && (
+            can('payments.write') ? (
+              <form onSubmit={(e) => { e.preventDefault(); refund.mutate({ amount: Math.round(Number(amount) * 100), restock }); }} className="grid gap-3">
+                <fieldset className="grid gap-2">
+                  <legend className="mb-1 text-sm font-semibold">Back in stock?</legend>
+                  {ret.items.map((i) => (
+                    <label key={i.orderItemId} className="flex items-center gap-2 text-sm">
+                      <input type="checkbox" className="size-4" checked={restock.includes(i.orderItemId)}
+                        onChange={(e) => setRestock((r) => (e.target.checked ? [...r, i.orderItemId] : r.filter((x) => x !== i.orderItemId)))} />
+                      {i.quantity} × {i.productName} is fine to sell again
+                    </label>
+                  ))}
+                  <p className="text-xs text-muted">Untick anything faulty or damaged: it stays out of stock.</p>
+                </fieldset>
+                <label className="text-sm font-semibold" htmlFor="ret-amount">Refund ({ret.currency})</label>
+                <input id="ret-amount" required inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-11 rounded-xl border border-line px-3.5 font-mono text-base" />
+                <p className="text-xs text-muted">Suggested: items {ret.reason === 'changed_mind' ? 'only (change of mind)' : '+ the delivery fee (our mistake)' }.</p>
+                <button type="submit" disabled={refund.isPending} className="h-11 rounded-full bg-[#9b1c1c] px-5 font-semibold text-white disabled:opacity-60">
+                  {refund.isPending ? 'Sending to Paystack…' : 'Refund and close'}
+                </button>
+              </form>
+            ) : (
+              <p className="text-sm text-muted">Accepted refunds are sent by the owner. Leave it here and let them know.</p>
+            )
+          )}
+
+          {outcome === 'decline' && (
+            <div className="grid gap-3">
+              <label className="text-sm font-semibold" htmlFor="ret-decline">What you found, and how it gets back to them</label>
+              <textarea
+                id="ret-decline"
+                rows={4}
+                minLength={10}
+                maxLength={1000}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="e.g. The screen is cracked from a fall, which isn't covered. We'll send it back via GIG Logistics; the fee is ₦3,500, payable by transfer to…"
+                className="rounded-xl border border-line px-3.5 py-2.5 text-base"
+              />
+              <button type="button" disabled={decline.isPending} onClick={() => decline.mutate({ note: note.trim() })} className="h-11 rounded-full border border-[#f3c4c4] px-5 font-semibold text-[#9b1c1c]">
+                {decline.isPending ? 'Saving…' : 'Decline and email the customer'}
+              </button>
+              <p className="text-xs text-muted">No refund is sent and nothing goes back in stock.</p>
+            </div>
+          )}
+        </div>
       )}
 
       {error && <p role="alert" className="mt-3 text-sm font-semibold text-[#9b1c1c]">{errorText(error)}</p>}

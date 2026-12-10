@@ -33,6 +33,7 @@ type NavItem = {
   permission: Permission;
   soon?: boolean;
   end?: boolean;
+  badge?: string;
 };
 
 // The admin's sections. Each one is only shown to roles that have its permission.

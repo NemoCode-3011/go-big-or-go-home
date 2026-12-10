@@ -28,6 +28,7 @@ const STYLE: Record<string, string> = {
     requested: 'bg-[#fff4d6] text-[#7a5200]',
   approved: 'bg-[#e3efff] text-[#1d4ed8]',
   rejected: 'bg-[#eef2f7] text-muted',
+  declined: 'bg-[#ffe8e8] text-[#9b1c1c]',
   received: 'bg-[#e3efff] text-[#1d4ed8]',
 };
 

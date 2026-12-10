@@ -1,34 +1,44 @@
-import nodemailer from 'nodemailer';
-import { env } from '../config/env';
-import { formatMoney } from '../utils/money';
-import type { OrderSummary } from '../models/order.model';
+import nodemailer from "nodemailer";
+import { env } from "../config/env";
+import { formatMoney } from "../utils/money";
+import type { OrderSummary } from "../models/order.model";
 
 // Dev: Mailpit catches everything (localhost:8025). Production: Resend's SMTP settings in .env.
 const transporter = nodemailer.createTransport({
   host: env.smtp.host,
   port: env.smtp.port,
   secure: env.smtp.port === 465,
-  auth: env.smtp.user ? { user: env.smtp.user, pass: env.smtp.pass } : undefined,
+  auth: env.smtp.user
+    ? { user: env.smtp.user, pass: env.smtp.pass }
+    : undefined,
 });
 
 async function sendEmail(to: string, subject: string, text: string) {
   await transporter.sendMail({ from: env.mailFrom, to, subject, text });
 }
 
-export function sendVerificationEmail(to: string, firstName: string, token: string) {
+export function sendVerificationEmail(
+  to: string,
+  firstName: string,
+  token: string,
+) {
   const link = `${env.appUrl}/verify-email?token=${token}`;
   return sendEmail(
     to,
-    'Verify your email',
+    "Verify your email",
     `Hi ${firstName},\n\nConfirm your email address by opening this link:\n${link}\n\nThe link expires in 24 hours.\n\nGO BIG OR GO HOME (portfolio demo)`,
   );
 }
 
-export function sendPasswordResetEmail(to: string, firstName: string, token: string) {
+export function sendPasswordResetEmail(
+  to: string,
+  firstName: string,
+  token: string,
+) {
   const link = `${env.appUrl}/reset-password?token=${token}`;
   return sendEmail(
     to,
-    'Reset your password',
+    "Reset your password",
     `Hi ${firstName},\n\nReset your password with this link:\n${link}\n\nThe link expires in 1 hour. If you didn't ask for this, ignore this email.\n\nGO BIG OR GO HOME (portfolio demo)`,
   );
 }
@@ -36,8 +46,11 @@ export function sendPasswordResetEmail(to: string, firstName: string, token: str
 export function sendOrderConfirmationEmail(order: OrderSummary) {
   const money = (minor: number) => formatMoney(minor, order.currency);
   const lines = order.items
-    .map((i) => `- ${i.productName}${i.variantName ? ` (${i.variantName})` : ''} x${i.quantity}: ${money(i.lineTotal)}`)
-    .join('\n');
+    .map(
+      (i) =>
+        `- ${i.productName}${i.variantName ? ` (${i.variantName})` : ""} x${i.quantity}: ${money(i.lineTotal)}`,
+    )
+    .join("\n");
 
   return sendEmail(
     order.email,
@@ -45,14 +58,23 @@ export function sendOrderConfirmationEmail(order: OrderSummary) {
     `Hi ${order.customerName},\n\nThanks for your order! We've received your payment.\n\n` +
       `Order: ${order.reference}\n\n${lines}\n\n` +
       `Subtotal: ${money(order.subtotal)}\nDelivery (${order.deliveryZone}): ${money(order.deliveryFee)}\n` +
-      (order.discount > 0 ? `Discount: -${money(order.discount)}\n` : '') +
+      (order.discount > 0 ? `Discount: -${money(order.discount)}\n` : "") +
       `Total paid: ${money(order.total)}\n\n` +
       `We'll email you again when it ships.\n\nGO BIG OR GO HOME (portfolio demo: no real goods are shipped)`,
   );
 }
-const ROLE_NAMES: Record<string, string> = { owner: 'Owner', manager: 'Manager', support: 'Support' };
+const ROLE_NAMES: Record<string, string> = {
+  owner: "Owner",
+  manager: "Manager",
+  support: "Support",
+};
 
-export function sendStaffInviteEmail(to: string, role: string, inviterName: string, token: string) {
+export function sendStaffInviteEmail(
+  to: string,
+  role: string,
+  inviterName: string,
+  token: string,
+) {
   const link = `${env.appUrl}/admin/invite?token=${token}`;
   return sendEmail(
     to,
@@ -63,7 +85,11 @@ export function sendStaffInviteEmail(to: string, role: string, inviterName: stri
   );
 }
 
-export function sendStaffAccessEmail(to: string, firstName: string, role: string) {
+export function sendStaffAccessEmail(
+  to: string,
+  firstName: string,
+  role: string,
+) {
   return sendEmail(
     to,
     `You now have ${ROLE_NAMES[role] ?? role} access`,
@@ -72,7 +98,13 @@ export function sendStaffAccessEmail(to: string, firstName: string, role: string
   );
 }
 
-export function sendOrderShippedEmail(to: string, name: string, reference: string, courier: string, tracking: string) {
+export function sendOrderShippedEmail(
+  to: string,
+  name: string,
+  reference: string,
+  courier: string,
+  tracking: string,
+) {
   return sendEmail(
     to,
     `Your order ${reference} is on its way`,
@@ -82,7 +114,11 @@ export function sendOrderShippedEmail(to: string, name: string, reference: strin
   );
 }
 
-export function sendOrderDeliveredEmail(to: string, name: string, reference: string) {
+export function sendOrderDeliveredEmail(
+  to: string,
+  name: string,
+  reference: string,
+) {
   return sendEmail(
     to,
     `Delivered: ${reference}`,
@@ -92,7 +128,12 @@ export function sendOrderDeliveredEmail(to: string, name: string, reference: str
   );
 }
 
-export function sendOrderCancelledEmail(to: string, name: string, reference: string, amount: string) {
+export function sendOrderCancelledEmail(
+  to: string,
+  name: string,
+  reference: string,
+  amount: string,
+) {
   return sendEmail(
     to,
     `Order cancelled: ${reference}`,
@@ -102,7 +143,12 @@ export function sendOrderCancelledEmail(to: string, name: string, reference: str
   );
 }
 
-export function sendProblemReplyEmail(to: string, name: string, reference: string, body: string) {
+export function sendProblemReplyEmail(
+  to: string,
+  name: string,
+  reference: string,
+  body: string,
+) {
   return sendEmail(
     to,
     `Re: your order ${reference}`,
@@ -113,20 +159,39 @@ export function sendProblemReplyEmail(to: string, name: string, reference: strin
 
 const RETURN_EMAILS = {
   approved: (address: string) => ({
-    subject: 'Your return is approved',
-    body: `Please send the item(s) back to:\n\n${address}\n\nPut your order reference on the parcel. We'll refund you once it arrives and we've checked it.`,
+    subject: "Your return is approved",
+    body: `Please send the item(s) back to:\n\n${address}\n\nPut your order reference on the parcel. When it arrives we'll check it, then let you know the outcome.`,
   }),
-  rejected: () => ({ subject: "About your return request", body: "We're not able to accept this return." }),
-  received: () => ({ subject: "We've got your return", body: "Your return has arrived. We're checking it and will refund you shortly." }),
-  refunded: () => ({ subject: 'Your refund is on its way', body: "We've refunded your return. It usually shows up within 5 to 10 working days." }),
+  rejected: () => ({
+    subject: "About your return request",
+    body: "We're not able to accept this return.",
+  }),
+  received: () => ({
+    subject: "We've got your return",
+    body: "Your return has arrived. We're checking it now and will email you the outcome.",
+  }),
+  refunded: () => ({
+    subject: "Your refund is on its way",
+    body: "We've checked your return and refunded you. It usually shows up within 5 to 10 working days.",
+  }),
+  declined: () => ({
+    subject: "About your returned item",
+    body: "We've checked the item you sent back and can't accept the return. We'll send it back to you, and the delivery fee for that is at your cost. Details are below.",
+  }),
 };
 
-export function sendReturnEmail(to: string, name: string, reference: string, kind: keyof typeof RETURN_EMAILS, note: string | null) {
+export function sendReturnEmail(
+  to: string,
+  name: string,
+  reference: string,
+  kind: keyof typeof RETURN_EMAILS,
+  note: string | null,
+) {
   const { subject, body } = RETURN_EMAILS[kind](env.returnAddress);
   return sendEmail(
     to,
     `${subject} (${reference})`,
-    `Hi ${name},\n\n${body}\n\n${note ? `A note from us: ${note}\n\n` : ''}` +
+    `Hi ${name},\n\n${body}\n\n${note ? `A note from us: ${note}\n\n` : ""}` +
       `You can see your return on your order page (sign in, or use Track an order):\n${env.appUrl}/order-lookup\n\nGO BIG OR GO HOME (portfolio demo)`,
   );
 }

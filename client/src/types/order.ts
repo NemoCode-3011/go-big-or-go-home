@@ -53,7 +53,7 @@ export type OrderReturn = {
   reason: ReturnReason;
   details: string;
   images: string[];
-  status: 'requested' | 'approved' | 'rejected' | 'received' | 'refunded';
+  status: 'requested' | 'approved' | 'rejected' | 'received' | 'refunded' | 'declined';
   staffNote: string | null;
   createdAt: string;
   items: { orderItemId: number; productName: string; variantName: string; quantity: number; unitPrice: number; restocked: boolean }[];

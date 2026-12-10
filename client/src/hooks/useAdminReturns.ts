@@ -32,6 +32,7 @@ export function useReturnActions(id: number) {
     approve: useMutation({ mutationFn: post('approve'), onSuccess: done }),
     reject: useMutation({ mutationFn: post('reject'), onSuccess: done }),
     receive: useMutation({ mutationFn: post('receive'), onSuccess: done }),
+    decline: useMutation({ mutationFn: post('decline'), onSuccess: done }),
     refund: useMutation({ mutationFn: post('refund'), onSuccess: done }),
   };
 }

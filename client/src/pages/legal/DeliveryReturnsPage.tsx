@@ -66,8 +66,9 @@ const sections: LegalSection[] = [
       <ul>
         <li><strong>1. Request:</strong> choose the items and tell us why on your order page. We reply within one working day.</li>
         <li><strong>2. Send it back:</strong> once approved, we email you our returns address. Put your order reference on the parcel.</li>
-        <li><strong>3. We check it:</strong> when it arrives, we make sure it matches what you told us.</li>
-        <li><strong>4. Refund:</strong> we refund you, and email you when we do.</li>
+        <li><strong>3. We check it:</strong> when it arrives, we inspect it and email you the outcome.</li>
+        <li><strong>4a. Accepted:</strong> we refund you (including your delivery fee if it was our mistake).</li>
+        <li><strong>4b. Not accepted:</strong> for example, if the damage happened after delivery, or a change-of-mind item has been opened. We'll explain why and send it back to you, with that delivery at your cost.</li>
       </ul>
     ),
   },
