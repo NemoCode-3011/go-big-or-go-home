@@ -126,7 +126,12 @@ export default function CheckoutPage() {
         setIdempotencyKey(uuid());
       if (
         err instanceof ApiError &&
-        ["PRICE_CHANGED", "STOCK_CHANGED", "OUT_OF_STOCK"].includes(err.code)
+        [
+          "PRICE_CHANGED",
+          "STOCK_CHANGED",
+          "OUT_OF_STOCK",
+          "DISCOUNT_INVALID",
+        ].includes(err.code)
       ) {
         queryClient.invalidateQueries({ queryKey: ["cart-quote"] }); // fetch the new numbers
       }

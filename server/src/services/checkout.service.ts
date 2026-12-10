@@ -22,6 +22,7 @@ import { initializeTransaction, verifyTransaction } from "./paystack.service";
 import { newOrderReference } from "../utils/orderReference";
 import type { CheckoutInput } from "../validators/checkout.validator";
 import { recordDiscrepancy } from "../models/discrepancy.model";
+import { claimDiscount } from "../models/discount.model";
 
 // An expected problem with a clear message for the shopper (as opposed to a crash)
 export class CheckoutError extends Error {
@@ -110,6 +111,17 @@ export async function placeOrder(input: CheckoutInput, userId: number | null) {
             409,
           );
         }
+      }
+
+      // Claim the discount code here, in the same transaction as the order, so its limits can't be
+      // beaten by two checkouts at once. After the stock locks, matching completePayment's lock order.
+      if (quote.appliedDiscount) {
+        const problem = await claimDiscount(
+          client,
+          quote.appliedDiscount.code,
+          input.email,
+        );
+        if (problem) throw new CheckoutError("DISCOUNT_INVALID", problem, 409);
       }
 
       const orderId = await insertOrder(client, {
