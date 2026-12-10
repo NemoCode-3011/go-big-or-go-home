@@ -13,17 +13,19 @@ export const env = {
   redisUrl: required("REDIS_URL"),
   appUrl: required("APP_URL"), // used to build links in emails
   smtp: {
-    host: required("SMTP_HOST"),
+    // Only used locally (Mailpit). Production sends through Brevo's API instead.
+    host: process.env.SMTP_HOST ?? "localhost",
     port: Number(process.env.SMTP_PORT ?? 1025),
     user: process.env.SMTP_USER ?? "",
     pass: process.env.SMTP_PASS ?? "",
   },
-  mailFrom: required("MAIL_FROM"),
+  mailFrom: required("MAIL_FROM"), // e.g. GO BIG OR GO HOME <you@example.com>
+  brevoApiKey: process.env.BREVO_API_KEY ?? "", // set in production; empty locally = use Mailpit
   jobSecret: required("JOB_SECRET"),
   paystackSecretKey: required("PAYSTACK_SECRET_KEY"),
   orderTokenSecret: required("ORDER_TOKEN_SECRET"),
-    // Where customers send returns. Shown in the "return approved" email.
+  // Where customers send returns. Shown in the "return approved" email.
   returnAddress: process.env.RETURN_ADDRESS ?? "We'll email you the returns address separately.",
-    // How many proxies sit in front of the app: 1 locally, 2 on Render behind Vercel's /api forwarding
+  // How many proxies sit in front of the app: 1 locally, 2 on Render behind Vercel's /api forwarding
   trustProxyHops: Number(process.env.TRUST_PROXY_HOPS ?? 1),
 };
