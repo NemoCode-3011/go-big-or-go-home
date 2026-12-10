@@ -159,7 +159,7 @@ export async function syncRefund(reference: string) {
     }
     await saveProviderRefundId(reference, result.id);
   }
-
+  console.info(`Refund ${reference}: Paystack says "${result.status}"`); // the raw answer, for checking against the dashboard
   const status = toRefundStatus(result.status);
   await setRefundStatus(reference, status, null);
   return status;
