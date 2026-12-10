@@ -9,6 +9,7 @@ import { formatMoney } from '../utils/money';
 import { BadImageError, uploadPhotos } from '../services/upload.service';
 import { deleteImages } from '../services/storage.service';
 import { countUnreadReplies, markProblemSeen } from '../models/problem.model';
+import { RETURN_DAYS, RETURN_REASONS, ReturnError, createReturn, findReturnableItems, findReturnsForOrder } from '../models/return.model';
 
 
 // Up to 3 photos, uploaded before the message is saved. Returns the links, or sends the error and returns null.
@@ -107,4 +108,55 @@ export async function markSeen(req: Request, res: Response) {
 export async function myNotifications(req: Request, res: Response) {
   const user = req.user!;
   return res.json({ data: { unreadReplies: await countUnreadReplies(user.id, user.email, user.emailVerified) } });
+}
+
+
+// Open only while delivered, paid and within the window
+function returnWindow(order: OrderDetail) {
+  if (order.fulfilmentStatus !== 'delivered' || !order.deliveredAt) return { open: false, message: 'Returns open once your order has been delivered.' };
+  if (order.paymentStatus !== 'successful') return { open: false, message: 'This order has already been refunded.' };
+  const deadline = new Date(new Date(order.deliveredAt).getTime() + RETURN_DAYS * 86_400_000);
+  const day = deadline.toLocaleDateString('en-NG', { day: 'numeric', month: 'long', timeZone: 'Africa/Lagos' });
+  if (deadline < new Date()) return { open: false, message: `The ${RETURN_DAYS}-day return window closed on ${day}.` };
+  return { open: true, message: `You can return items until ${day}.` };
+}
+
+export async function getMyReturns(_req: Request, res: Response) {
+  const order = theOrder(res);
+  const [items, returns] = await Promise.all([findReturnableItems(order.id), findReturnsForOrder(order.id)]);
+  return res.json({ data: { window: returnWindow(order), items, returns } });
+}
+
+const returnSchema = z.object({
+  reason: z.enum(RETURN_REASONS),
+  details: z.string().trim().min(5, 'Tell us a little more.').max(2000),
+  items: z.string(), // sent as JSON inside the form upload
+});
+const returnItemsSchema = z.array(z.object({ orderItemId: z.number().int().positive(), quantity: z.number().int().positive() })).min(1).max(50);
+
+export async function requestReturn(req: Request, res: Response) {
+  const order = theOrder(res);
+  const window = returnWindow(order);
+  if (!window.open) return fail(res, 400, 'WINDOW_CLOSED', window.message);
+
+  const parsed = returnSchema.safeParse(req.body);
+  if (!parsed.success) return fail(res, 400, 'VALIDATION_ERROR', parsed.error.issues[0].message);
+  let items: z.infer<typeof returnItemsSchema>;
+  try {
+    items = returnItemsSchema.parse(JSON.parse(parsed.data.items));
+  } catch {
+    return fail(res, 400, 'VALIDATION_ERROR', 'Choose at least one item to return.');
+  }
+
+  const images = await takePhotos(req, res, order.reference);
+  if (!images) return;
+
+  try {
+    await withTransaction((db) => createReturn(db, { orderId: order.id, reason: parsed.data.reason, details: parsed.data.details, images, items }));
+  } catch (err) {
+    await deleteImages(images);
+    if (err instanceof ReturnError) return fail(res, err.status, err.code, err.message);
+    throw err;
+  }
+  return getMyReturns(req, res);
 }

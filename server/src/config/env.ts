@@ -22,4 +22,6 @@ export const env = {
   jobSecret: required("JOB_SECRET"),
   paystackSecretKey: required("PAYSTACK_SECRET_KEY"),
   orderTokenSecret: required("ORDER_TOKEN_SECRET"),
+    // Where customers send returns. Shown in the "return approved" email.
+  returnAddress: process.env.RETURN_ADDRESS ?? "We'll email you the returns address separately.",
 };

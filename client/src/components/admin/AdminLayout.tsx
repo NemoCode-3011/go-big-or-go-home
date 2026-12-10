@@ -15,6 +15,7 @@ import {
   X,
   Layers,
   MessageSquare,
+  Undo2,
   type LucideIcon,
 } from "lucide-react";
 import Logo from "@/components/layout/Logo";
@@ -45,6 +46,7 @@ const NAV: NavGroup[] = [
       { to: '/admin', label: 'Overview', icon: LayoutDashboard, permission: 'overview.view', end: true },
       { to: '/admin/orders', label: 'Orders', icon: Package, permission: 'orders.view' },
       { to: '/admin/problems', label: 'Problems', icon: MessageSquare, permission: 'orders.view' },
+      { to: '/admin/returns', label: 'Returns', icon: Undo2, permission: 'orders.view', badge: 'returns' },
       { to: '/admin/products', label: 'Products', icon: Gamepad2, permission: 'products.view' },
       { to: '/admin/inventory', label: 'Inventory', icon: Boxes, permission: 'inventory.write' },
     ],
@@ -56,6 +58,7 @@ const NAV: NavGroup[] = [
       { to: '/admin/campaigns', label: 'Campaigns', icon: Megaphone, permission: 'campaigns.write' },
       { to: '/admin/collections', label: 'Collections', icon: Layers, permission: 'campaigns.write' },
       { to: '/admin/newsletter', label: 'Newsletter', icon: Mail, permission: 'newsletter.view' },
+
     ],
   },
   {

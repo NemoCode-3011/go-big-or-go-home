@@ -25,6 +25,10 @@ const STYLE: Record<string, string> = {
   'needs-attention': 'bg-[#ffe8e8] text-[#9b1c1c]',
   open: 'bg-[#fff4d6] text-[#7a5200]',
   resolved: 'bg-[#e3f6ea] text-[#17663a]',
+    requested: 'bg-[#fff4d6] text-[#7a5200]',
+  approved: 'bg-[#e3efff] text-[#1d4ed8]',
+  rejected: 'bg-[#eef2f7] text-muted',
+  received: 'bg-[#e3efff] text-[#1d4ed8]',
 };
 
 export function StatusPill({ status }: { status: string }) {

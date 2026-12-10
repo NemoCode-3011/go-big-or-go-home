@@ -178,7 +178,8 @@ export async function findAdminBadges() {
       (SELECT COUNT(*) FROM orders WHERE payment_status = 'successful' AND fulfilment_status = 'processing')::int AS "toShip",
       (SELECT COUNT(*) FROM order_problems pr WHERE pr.status = 'open'
          AND (SELECT author FROM order_problem_messages WHERE problem_id = pr.id ORDER BY created_at DESC LIMIT 1) = 'customer')::int AS problems,
-      (SELECT COUNT(*) FROM payment_discrepancies WHERE status = 'open')::int AS "paymentIssues"
+      (SELECT COUNT(*) FROM payment_discrepancies WHERE status = 'open')::int AS "paymentIssues",
+            (SELECT COUNT(*) FROM returns WHERE status = 'requested')::int AS returns,
   `);
   return rows[0];
 }

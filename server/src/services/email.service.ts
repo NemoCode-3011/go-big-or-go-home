@@ -110,3 +110,23 @@ export function sendProblemReplyEmail(to: string, name: string, reference: strin
       `To reply, open the order (sign in, or use Track an order with your reference and email):\n${env.appUrl}/order-lookup\n\nGO BIG OR GO HOME (portfolio demo)`,
   );
 }
+
+const RETURN_EMAILS = {
+  approved: (address: string) => ({
+    subject: 'Your return is approved',
+    body: `Please send the item(s) back to:\n\n${address}\n\nPut your order reference on the parcel. We'll refund you once it arrives and we've checked it.`,
+  }),
+  rejected: () => ({ subject: "About your return request", body: "We're not able to accept this return." }),
+  received: () => ({ subject: "We've got your return", body: "Your return has arrived. We're checking it and will refund you shortly." }),
+  refunded: () => ({ subject: 'Your refund is on its way', body: "We've refunded your return. It usually shows up within 5 to 10 working days." }),
+};
+
+export function sendReturnEmail(to: string, name: string, reference: string, kind: keyof typeof RETURN_EMAILS, note: string | null) {
+  const { subject, body } = RETURN_EMAILS[kind](env.returnAddress);
+  return sendEmail(
+    to,
+    `${subject} (${reference})`,
+    `Hi ${name},\n\n${body}\n\n${note ? `A note from us: ${note}\n\n` : ''}` +
+      `You can see your return on your order page (sign in, or use Track an order):\n${env.appUrl}/order-lookup\n\nGO BIG OR GO HOME (portfolio demo)`,
+  );
+}

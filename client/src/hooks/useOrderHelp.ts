@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiGet, apiPost } from '@/lib/api';
 import type { OrderProblem, ProblemReason } from '@/types/order';
+import type { ReturnReason, ReturnsInfo } from '@/types/order';
+
 
 // Guests prove the order is theirs with the token from Order lookup; signed-in owners don't need one
 const withToken = (url: string, token?: string) => (token ? `${url}?t=${encodeURIComponent(token)}` : url);
@@ -59,5 +61,24 @@ export function useAccountNotifications(signedIn: boolean) {
     enabled: signedIn,
     refetchInterval: 2 * 60_000,
     refetchOnWindowFocus: true,
+  });
+}
+
+
+export function useOrderReturns(reference: string, token?: string) {
+  return useQuery({
+    queryKey: ['order-returns', reference],
+    queryFn: async () => (await apiGet<{ data: ReturnsInfo }>(withToken(`/orders/${reference}/returns`, token))).data,
+  });
+}
+
+export function useRequestReturn(reference: string, token?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { reason: ReturnReason; details: string; items: { orderItemId: number; quantity: number }[]; photos: File[] }) => {
+      const form = toForm({ reason: input.reason, details: input.details, items: JSON.stringify(input.items) }, input.photos);
+      return (await apiPost<{ data: ReturnsInfo }>(withToken(`/orders/${reference}/returns`, token), form)).data;
+    },
+    onSuccess: (info) => qc.setQueryData(['order-returns', reference], info),
   });
 }

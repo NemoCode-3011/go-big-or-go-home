@@ -226,7 +226,7 @@ function Conversation({ reference, token, problem }: { reference: string; token?
 
 // Pick up to 3 photos, with previews and a remove button on each.
 // Listing exact types makes iPhones convert their HEIC photos to JPEG on the way out.
-function PhotoPicker({ photos, onChange }: { photos: File[]; onChange: (photos: File[]) => void }) {
+export function PhotoPicker({ photos, onChange }: { photos: File[]; onChange: (photos: File[]) => void }) {
   const previews = useMemo(() => photos.map((p) => URL.createObjectURL(p)), [photos]);
   useEffect(() => () => previews.forEach((src) => URL.revokeObjectURL(src)), [previews]); // free the memory
 

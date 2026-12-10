@@ -11,7 +11,8 @@
     "jobs": "tsx src/jobs.ts",
     "check:sources": "tsx --env-file=.env src/database/check-sources.ts",
     "import": "tsx --env-file=.env src/database/import/run.ts",
-    "make-owner": "tsx --env-file=.env src/database/make-owner.ts"
+    "make-owner": "tsx --env-file=.env src/database/make-owner.ts",
+    "images:to-r2": "tsx --env-file=.env src/database/move-images-to-r2.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1186.0",

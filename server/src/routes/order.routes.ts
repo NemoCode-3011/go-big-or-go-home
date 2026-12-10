@@ -6,6 +6,8 @@ import { validate } from "../middleware/validate";
 import { orderLookupSchema } from "../validators/order.validator";
 import { receiveImages } from '../controllers/adminImage.controller';
 import { cancelMyOrder, listMyProblems, markSeen, replyToProblem, reportProblem } from '../controllers/orderActions.controller';
+import { getMyReturns, requestReturn } from '../controllers/orderActions.controller';
+
 
 const router = Router();
 
@@ -42,4 +44,8 @@ router.post('/:reference/problems', messageLimiter, requireOrderAccess, receiveI
 router.post('/:reference/problems/:problemId/messages', messageLimiter, requireOrderAccess, receiveImages, replyToProblem);
 router.post('/:reference/problems/:problemId/seen', requireOrderAccess, markSeen);
 
+
+
+router.get('/:reference/returns', requireOrderAccess, getMyReturns);
+router.post('/:reference/returns', messageLimiter, requireOrderAccess, receiveImages, requestReturn);
 export default router;

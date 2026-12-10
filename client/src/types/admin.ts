@@ -393,3 +393,32 @@ export type ProblemDetail = {
   email: string;
   messages: { id: number; author: 'customer' | 'staff'; body: string; createdAt: string; staffName: string | null }[];
 };
+
+export type ReturnTab = 'requested' | 'approved' | 'received' | 'closed';
+
+export type ReturnRow = {
+  id: number;
+  reason: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+  orderReference: string;
+  customerName: string;
+  itemCount: number;
+};
+
+export type ReturnDetail = {
+  id: number;
+  reason: string;
+  details: string;
+  images: string[];
+  status: 'requested' | 'approved' | 'rejected' | 'received' | 'refunded';
+  staffNote: string | null;
+  createdAt: string;
+  orderReference: string;
+  customerName: string;
+  email: string;
+  currency: string;
+  deliveryFee: number;
+  items: { orderItemId: number; productName: string; variantName: string; quantity: number; unitPrice: number; restocked: boolean }[];
+};

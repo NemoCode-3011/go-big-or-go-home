@@ -41,6 +41,7 @@ import {
 } from '../controllers/adminPayment.controller';
 import { getProblem, listProblems, markProblemResolved, replyAsStaff } from '../controllers/adminProblem.controller';
 import { getBadges } from "../controllers/admin.controller";
+import { approveReturn, getReturn, listReturns, receiveReturn, refundReturn, rejectReturn } from '../controllers/adminReturn.controller';
 
 const router = Router();
 
@@ -184,5 +185,14 @@ router.post('/problems/:id/resolve', requirePermission('orders.write'), markProb
 
 
 router.get('/badges', requirePermission('overview.view'), getBadges);
+
+
+
+router.get('/returns', requirePermission('orders.view'), listReturns);
+router.get('/returns/:id', requirePermission('orders.view'), getReturn);
+router.post('/returns/:id/approve', requirePermission('orders.write'), approveReturn);
+router.post('/returns/:id/reject', requirePermission('orders.write'), rejectReturn);
+router.post('/returns/:id/receive', requirePermission('orders.write'), receiveReturn);
+router.post('/returns/:id/refund', requirePermission('payments.write'), refundReturn);
 
 export default router;

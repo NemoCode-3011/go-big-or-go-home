@@ -464,6 +464,7 @@ export type OrderDetail = {
   deliveredAt: Date | null;
   cancelledAt: Date | null;
   items: {
+    id: number;
     productName: string;
     variantName: string;
     quantity: number;
@@ -488,6 +489,7 @@ export async function getOrderDetail(
            o.paid_at AS "paidAt", o.shipped_at AS "shippedAt",
            o.delivered_at AS "deliveredAt", o.cancelled_at AS "cancelledAt",
            COALESCE(json_agg(json_build_object(
+             'id', i.id,
              'productName', i.product_name, 'variantName', i.variant_name, 'quantity', i.quantity,
              'unitPrice', i.unit_price, 'lineTotal', i.line_total, 'imageUrl', i.image_url
            ) ORDER BY i.id) FILTER (WHERE i.id IS NOT NULL), '[]') AS items

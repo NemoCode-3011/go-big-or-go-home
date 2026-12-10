@@ -29,6 +29,8 @@ import NewsletterPage from "./pages/admin/NewsletterPage";
 import PaymentsPage from "./pages/admin/PaymentsPage";
 import ProblemsPage from "./pages/admin/ProblemsPage";
 import ProblemDetailPage from "./pages/admin/ProblemDetailPage";
+import ReturnsPage from "./pages/admin/ReturnsPage";
+import ReturnDetailPage from "./pages/admin/ReturnDetailPage";
 
 function page(load: () => Promise<{ default: ComponentType }>) {
   return async () => ({ Component: (await load()).default });
@@ -55,6 +57,9 @@ const accountOrderDetail = page(
 const orderLookupPage = page(() => import("@/pages/OrderLookupPage"));
 const searchPage = page(() => import("@/pages/SearchPage"));
 const collectionPage = page(() => import("@/pages/CollectionPage"));
+const privacyPage = page(() => import('@/pages/legal/PrivacyPage'));
+const termsPage = page(() => import('@/pages/legal/TermsPage'));
+const deliveryReturnsPage = page(() => import('@/pages/legal/DeliveryReturnsPage'));
 
 const router = createBrowserRouter([
   {
@@ -98,9 +103,9 @@ const router = createBrowserRouter([
         ],
       },
       { path: "order-lookup", lazy: orderLookupPage },
-      { path: "privacy", lazy: comingSoon },
-      { path: "terms", lazy: comingSoon },
-      { path: "delivery-returns", lazy: comingSoon },
+       { path: 'privacy', lazy: privacyPage },
+      { path: 'terms', lazy: termsPage },
+      { path: 'delivery-returns', lazy: deliveryReturnsPage },
       { path: "*", lazy: page(() => import("@/pages/NotFoundPage")) },
       { path: "admin/invite", element: <AcceptInvitePage /> },
     ],
@@ -131,6 +136,8 @@ const router = createBrowserRouter([
           { path: "payments", element: <PaymentsPage /> },
           { path: "problems", element: <ProblemsPage /> },
           { path: "problems/:id", element: <ProblemDetailPage /> },
+          { path: "returns", element: <ReturnsPage /> },
+          { path: "returns/:id", element: <ReturnDetailPage /> },
         ],
       },
     ],
