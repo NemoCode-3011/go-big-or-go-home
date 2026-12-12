@@ -4,6 +4,7 @@ import Footer from './Footer';
 import Navbar from './Navbar';
 import CartDrawer from '@/components/cart/CartDrawer';
 import CartSync from '@/components/cart/CartSync';
+import WishlistSync from '@/components/wishlist/WishlistSync';
 
 // A layout route: the parts every store page shares.
 // <Outlet /> is the slot where the current page (Home, Cart, ...) renders.
@@ -25,6 +26,7 @@ export default function StoreLayout() {
       <Footer />
       <CartDrawer />
       <CartSync />
+      <WishlistSync />
       <ScrollRestoration />
     </>
   );

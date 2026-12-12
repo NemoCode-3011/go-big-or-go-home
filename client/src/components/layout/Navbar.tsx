@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Menu, Search, ShoppingBag, User } from "lucide-react";
+import { Heart, Menu, Search, ShoppingBag, User } from "lucide-react";
 import { NAV_LINKS } from "@/lib/constants";
 import Logo from "./Logo";
 import MobileMenu from "./MobileMenu";
@@ -8,6 +8,7 @@ import NavDropdown from "./NavDropdown";
 import SearchBox from "./SearchBox";
 import CurrencySwitcher from "./CurrencySwitcher";
 import { useCart } from "@/store/cart";
+import { useWishlist } from "@/store/wishlist";
 import { useMe } from "@/hooks/useAuth";
 import { useNavMenus } from "@/hooks/useNavMenus";
 import { useAccountNotifications } from "@/hooks/useOrderHelp";
@@ -29,6 +30,7 @@ export default function Navbar() {
 
   // A selector: Navbar re-renders only when this number changes, not on every cart update
   const cartCount = useCart((s) => s.items.reduce((sum, item) => sum + item.quantity, 0));
+  const wishlistCount = useWishlist((s) => s.productIds.length);
   const { data: me } = useMe();
   const user = me?.data;
 
@@ -109,6 +111,13 @@ export default function Navbar() {
               <span aria-hidden="true" className={`${cornerCount} bg-[#e11d48] font-bold text-white`}>
                 {unread > 9 ? "9+" : unread}
               </span>
+            )}
+          </Link>
+
+          <Link to="/wishlist" aria-label={`Wishlist, ${wishlistCount} items`} className={`${iconBtn} hidden sm:grid`}>
+            <Heart size={22} />
+            {wishlistCount > 0 && (
+              <span className={`${cornerCount} bg-navy text-ice`}>{wishlistCount}</span>
             )}
           </Link>
 

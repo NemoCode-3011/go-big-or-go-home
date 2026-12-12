@@ -2,12 +2,13 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useLogout, useMe } from '@/hooks/useAuth';
 import { useAccountNotifications } from '@/hooks/useOrderHelp';
 import CountBadge from '@/components/ui/CountBadge';
-import { LayoutGrid, LogOut, MapPin, Package, Settings } from 'lucide-react';
+import { Heart, LayoutGrid, LogOut, MapPin, Package, Settings } from 'lucide-react';
 
 const LINKS = [
   { to: '/account', label: 'Overview', icon: LayoutGrid, end: true },
   { to: '/account/orders', label: 'Orders', icon: Package, end: false },
   { to: '/account/addresses', label: 'Addresses', icon: MapPin, end: false },
+  { to: '/wishlist', label: 'Wishlist', icon: Heart, end: false },
   { to: '/account/settings', label: 'Settings', icon: Settings, end: false },
 ];
 

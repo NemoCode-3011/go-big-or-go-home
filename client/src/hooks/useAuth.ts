@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { apiGet, apiPost } from "@/lib/api";
 import type { User } from "@/types/auth";
 import { useCart } from "@/store/cart";
+import { useWishlist } from "@/store/wishlist";
 
 // Who's logged in? One cached query shared by the whole app (navbar, account, checkout…)
 export function useMe() {
@@ -21,6 +22,7 @@ export function useLogout() {
     onSuccess: () => {
       queryClient.setQueryData(["me"], { data: null });
       useCart.getState().clear(); // it's saved in the account; don't leave it on a shared device
+      useWishlist.getState().clear(); // same for the wishlist
       navigate("/");
     },
   });

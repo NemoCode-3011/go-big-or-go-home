@@ -10,6 +10,7 @@ import ProductImage from "@/components/catalogue/ProductImage";
 import ErrorState from "@/components/ui/ErrorState";
 import NotFoundPage from "./NotFoundPage";
 import { useCart } from "@/store/cart";
+import WishlistButton from "@/components/wishlist/WishlistButton";
 import { gameTitle, shortPlatform } from "@/lib/platforms";
 
 export default function ProductPage() {
@@ -255,11 +256,14 @@ function ProductView({ product }: ProductViewProps) {
           })}
 
           {/* Desktop add to bag (mobile uses the bar at the bottom) */}
-          <AddToBagButton
-            disabled={outOfStock}
-            className="mt-8 hidden w-full lg:flex"
-            onAdd={() => addToCart(variant.id, variant.priceKobo)}
-          />
+          <div className="mt-8 hidden items-center gap-3 lg:flex">
+            <AddToBagButton
+              disabled={outOfStock}
+              className="flex flex-1"
+              onAdd={() => addToCart(variant.id, variant.priceKobo)}
+            />
+            <WishlistButton productId={product.id} productName={product.name} className="size-14 shrink-0" />
+          </div>
 
           {product.description && (
             <p className="mt-8 max-w-prose whitespace-pre-line text-muted">
@@ -304,6 +308,7 @@ function ProductView({ product }: ProductViewProps) {
           className="flex flex-1"
           onAdd={() => addToCart(variant.id, variant.priceKobo)}
         />
+        <WishlistButton productId={product.id} productName={product.name} className="size-14 shrink-0" />
       </div>
     </div>
   );
