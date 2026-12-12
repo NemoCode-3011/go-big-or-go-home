@@ -1,0 +1,78 @@
+# Runs on every push to main and every pull request.
+# The server is type-checked, its migrations are run on an empty database, then the tests run.
+# The client must build. (Linting joins once the ESLint clean-up is done.)
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+
+    # Throwaway Postgres and Redis, the same versions as docker-compose.yml
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: gbgh_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/gbgh_test
+      TEST_REDIS_URL: redis://localhost:6379/15
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+
+      # Proves every migration still runs, in order, on an empty database
+      - name: Run migrations on an empty database
+        run: npm run migrate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/gbgh_test
+          REDIS_URL: redis://localhost:6379/15
+          APP_URL: http://localhost:5173
+          MAIL_FROM: GO BIG OR GO HOME <test@example.com>
+          JOB_SECRET: ci-job-secret
+          PAYSTACK_SECRET_KEY: sk_test_ci
+          ORDER_TOKEN_SECRET: ci-order-token-secret
+
+      - run: npm test
+
+  client:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm run build

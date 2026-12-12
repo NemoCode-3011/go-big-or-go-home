@@ -12,7 +12,9 @@
     "check:sources": "tsx --env-file=.env src/database/check-sources.ts",
     "import": "tsx --env-file=.env src/database/import/run.ts",
     "make-owner": "tsx --env-file=.env src/database/make-owner.ts",
-    "images:to-r2": "tsx --env-file=.env src/database/move-images-to-r2.ts"
+    "images:to-r2": "tsx --env-file=.env src/database/move-images-to-r2.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1186.0",
@@ -35,8 +37,11 @@
     "@types/node": "^26.6.11",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
     "nodemon": "^3.1.14",
-    "typescript": "^7.0.2"
+    "supertest": "^7.3.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "allowScripts": {
     "argon2@0.45.2": true,

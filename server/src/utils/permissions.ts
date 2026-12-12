@@ -37,8 +37,9 @@ export const ROLE_PERMISSIONS = {
 
 export type StaffRole = keyof typeof ROLE_PERMISSIONS;
 
+// Object.hasOwn, not `in`: `in` also matches built-ins like 'toString'
 export const isStaffRole = (role: unknown): role is StaffRole =>
-  typeof role === 'string' && role in ROLE_PERMISSIONS;
+  typeof role === 'string' && Object.hasOwn(ROLE_PERMISSIONS, role);
 
 export function can(role: unknown, permission: Permission) {
   return isStaffRole(role) && (ROLE_PERMISSIONS[role] as readonly Permission[]).includes(permission);
