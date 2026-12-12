@@ -1,3 +1,6 @@
+import { pool } from '../database/db';
+import { failPayment } from '../models/order.model';
+import { confirmPayment } from '../services/checkout.service';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { withTransaction } from '../database/db';
@@ -37,7 +40,23 @@ const fail = (res: Response, status: number, code: string, message: string) =>
 const theOrder = (res: Response) => res.locals.order as OrderDetail;
 
 export async function cancelMyOrder(_req: Request, res: Response) {
-  const { reference } = theOrder(res);
+  const { reference, paymentStatus } = theOrder(res);
+
+  // Not paid yet: check with Paystack first, in case they paid a moment ago
+  if (paymentStatus === 'pending') {
+    const status = await confirmPayment(reference);
+    if (status === 'successful') {
+      return fail(res, 409, 'ALREADY_PAID', 'This order has just been paid. Refresh the page to see it.');
+    }
+    // Gives the held stock and any discount code back
+    await failPayment(reference, 'abandoned', 'Cancelled by the customer before paying');
+    await pool.query(
+      `UPDATE orders SET fulfilment_status = 'cancelled', cancelled_at = now(), cancelled_by_customer = true
+       WHERE reference = $1 AND payment_status IN ('abandoned', 'failed')`,
+      [reference],
+    );
+    return res.json({ data: { status: 'cancelled' } });
+  }
 
   const result = await withTransaction(async (db) => {
     const order = await lockOrder(db, reference);
