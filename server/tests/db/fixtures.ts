@@ -9,7 +9,7 @@ export const LAGOS_FEE_KOBO = 2_000_00;
 // Empties every table these tests write to, so each test starts from nothing
 export async function resetDatabase() {
   await pool.query(
-    'TRUNCATE categories, brands, currencies, delivery_zones, discounts, orders RESTART IDENTITY CASCADE',
+    'TRUNCATE categories, brands, currencies, delivery_zones, discounts, orders, users RESTART IDENTITY CASCADE',
   );
 }
 
@@ -35,6 +35,15 @@ export async function seedStore({ stock }: { stock: number }) {
   );
   await pool.query(`INSERT INTO inventory (variant_id, quantity_on_hand) VALUES ($1, $2)`, [variant.id, stock]);
   return { variantId: variant.id };
+}
+
+// A staff member to act as, for things the audit log records
+export async function addStaff(role: 'owner' | 'manager' | 'support' = 'owner') {
+  const { rows } = await pool.query<{ id: number }>(
+    `INSERT INTO users (email, password_hash, first_name, last_name, role) VALUES ($1, 'not-a-real-hash', 'Test', 'Staff', $2) RETURNING id`,
+    [`${role}@example.com`, role],
+  );
+  return rows[0].id;
 }
 
 export async function addDiscount(code: string, { percent, usageLimit }: { percent: number; usageLimit?: number }) {
