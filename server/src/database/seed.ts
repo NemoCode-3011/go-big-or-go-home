@@ -10,7 +10,7 @@ const CATEGORIES = [
     name: "Consoles & Handhelds",
     slug: "consoles-handhelds",
     subs: ["Home Consoles", "Handhelds"],
-    attrs: ["platform", "storage_gb"],
+    attrs: ["platform", "storage_gb", "output_resolution", "output_refresh_hz"],
   },
   {
     name: "Video Games",
@@ -45,6 +45,10 @@ const CATEGORIES = [
       "vram_gb",
       "gpu_length_mm",
       "tdp_w",
+      "socket",
+      "memory_type",
+      "psu_wattage_w",
+      "max_gpu_length_mm",
     ],
   },
   {
@@ -98,6 +102,13 @@ const ATTRIBUTES = [
   { slug: "screen_size_in", name: "Screen size", type: "number", unit: "in" },
   { slug: "max_load_kg", name: "Maximum load", type: "number", unit: "kg" },
   { slug: "material", name: "Material", type: "text" },
+  // What the setup builder checks compatibility with
+  { slug: "socket", name: "Socket", type: "text" },
+  { slug: "memory_type", name: "Memory type", type: "text" },
+  { slug: "psu_wattage_w", name: "Wattage", type: "number", unit: "W" },
+  { slug: "max_gpu_length_mm", name: "Max graphics card length", type: "number", unit: "mm" },
+  { slug: "output_resolution", name: "Max output resolution", type: "text" },
+  { slug: "output_refresh_hz", name: "Max output refresh rate", type: "number", unit: "Hz" },
 ];
 
 const BRANDS = ["GBGH Builds"];

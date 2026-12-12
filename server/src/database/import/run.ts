@@ -1,5 +1,3 @@
-
-
 import type { PoolClient } from "pg";
 import { pool, withTransaction } from "../db";
 import { slugify } from "../../utils/slugify";
@@ -137,6 +135,22 @@ async function loadLookups(): Promise<Lookups> {
     optionTypes: new Map(options.rows.map((r) => [r.name, r.id])),
     ngnPerUsd: Number(usd.rows[0].ngn_per_unit),
   };
+}
+
+// A home connection to Neon sometimes drops in the middle of an import.
+// Saving a product is safe to repeat (a failed save is rolled back, and a re-save updates
+// what's there), so a dropped save is tried again, up to three times, before giving up.
+async function saveWithRetry(save: (client: PoolClient) => Promise<unknown>) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await withTransaction(save);
+    } catch (err) {
+      const dropped = /ECONNRESET|ETIMEDOUT|EPIPE|Connection terminated/i.test((err as Error).message);
+      if (!dropped || attempt === 3) throw err;
+      console.log(`   …connection dropped, trying again (${attempt + 1} of 3)`);
+      await wait(1000 * attempt); // give the network a moment
+    }
+  }
 }
 
 async function saveProduct(client: PoolClient, p: ProductInput, lk: Lookups) {
@@ -342,7 +356,7 @@ async function importHardware(lk: Lookups) {
         ),
       );
 
-      await withTransaction((c) =>
+      await saveWithRetry((c) =>
         saveProduct(
           c,
           {
@@ -403,7 +417,7 @@ async function importGames(lk: Lookups) {
         const platform = PLATFORMS[key];
         const sku = toSku("GAME", String(game.id), key);
 
-        await withTransaction((c) =>
+        await saveWithRetry((c) =>
           saveProduct(
             c,
             {

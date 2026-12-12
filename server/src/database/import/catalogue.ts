@@ -25,7 +25,7 @@ export const HARDWARE: HardwareItem[] = [
     brand: "Sony",
     subcategory: "home-consoles",
     priceUsd: 499,
-    attributes: { platform: "PS5", storage_gb: 825 },
+    attributes: { platform: "PS5", storage_gb: 825, output_resolution: "3840 x 2160", output_refresh_hz: 120 },
     variantOption: "Edition",
     variants: [
       { name: "Disc Edition", priceUsd: 499 },
@@ -44,10 +44,11 @@ export const HARDWARE: HardwareItem[] = [
       storage_gb: 64,
       screen_size_in: 7,
       panel_type: "OLED",
+      output_resolution: "1920 x 1080", // to a TV, through the dock
+      output_refresh_hz: 60,
     },
   },
 
-  // ---------- Handhelds ----------
   // ---------- Handhelds ----------
   {
     source: "icecat",
@@ -438,6 +439,44 @@ export const HARDWARE: HardwareItem[] = [
     },
   },
 
+  // ---------- Processors ----------
+  // AMD, Intel, NZXT and Corsair aren't in Icecat's free tier, so these five are entered by hand.
+  // tdp_w here is the most the chip draws at stock (AMD's PPT, Intel's Maximum Turbo Power),
+  // so the builder sizes the power supply for the worst case, not the label on the box.
+  {
+    source: "manual",
+    name: "AMD Ryzen 7 7800X3D",
+    brand: "AMD",
+    subcategory: "processors",
+    priceUsd: 449,
+    description:
+      "An 8-core, 16-thread AM5 processor with AMD 3D V-Cache (96 MB of L3 cache), built for gaming. Boosts up to 5.0 GHz. Cooler not included.",
+    images:["/products/ryzen-7800x3d.webp"],// Icecat doesn't cover this brand for free: add a photo later
+    attributes: { cpu_model: "AMD Ryzen 7 7800X3D", socket: "AM5", tdp_w: 162 },
+  },
+  {
+    source: "manual",
+    name: "AMD Ryzen 7 9700X",
+    brand: "AMD",
+    subcategory: "processors",
+    priceUsd: 359,
+    description:
+      "An 8-core, 16-thread Zen 5 processor for AM5 boards, boosting up to 5.5 GHz at a 65 W TDP. Cooler not included.",
+   images: ["/products/ryzen-9700x.webp"], // Icecat doesn't cover this brand for free: add a photo later
+    attributes: { cpu_model: "AMD Ryzen 7 9700X", socket: "AM5", tdp_w: 88 },
+  },
+  {
+    source: "manual",
+    name: "Intel Core i5-14600K",
+    brand: "Intel",
+    subcategory: "processors",
+    priceUsd: 319,
+    description:
+      "A 14-core (6 performance + 8 efficient), 20-thread processor for LGA 1700 boards, boosting up to 5.3 GHz. Fits Intel 600- and 700-series motherboards, not AM5. Cooler not included.",
+    images: ["/products/core-i5-14600k.webp"], // Icecat doesn't cover this brand for free: add a photo later
+    attributes: { cpu_model: "Intel Core i5-14600K", socket: "LGA1700", tdp_w: 181 },
+  },
+
   // ---------- Motherboards, power, cases ----------
   {
     source: "icecat",
@@ -446,7 +485,7 @@ export const HARDWARE: HardwareItem[] = [
     brand: "ASUS",
     subcategory: "motherboards",
     priceUsd: 229,
-    attributes: { connection: "Wi-Fi 6E, Bluetooth 5.3" },
+    attributes: { connection: "Wi-Fi 6E, Bluetooth 5.3", socket: "AM5", memory_type: "DDR5" },
   },
   {
     source: "icecat",
@@ -455,7 +494,7 @@ export const HARDWARE: HardwareItem[] = [
     brand: "Gigabyte",
     subcategory: "motherboards",
     priceUsd: 199,
-    attributes: { connection: "Wi-Fi 6E, Bluetooth 5.3" },
+    attributes: { connection: "Wi-Fi 6E, Bluetooth 5.3", socket: "AM5", memory_type: "DDR5" },
   },
   {
     source: "icecat",
@@ -464,7 +503,7 @@ export const HARDWARE: HardwareItem[] = [
     brand: "ASUS",
     subcategory: "power-supplies",
     priceUsd: 159,
-    attributes: { tdp_w: 850 },
+    attributes: { psu_wattage_w: 850 },
   },
   {
     source: "icecat",
@@ -473,7 +512,30 @@ export const HARDWARE: HardwareItem[] = [
     brand: "Gigabyte",
     subcategory: "power-supplies",
     priceUsd: 109,
-    attributes: { tdp_w: 850 },
+    attributes: { psu_wattage_w: 850 },
+  },
+
+  {
+    source: "manual",
+    name: "NZXT H5 Flow (Black)",
+    brand: "NZXT",
+    subcategory: "cases",
+    priceUsd: 94.99,
+    description:
+      "A compact ATX mid-tower with a perforated front panel for airflow. Fits graphics cards up to 365 mm long and CPU coolers up to 165 mm tall.",
+    images: ["/products/nzxt-h5-flow.webp"], // Icecat doesn't cover this brand for free: add a photo later
+    attributes: { max_gpu_length_mm: 365 },
+  },
+  {
+    source: "manual",
+    name: "Corsair 4000D Airflow (White)",
+    brand: "Corsair",
+    subcategory: "cases",
+    priceUsd: 104.99,
+    description:
+      "An ATX mid-tower with a high-airflow steel front panel, two 120 mm fans and RapidRoute cable management. Fits graphics cards up to 360 mm long and CPU coolers up to 170 mm tall.",
+   images: ["/products/corsair-4000d-white.webp"],// Icecat doesn't cover this brand for free: add a photo later
+    attributes: { max_gpu_length_mm: 360 },
   },
 
   // ---------- Memory & storage ----------
@@ -484,7 +546,7 @@ export const HARDWARE: HardwareItem[] = [
     brand: "Kingston",
     subcategory: "memory",
     priceUsd: 109.99,
-    attributes: { ram_gb: 32 },
+    attributes: { ram_gb: 32, memory_type: "DDR5" },
   },
   {
     source: "icecat",
