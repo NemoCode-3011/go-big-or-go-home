@@ -1,5 +1,7 @@
 # GO BIG OR GO HOME
 
+[![CI](https://github.com/NemoCode-3011/go-big-or-go-home/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoCode-3011/go-big-or-go-home/actions/workflows/ci.yml)
+
 A full-stack gaming e-commerce store for consoles, video games and gaming gear, built for customers in Nigeria. Prices show in naira, US dollars or pounds, and delivery covers all 36 states and the FCT.
 
 **Live demo:** [gobigorgohome-eight.vercel.app](https://gobigorgohome-eight.vercel.app)
@@ -137,5 +139,16 @@ npm run typecheck       # Type-check without running
 
 ## What's next
 
-- Automated tests for checkout, payments, discounts and refunds, run in CI on every push
+## Tests
+
+47 tests run on every push through GitHub Actions, against a real PostgreSQL and Redis.
+They cover the parts where mistakes cost money: checkout pricing, stock that can't be oversold
+when several people buy at once, payments that complete exactly once, discount limits, refunds
+that can't exceed what was paid, and returns.
+
+```bash
+cd server
+npm test
+```
+
 - "Build your setup": choosing a console, controller and accessories together as one bundle
