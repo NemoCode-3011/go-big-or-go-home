@@ -3,7 +3,8 @@ import { env } from "../config/env";
 import { formatMoney } from "../utils/money";
 import type { OrderSummary } from "../models/order.model";
 
-// Dev: Mailpit catches everything (localhost:8025). Production: Resend's SMTP settings in .env.
+// Dev: Mailpit catches everything (localhost:8025).
+// Production: Brevo's HTTP API, because Render's free plan blocks SMTP ports.
 const transporter = nodemailer.createTransport({
   host: env.smtp.host,
   port: env.smtp.port,
@@ -13,7 +14,44 @@ const transporter = nodemailer.createTransport({
     : undefined,
 });
 
+function brevoSender() {
+  const match = env.mailFrom.match(/^\s*(.*?)\s*<([^<>]+)>\s*$/);
+  if (!match) return { email: env.mailFrom.trim() };
+
+  const name = match[1].replace(/^["']|["']$/g, "").trim();
+  return name ? { email: match[2].trim(), name } : { email: match[2].trim() };
+}
+
 async function sendEmail(to: string, subject: string, text: string) {
+  if (env.isProduction && !env.brevoApiKey) {
+    throw new Error("BREVO_API_KEY is required to send email in production");
+  }
+
+  if (env.brevoApiKey) {
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "api-key": env.brevoApiKey,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        sender: brevoSender(),
+        to: [{ email: to }],
+        subject,
+        textContent: text,
+      }),
+    });
+
+    if (!response.ok) {
+      // Brevo says what went wrong in the body, so keep it for the Render logs
+      throw new Error(
+        `Brevo email API returned ${response.status}: ${await response.text()}`,
+      );
+    }
+    return;
+  }
+
   await transporter.sendMail({ from: env.mailFrom, to, subject, text });
 }
 
