@@ -485,8 +485,8 @@ export default function Hero() {
           const tl = gsap.timeline({
             scrollTrigger: mobile
               ? {
-                  trigger: ".hero-scene",
-                  start: "top 85%",
+                  trigger: hero,
+                  start: "top top",
                   end: "bottom top",
                   scrub: 0.6,
                   invalidateOnRefresh: true,
@@ -503,7 +503,7 @@ export default function Hero() {
             others.forEach((l) =>
               tl.fromTo(
                 l.el,
-                { y: () => l.d * 3 },
+                { y: 0 },
                 { y: () => -l.d * 1.5, ease: "none", duration: 0.55 },
                 0,
               ),

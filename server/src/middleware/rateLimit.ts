@@ -25,15 +25,13 @@ export function rateLimit({
 
       if (count > limit) {
         const secondsLeft = await redis.ttl(redisKey);
-        res.set(
-          "Retry-After",
-          String(secondsLeft > 0 ? secondsLeft : windowSeconds),
-        );
+        const retryAfter = secondsLeft > 0 ? secondsLeft : windowSeconds;
+        const retryAfterMinutes = Math.max(1, Math.ceil(retryAfter / 60));
+        res.set("Retry-After", String(retryAfter));
         res.status(429).json({
           error: {
             code: "RATE_LIMITED",
-            message:
-              "Too many attempts. Please wait a few minutes and try again.",
+            message: `Too many attempts. Please try again in ${retryAfterMinutes} minute${retryAfterMinutes === 1 ? "" : "s"}.`,
           },
         });
         return;
