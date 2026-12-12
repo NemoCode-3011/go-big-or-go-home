@@ -33,6 +33,7 @@ export type OrderDetail = {
   deliveredAt: string | null;
   cancelledAt: string | null;
   items: { productName: string; variantName: string; quantity: number; unitPrice: number; lineTotal: number; imageUrl: string | null }[];
+  payUrl: string | null;
 };
 
 export type ProblemReason = 'not_arrived' | 'missing_item' | 'damaged' | 'wrong_item' | 'payment' | 'refund' | 'other';

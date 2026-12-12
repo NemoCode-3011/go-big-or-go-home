@@ -514,6 +514,7 @@ export type OrderDetail = {
     lineTotal: number;
     imageUrl: string | null;
   }[];
+  payUrl: string | null;
 };
 
 export async function getOrderDetail(
@@ -529,7 +530,11 @@ export async function getOrderDetail(
            o.payment_status AS "paymentStatus", o.fulfilment_status AS "fulfilmentStatus",
            o.tracking_reference AS "trackingReference",
            o.paid_at AS "paidAt", o.shipped_at AS "shippedAt",
-           o.delivered_at AS "deliveredAt", o.cancelled_at AS "cancelledAt",
+           o.delivered_at AS "deliveredAt", o.cancelled_at AS "cancelledAt",           
+           (SELECT p.authorization_url FROM payments p
+             WHERE p.order_id = o.id AND p.status = 'pending'
+               AND p.created_at > now() - interval '25 minutes'
+             ORDER BY p.created_at DESC LIMIT 1) AS "payUrl",
            COALESCE(json_agg(json_build_object(
              'id', i.id,
              'productName', i.product_name, 'variantName', i.variant_name, 'quantity', i.quantity,

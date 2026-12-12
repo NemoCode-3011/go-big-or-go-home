@@ -34,6 +34,21 @@ export default function OrderDetailView({ order, accessToken, onChanged }: Order
         <span className={`rounded-full px-3 py-1 text-sm font-semibold ${TONE_CLASSES[status.tone]}`}>{status.label}</span>
       </div>
 
+      {/* Started checkout but didn't pay: let them finish while the stock is still held */}
+      {order.payUrl && !order.cancelledAt && (
+        <div className={`${card} flex flex-wrap items-center justify-between gap-3`}>
+          <p className="text-sm">
+            This order isn't paid yet. Your items are held for 30 minutes from when you placed it.
+          </p>
+          <a
+            href={order.payUrl}
+            className="rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+          >
+            Complete payment
+          </a>
+        </div>
+      )}
+
       {order.cancelledAt ? (
         <p className={`${card} text-error`}>
           This order was cancelled on {formatDate(order.cancelledAt)}.
