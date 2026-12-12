@@ -8,6 +8,7 @@ import RequireAuth from "@/components/auth/RequireAuth";
 import AuthLayout from "@/components/auth/AuthLayout";
 import AccountLayout from "@/components/account/AccountLayout";
 import ServerWakeNotice from "./components/ui/ServerWakeNotice";
+import RouteError from "@/components/ui/RouteError";
 
 function page(load: () => Promise<{ default: ComponentType }>) {
   return async () => ({ Component: (await load()).default });
@@ -67,80 +68,95 @@ const adminReturnDetailPage = page(() => import("@/pages/admin/ReturnDetailPage"
 const router = createBrowserRouter([
   {
     element: <StoreLayout />,
+    // If the layout itself fails, the error page fills the screen
+    errorElement: <RouteError fullPage />,
     children: [
-      { index: true, element: <HomePage /> },
-      { path: "shop", lazy: categoryPage },
-      { path: "c/:category", lazy: categoryPage },
-      { path: "p/:product", lazy: productPage },
-      { path: "search", lazy: searchPage },
-      { path: "build", lazy: comingSoon },
-      { path: "cart", lazy: cartPage },
-      { path: "checkout", lazy: checkoutPage },
-      { path: "checkout/result", lazy: checkoutResultPage },
-      { path: "collections/:slug", lazy: collectionPage },
+      {
+        // A page that fails shows the error inside the layout, so the header and footer stay
+        errorElement: <RouteError />,
+        children: [
+          { index: true, element: <HomePage /> },
+          { path: "shop", lazy: categoryPage },
+          { path: "c/:category", lazy: categoryPage },
+          { path: "p/:product", lazy: productPage },
+          { path: "search", lazy: searchPage },
+          { path: "build", lazy: comingSoon },
+          { path: "cart", lazy: cartPage },
+          { path: "checkout", lazy: checkoutPage },
+          { path: "checkout/result", lazy: checkoutResultPage },
+          { path: "collections/:slug", lazy: collectionPage },
 
-      {
-        element: <AuthLayout />,
-        children: [
-          { path: "login", lazy: loginPage },
-          { path: "register", lazy: registerPage },
-          { path: "verify-email", lazy: verifyEmailPage },
-          { path: "forgot-password", lazy: forgotPasswordPage },
-          { path: "reset-password", lazy: resetPasswordPage },
-        ],
-      },
-      {
-        element: <RequireAuth />,
-        children: [
           {
-            path: "account",
-            element: <AccountLayout />,
+            element: <AuthLayout />,
             children: [
-              { index: true, lazy: accountOverview },
-              { path: "addresses", lazy: accountAddresses },
-              { path: "settings", lazy: accountSettings },
-              { path: "orders", lazy: accountOrders },
-              { path: "orders/:ref", lazy: accountOrderDetail },
+              { path: "login", lazy: loginPage },
+              { path: "register", lazy: registerPage },
+              { path: "verify-email", lazy: verifyEmailPage },
+              { path: "forgot-password", lazy: forgotPasswordPage },
+              { path: "reset-password", lazy: resetPasswordPage },
             ],
           },
+          {
+            element: <RequireAuth />,
+            children: [
+              {
+                path: "account",
+                element: <AccountLayout />,
+                children: [
+                  { index: true, lazy: accountOverview },
+                  { path: "addresses", lazy: accountAddresses },
+                  { path: "settings", lazy: accountSettings },
+                  { path: "orders", lazy: accountOrders },
+                  { path: "orders/:ref", lazy: accountOrderDetail },
+                ],
+              },
+            ],
+          },
+          { path: "order-lookup", lazy: orderLookupPage },
+          { path: "privacy", lazy: privacyPage },
+          { path: "terms", lazy: termsPage },
+          { path: "delivery-returns", lazy: deliveryReturnsPage },
+          { path: "*", lazy: page(() => import("@/pages/NotFoundPage")) },
+          { path: "admin/invite", lazy: acceptInvitePage },
         ],
       },
-      { path: "order-lookup", lazy: orderLookupPage },
-      { path: "privacy", lazy: privacyPage },
-      { path: "terms", lazy: termsPage },
-      { path: "delivery-returns", lazy: deliveryReturnsPage },
-      { path: "*", lazy: page(() => import("@/pages/NotFoundPage")) },
-      { path: "admin/invite", lazy: acceptInvitePage },
     ],
   },
-  { path: "admin/login", lazy: adminLoginPage },
+  { path: "admin/login", lazy: adminLoginPage, errorElement: <RouteError fullPage /> },
   {
     path: "admin",
     lazy: requireStaffPage,
+    errorElement: <RouteError fullPage />,
     children: [
       {
         lazy: adminLayoutPage,
         children: [
-          { index: true, lazy: adminOverviewPage },
-          { path: "orders", lazy: adminOrdersPage },
-          { path: "orders/:reference", lazy: adminOrderDetailPage },
-          { path: "team", lazy: adminTeamPage },
-          { path: "*", lazy: adminComingSoonPage },
-          { path: "products", lazy: adminProductsPage },
-          { path: "products/:id", lazy: adminProductEditPage },
-          { path: "inventory", lazy: adminInventoryPage },
-          { path: "promotions", lazy: adminPromotionsPage },
-          { path: "promotions/:id", lazy: adminPromotionEditPage },
-          { path: "campaigns", lazy: adminCampaignsPage },
-          { path: "campaigns/:id", lazy: adminCampaignEditPage },
-          { path: "collections", lazy: adminCollectionsPage },
-          { path: "collections/:id", lazy: adminCollectionEditPage },
-          { path: "newsletter", lazy: adminNewsletterPage },
-          { path: "payments", lazy: adminPaymentsPage },
-          { path: "problems", lazy: adminProblemsPage },
-          { path: "problems/:id", lazy: adminProblemDetailPage },
-          { path: "returns", lazy: adminReturnsPage },
-          { path: "returns/:id", lazy: adminReturnDetailPage },
+          {
+            // Same idea for the admin: a failing page keeps the sidebar
+            errorElement: <RouteError />,
+            children: [
+              { index: true, lazy: adminOverviewPage },
+              { path: "orders", lazy: adminOrdersPage },
+              { path: "orders/:reference", lazy: adminOrderDetailPage },
+              { path: "team", lazy: adminTeamPage },
+              { path: "*", lazy: adminComingSoonPage },
+              { path: "products", lazy: adminProductsPage },
+              { path: "products/:id", lazy: adminProductEditPage },
+              { path: "inventory", lazy: adminInventoryPage },
+              { path: "promotions", lazy: adminPromotionsPage },
+              { path: "promotions/:id", lazy: adminPromotionEditPage },
+              { path: "campaigns", lazy: adminCampaignsPage },
+              { path: "campaigns/:id", lazy: adminCampaignEditPage },
+              { path: "collections", lazy: adminCollectionsPage },
+              { path: "collections/:id", lazy: adminCollectionEditPage },
+              { path: "newsletter", lazy: adminNewsletterPage },
+              { path: "payments", lazy: adminPaymentsPage },
+              { path: "problems", lazy: adminProblemsPage },
+              { path: "problems/:id", lazy: adminProblemDetailPage },
+              { path: "returns", lazy: adminReturnsPage },
+              { path: "returns/:id", lazy: adminReturnDetailPage },
+            ],
+          },
         ],
       },
     ],

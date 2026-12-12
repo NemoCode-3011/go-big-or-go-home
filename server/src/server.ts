@@ -41,7 +41,7 @@ app.use(loadUser);
 
 app.get("/api/health", async (req, res) => {
   await pool.query("SELECT 1");
-  res.json({ status: "ok", ip: req.ip }); 
+  res.json({ status: "ok"}); 
 });
 
 app.get("/api/v1/csrf", (_req, res) => {
