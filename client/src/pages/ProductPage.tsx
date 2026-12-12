@@ -11,6 +11,7 @@ import ErrorState from "@/components/ui/ErrorState";
 import NotFoundPage from "./NotFoundPage";
 import { useCart } from "@/store/cart";
 import WishlistButton from "@/components/wishlist/WishlistButton";
+import ProductReviews, { ReviewSummaryLink } from "@/components/review/ProductReviews";
 import { gameTitle, shortPlatform } from "@/lib/platforms";
 
 export default function ProductPage() {
@@ -170,6 +171,7 @@ function ProductView({ product }: ProductViewProps) {
               ? gameTitle(product.name)
               : product.name}
           </h1>
+          <ReviewSummaryLink productId={product.id} />
 
           <div className="mt-5 space-y-2">
             <Price
@@ -294,6 +296,8 @@ function ProductView({ product }: ProductViewProps) {
           )}
         </div>
       </div>
+
+      <ProductReviews productId={product.id} />
 
       <RelatedProducts product={product} />
 

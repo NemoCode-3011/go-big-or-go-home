@@ -7,6 +7,7 @@ import {
 import { requireAuth } from "../middleware/auth";
 import { requirePermission } from "../middleware/permissions";
 import { getAdminMe, getOverview } from "../controllers/admin.controller";
+import { decideReview, staffReviews } from "../controllers/review.controller";
 import {
   acceptInvite,
   addStaff,
@@ -195,5 +196,9 @@ router.post('/returns/:id/reject', requirePermission('orders.write'), rejectRetu
 router.post('/returns/:id/receive', requirePermission('orders.write'), receiveReturn);
 router.post('/returns/:id/decline', requirePermission('orders.write'), declineReturn);
 router.post('/returns/:id/refund', requirePermission('payments.write'), refundReturn);
+
+router.get('/reviews', requirePermission('reviews.moderate'), staffReviews);
+router.post('/reviews/:id/approve', requirePermission('reviews.moderate'), decideReview('approved'));
+router.post('/reviews/:id/reject', requirePermission('reviews.moderate'), decideReview('rejected'));
 
 export default router;

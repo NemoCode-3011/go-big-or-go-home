@@ -538,7 +538,9 @@ export async function getOrderDetail(
            COALESCE(json_agg(json_build_object(
              'id', i.id,
              'productName', i.product_name, 'variantName', i.variant_name, 'quantity', i.quantity,
-             'unitPrice', i.unit_price, 'lineTotal', i.line_total, 'imageUrl', i.image_url
+             'unitPrice', i.unit_price, 'lineTotal', i.line_total, 'imageUrl', i.image_url,
+             -- For the "Review this item" link; null once the product is no longer on sale
+             'productSlug', (SELECT slug FROM products WHERE id = i.product_id AND status = 'published')
            ) ORDER BY i.id) FILTER (WHERE i.id IS NOT NULL), '[]') AS items
     FROM orders o
     LEFT JOIN order_items i ON i.order_id = o.id

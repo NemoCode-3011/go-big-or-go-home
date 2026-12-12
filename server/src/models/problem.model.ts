@@ -173,13 +173,14 @@ export async function countUnreadReplies(userId: number, email: string, emailVer
 
 // The numbers on the admin sidebar
 export async function findAdminBadges() {
-  const { rows } = await pool.query<{ toShip: number; problems: number; paymentIssues: number }>(`
+  const { rows } = await pool.query<{ toShip: number; problems: number; paymentIssues: number; returns: number; reviews: number }>(`
     SELECT
       (SELECT COUNT(*) FROM orders WHERE payment_status = 'successful' AND fulfilment_status = 'processing')::int AS "toShip",
       (SELECT COUNT(*) FROM order_problems pr WHERE pr.status = 'open'
          AND (SELECT author FROM order_problem_messages WHERE problem_id = pr.id ORDER BY created_at DESC LIMIT 1) = 'customer')::int AS problems,
       (SELECT COUNT(*) FROM payment_discrepancies WHERE status = 'open')::int AS "paymentIssues",
-            (SELECT COUNT(*) FROM returns WHERE status = 'requested')::int AS returns,
+      (SELECT COUNT(*) FROM returns WHERE status = 'requested')::int AS returns,
+      (SELECT COUNT(*) FROM reviews WHERE status = 'pending')::int AS reviews
   `);
   return rows[0];
 }

@@ -32,7 +32,7 @@ export type OrderDetail = {
   shippedAt: string | null;
   deliveredAt: string | null;
   cancelledAt: string | null;
-  items: { productName: string; variantName: string; quantity: number; unitPrice: number; lineTotal: number; imageUrl: string | null }[];
+  items: { productName: string; variantName: string; quantity: number; unitPrice: number; lineTotal: number; imageUrl: string | null; productSlug: string | null }[];
   payUrl: string | null;
 };
 

@@ -62,6 +62,7 @@ const adminCollectionEditPage = page(() => import("@/pages/admin/CollectionEditP
 const adminNewsletterPage = page(() => import("@/pages/admin/NewsletterPage"));
 const adminPaymentsPage = page(() => import("@/pages/admin/PaymentsPage"));
 const adminProblemsPage = page(() => import("@/pages/admin/ProblemsPage"));
+const adminReviewsPage = page(() => import("@/pages/admin/ReviewsPage"));
 const adminProblemDetailPage = page(() => import("@/pages/admin/ProblemDetailPage"));
 const adminReturnsPage = page(() => import("@/pages/admin/ReturnsPage"));
 const adminReturnDetailPage = page(() => import("@/pages/admin/ReturnDetailPage"));
@@ -154,6 +155,7 @@ const router = createBrowserRouter([
               { path: "newsletter", lazy: adminNewsletterPage },
               { path: "payments", lazy: adminPaymentsPage },
               { path: "problems", lazy: adminProblemsPage },
+              { path: "reviews", lazy: adminReviewsPage },
               { path: "problems/:id", lazy: adminProblemDetailPage },
               { path: "returns", lazy: adminReturnsPage },
               { path: "returns/:id", lazy: adminReturnDetailPage },

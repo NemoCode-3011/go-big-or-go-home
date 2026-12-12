@@ -16,6 +16,7 @@ import {
   Layers,
   MessageSquare,
   Undo2,
+  Star,
   type LucideIcon,
 } from "lucide-react";
 import Logo from "@/components/layout/Logo";
@@ -25,6 +26,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { apiPost } from "@/lib/api";
+import CountBadge from "@/components/ui/CountBadge";
+import { useAdminBadges, type AdminBadges } from "@/hooks/useAdminBadges";
 
 type NavItem = {
   to: string;
@@ -33,7 +36,7 @@ type NavItem = {
   permission: Permission;
   soon?: boolean;
   end?: boolean;
-  badge?: string;
+  badge?: keyof AdminBadges; // which sidebar count to show beside it
 };
 
 // The admin's sections. Each one is only shown to roles that have its permission.
@@ -45,9 +48,10 @@ const NAV: NavGroup[] = [
     label: 'Store',
     items: [
       { to: '/admin', label: 'Overview', icon: LayoutDashboard, permission: 'overview.view', end: true },
-      { to: '/admin/orders', label: 'Orders', icon: Package, permission: 'orders.view' },
-      { to: '/admin/problems', label: 'Problems', icon: MessageSquare, permission: 'orders.view' },
+      { to: '/admin/orders', label: 'Orders', icon: Package, permission: 'orders.view', badge: 'toShip' },
+      { to: '/admin/problems', label: 'Problems', icon: MessageSquare, permission: 'orders.view', badge: 'problems' },
       { to: '/admin/returns', label: 'Returns', icon: Undo2, permission: 'orders.view', badge: 'returns' },
+      { to: '/admin/reviews', label: 'Reviews', icon: Star, permission: 'reviews.moderate', badge: 'reviews' },
       { to: '/admin/products', label: 'Products', icon: Gamepad2, permission: 'products.view' },
       { to: '/admin/inventory', label: 'Inventory', icon: Boxes, permission: 'inventory.write' },
     ],
@@ -65,7 +69,7 @@ const NAV: NavGroup[] = [
   {
     label: 'Admin',
     items: [
-      { to: '/admin/payments', label: 'Payment issues', icon: AlertTriangle, permission: 'payments.view' },
+      { to: '/admin/payments', label: 'Payment issues', icon: AlertTriangle, permission: 'payments.view', badge: 'paymentIssues' },
       { to: '/admin/team', label: 'Team', icon: Users, permission: 'team.manage' },
     ],
   },
@@ -82,6 +86,7 @@ export default function AdminLayout() {
   const { pathname } = useLocation();
   const { data: me } = useAdminMe();
   const can = useCan();
+  const { data: badges } = useAdminBadges();
   // inside AdminLayout()
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -102,7 +107,7 @@ export default function AdminLayout() {
         <div key={group.label}>
           <p className="mb-2 px-3 font-mono text-[11px] tracking-[.14em] text-ice/45 uppercase">{group.label}</p>
           <ul className="flex flex-col gap-1.5">
-            {group.items.map(({ to, label, icon: Icon, soon, end }) => (
+            {group.items.map(({ to, label, icon: Icon, soon, end, badge }) => (
               <li key={to}>
                 <NavLink
                   to={to}
@@ -115,6 +120,7 @@ export default function AdminLayout() {
                 >
                   <Icon size={19} strokeWidth={1.9} />
                   <span className="flex-1">{label}</span>
+                  {badge && <CountBadge count={badges?.[badge] ?? 0} label="waiting" />}
                   {soon && <span className="rounded-full bg-ice/10 px-2 py-0.5 text-[10px] tracking-wide text-ice/60 uppercase">Soon</span>}
                 </NavLink>
               </li>

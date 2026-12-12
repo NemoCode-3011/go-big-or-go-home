@@ -12,6 +12,7 @@ export type Permission =
   | "payments.view"
   | "payments.write"
   | "newsletter.view"
+  | "reviews.moderate"
   | "team.manage"
   | "audit.view";
 

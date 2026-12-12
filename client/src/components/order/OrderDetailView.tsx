@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import { Link } from "react-router-dom";
 import { formatMoney } from "@/lib/money";
 import { formatPhone } from "@/lib/nigeria";
 import {
@@ -160,6 +161,12 @@ export default function OrderDetailView({
                   {item.variantName && `${item.variantName} · `}
                   {item.quantity} × {money(item.unitPrice)}
                 </p>
+                {/* Once it has arrived, invite a review (the product page checks they qualify) */}
+                {order.deliveredAt && !order.cancelledAt && item.productSlug && (
+                  <Link to={`/p/${item.productSlug}#reviews`} className="mt-1 inline-block text-xs font-semibold text-navy underline">
+                    Review this item
+                  </Link>
+                )}
               </div>
               <p className="font-semibold">{money(item.lineTotal)}</p>
             </li>

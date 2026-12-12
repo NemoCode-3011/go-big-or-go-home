@@ -27,9 +27,15 @@ export async function getOverview(_req: Request, res: Response) {
 
 
 
-// The numbers in the sidebar. Payment issues only for roles that can see payments.
+// The numbers in the sidebar. Each count only for roles that can act on it.
 export async function getBadges(_req: Request, res: Response) {
   const role = res.locals.staffRole as StaffRole;
   const badges = await findAdminBadges();
-  res.json({ data: { ...badges, paymentIssues: can(role, 'payments.view') ? badges.paymentIssues : 0 } });
+  res.json({
+    data: {
+      ...badges,
+      paymentIssues: can(role, 'payments.view') ? badges.paymentIssues : 0,
+      reviews: can(role, 'reviews.moderate') ? badges.reviews : 0,
+    },
+  });
 }

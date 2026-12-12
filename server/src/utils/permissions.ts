@@ -11,6 +11,7 @@ export const PERMISSIONS = [
   'payments.view',     // payment problems
   'payments.write',    // resolve payment problems
   'newsletter.view',
+  'reviews.moderate', // approve or reject product reviews
   'team.manage',       // add, change and remove staff
   'audit.view',
 ] as const;
@@ -31,6 +32,7 @@ export const ROLE_PERMISSIONS = {
     'campaigns.write',
     'payments.view',
     'newsletter.view',
+    'reviews.moderate',
   ],
   support: ['overview.view', 'orders.view', 'orders.write', 'products.view'],
 } satisfies Record<string, readonly Permission[]>;
