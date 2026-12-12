@@ -1,45 +1,83 @@
 # GO BIG OR GO HOME
 
-A gaming e-commerce store for games, consoles and gear. Prices show in naira, US dollars or pounds, and delivery is within Nigeria.
+A full-stack gaming e-commerce store for consoles, video games and gaming gear, built for customers in Nigeria. Prices show in naira, US dollars or pounds, and delivery covers all 36 states and the FCT.
 
-> **Status: in development.** The storefront, accounts and checkout work locally. Staff tools are only partly built, and the store is not deployed yet.
+**Live demo:** [gobigorgohome-eight.vercel.app](https://gobigorgohome-eight.vercel.app)
 
-## What's built and what isn't
+> This is a portfolio project. It's deployed and working end to end, but payments run in **Paystack test mode** and no real goods are sold or shipped. Use a [Paystack test card](https://paystack.com/docs/payments/test-payments/) to try checkout.
 
-| Area | Status |
-|---|---|
-| Catalogue with categories, spec filters and live counts | Built |
-| Product search (full-text, prefix and fuzzy matching) with suggestions | Built |
-| Cart with prices checked on the server, synced for signed-in customers | Built |
-| Accounts: sign-up, email verification, password reset, sessions, CSRF protection, rate limits | Built |
-| Account area: profile, saved addresses, settings, order history | Built |
-| Currencies (NGN, USD, GBP), delivery zones and discount codes | Built |
-| Checkout with Paystack: signed webhooks, stock reservations, payment reconciliation | Built, tested in Paystack test mode |
-| Guest order lookup and order confirmation emails | Built |
-| Staff: roles and permissions, team invites, audit log, overview page | Built |
-| Staff: managing products, orders and stock | Not built yet |
-| Returns and disputes | Not built yet |
-| Product image uploads (Cloudflare R2) | Not built yet |
-| Promotional banners and seasonal themes | Not built yet |
-| Privacy, terms and delivery pages | Placeholder pages only |
-| Automated tests and CI | Not set up yet |
-| Deployment | Not deployed yet |
+![GO BIG OR GO HOME](client/public/og-image.png)
+
+Built by [Temilade Adeniyi](https://adeniyitemilade-nine.vercel.app/), Trilot Technologies.
+
+## What it does
+
+**For customers**
+
+- A catalogue with categories, spec filters and live counts, imported from RAWG (games) and Icecat (hardware)
+- Search with full-text, prefix and fuzzy matching, and suggestions as you type
+- A cart with prices checked on the server, synced across devices for signed-in customers
+- Accounts: sign-up, email verification, password reset, saved addresses and order history
+- Checkout with Paystack, delivery zones and discount codes
+- Guest order tracking through a signed link, no account needed
+- After buying: cancel before it ships, finish or cancel an unpaid order, report a problem with photos, and request a return
+
+**For staff**
+
+- Owner, manager and support roles, with permissions checked on every request, team invites and an audit log of staff actions
+- Orders: status, courier and tracking number, cancellations
+- Products, images (uploaded to Cloudflare R2) and inventory
+- Discount codes, homepage campaigns and curated collections
+- Payment issues and refunds through Paystack's API
+- A problem-report inbox with unread badges
+- Returns with an inspection step: accept, restock and refund, or decline and send the item back at the customer's cost
+- Newsletter subscribers
 
 ## How it's put together
 
 One repository with two apps:
 
-- `client/`: React, TypeScript and Vite. TanStack Query for server data, Zustand for the cart and currency, React Hook Form with Zod for forms, GSAP and Motion for animation.
-- `server/`: Express 5 and TypeScript. PostgreSQL through `pg` with plain SQL (numbered migration files, no ORM), Redis through `ioredis`, Zod for validation, Argon2 for passwords and Nodemailer for email.
+- `client/`: React 19, TypeScript and Vite, styled with Tailwind CSS v4. TanStack Query for server data, Zustand for the cart and currency, React Hook Form with Zod for forms, GSAP and Motion for animation.
+- `server/`: Express 5 and TypeScript. PostgreSQL through `pg` with plain SQL (numbered migration files, no ORM), Redis through `ioredis`, Zod for validation and Argon2 for passwords.
 
-The server follows routes → controllers → models, with each model holding its own SQL. Logic that spans several tables, like the cart, checkout and payments, lives in services. In development the client proxies `/api` to the server, so both run on one origin and session cookies just work.
+The server follows routes → controllers → models, with each model holding its own SQL. Logic that spans several tables, like the cart, checkout, payments and refunds, lives in services.
 
-**A few decisions worth knowing about:**
+### What happens when someone pays
 
-- **Stock is reserved when checkout starts**, not when payment lands, so two people can't pay for the last item. Reservations that are never paid for get released.
-- **Paystack webhooks are verified** with an HMAC signature and a constant-time comparison before an order is touched.
-- **Background jobs** (reconciling pending payments, releasing expired reservations, retrying failed confirmation emails) run through `POST /internal/jobs/run`, protected by a shared secret, so any scheduler can call them. You can also run them by hand with `npm run jobs`.
-- **The catalogue is imported** from RAWG (games) and Icecat (hardware) rather than typed in by hand.
+```mermaid
+flowchart LR
+  A[Checkout] --> B[Server re-prices the cart]
+  B --> C[Stock locked and held 30 min]
+  C --> D[Paystack checkout]
+  D --> E[Webhook signature verified]
+  E --> F[Amount and currency re-checked with Paystack]
+  F --> G[Marked paid, exactly once]
+```
+
+- **The browser's totals are never trusted.** The server prices the cart again from the database, then locks and reserves the stock in one transaction, so two people can't pay for the last item.
+- **Paystack webhooks are verified** with an HMAC SHA-512 signature and a constant-time comparison, then the payment is checked with Paystack again before the order is marked paid. A payment can only be completed once, so a repeated webhook can't send two confirmation emails.
+- **Discount codes are claimed atomically** at checkout, so a code with a usage limit can't be used past it by people checking out at the same moment.
+- **Background jobs** reconcile payments still pending after 30 minutes, release expired stock holds and retry failed emails. They run through `POST /internal/jobs/run`, protected by a shared secret, so any scheduler can call them.
+
+### Other decisions worth knowing about
+
+- **Guest orders use signed links.** An order page opens for its owner or for someone holding a short-lived signed token. Everyone else gets the same 404, so references can't be guessed.
+- **Uploaded photos are resized to WebP** with `sharp`, which also strips location data from customers' photos, before they go to R2.
+- **Refunds use our own reference**, so a refund can be matched and synced with Paystack even if the first response is lost.
+- **Only one campaign can be live at a time**, enforced by a database constraint rather than by the app alone.
+
+### Hosting (all on free tiers)
+
+| Part | Service |
+| --- | --- |
+| Client | Vercel, which forwards `/api` to the server so session cookies stay first-party |
+| Server | Render |
+| PostgreSQL | Neon |
+| Redis | Upstash |
+| Images | Cloudflare R2 |
+| Email | Brevo, over its HTTP API |
+
+The server sleeps on Render's free plan, so the first visit after a quiet spell can take up to a minute. The site shows a notice while it wakes up.
 
 ## Running it locally
 
@@ -56,7 +94,7 @@ You'll need Node.js, npm and Docker.
    ```bash
    cd server
    npm install
-   cp .env.example .env    # then fill in PAYSTACK_SECRET_KEY and JOB_SECRET
+   cp .env.example .env    # then fill in PAYSTACK_SECRET_KEY, JOB_SECRET and ORDER_TOKEN_SECRET
    npm run migrate
    npm run seed
    npm run dev             # http://localhost:4000
@@ -70,24 +108,34 @@ You'll need Node.js, npm and Docker.
    npm run dev             # http://localhost:5173
    ```
 
-4. Create an account in the app, then make yourself the shop owner so you can reach the staff area:
+4. Create an account in the app, then make yourself the shop owner so you can reach the staff area at `/admin`:
 
    ```bash
    cd server
    npm run make-owner -- you@example.com
    ```
 
-Emails sent while developing show up in Mailpit at http://localhost:8025.
+Emails sent while developing show up in Mailpit at http://localhost:8025. In development the client forwards `/api` to the server, so both run on one origin.
 
 ### Other server scripts
 
 ```bash
 npm run import          # Import the catalogue from RAWG and Icecat (needs their keys in .env)
 npm run check:sources   # Check the RAWG and Icecat keys work (read-only)
+npm run images:to-r2    # Move product images to Cloudflare R2
 npm run jobs            # Run the background jobs once
 npm run typecheck       # Type-check without running
 ```
 
 ## Environment variables
 
-[`server/.env.example`](server/.env.example) lists every variable the server reads. The server refuses to start if `DATABASE_URL`, `REDIS_URL`, `APP_URL`, `SMTP_HOST`, `MAIL_FROM`, `JOB_SECRET` or `PAYSTACK_SECRET_KEY` is missing. Use a Paystack **test** key while developing, and never commit your real `.env`.
+[`server/.env.example`](server/.env.example) lists every variable the server reads. The server refuses to start without `DATABASE_URL`, `REDIS_URL`, `APP_URL`, `MAIL_FROM`, `JOB_SECRET`, `PAYSTACK_SECRET_KEY` and `ORDER_TOKEN_SECRET`.
+
+- With `BREVO_API_KEY` set, email goes through Brevo. Without it, email goes to Mailpit over SMTP.
+- Image uploads need the `R2_*` variables.
+- Use a Paystack **test** key, and never commit your real `.env`.
+
+## What's next
+
+- Automated tests for checkout, payments, discounts and refunds, run in CI on every push
+- "Build your setup": choosing a console, controller and accessories together as one bundle
