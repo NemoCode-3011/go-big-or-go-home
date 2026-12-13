@@ -14,11 +14,11 @@ function page(load: () => Promise<{ default: ComponentType }>) {
   return async () => ({ Component: (await load()).default });
 }
 
-const comingSoon = page(() => import("@/pages/ComingSoonPage"));
 const categoryPage = page(() => import("@/pages/CategoryPage"));
 const productPage = page(() => import("@/pages/ProductPage"));
 const cartPage = page(() => import("@/pages/CartPage"));
 const wishlistPage = page(() => import("@/pages/WishlistPage"));
+const buildPage = page(() => import("@/pages/BuildPage"));
 const loginPage = page(() => import("@/pages/LoginPage"));
 const registerPage = page(() => import("@/pages/RegisterPage"));
 const verifyEmailPage = page(() => import("@/pages/VerifyEmailPage"));
@@ -82,7 +82,7 @@ const router = createBrowserRouter([
           { path: "c/:category", lazy: categoryPage },
           { path: "p/:product", lazy: productPage },
           { path: "search", lazy: searchPage },
-          { path: "build", lazy: comingSoon },
+          { path: "build", lazy: buildPage },
           { path: "cart", lazy: cartPage },
           { path: "wishlist", lazy: wishlistPage },
           { path: "checkout", lazy: checkoutPage },

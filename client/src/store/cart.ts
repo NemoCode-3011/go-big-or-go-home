@@ -14,6 +14,7 @@ type CartState = {
   ownerId: number | null; // the account this bag is synced with; null = guest bag
   drawerOpen: boolean;
   add: (variantId: number, priceKobo: number) => void;
+  addMany: (lines: { variantId: number; quantity: number; priceKobo: number }[]) => void;
   setQuantity: (variantId: number, quantity: number) => void;
   remove: (variantId: number) => void;
   acceptPrice: (variantId: number, priceKobo: number) => void;
@@ -43,6 +44,21 @@ export const useCart = create<CartState>()(
                 ...state.items,
                 { variantId, quantity: 1, priceKoboAtAdd: priceKobo },
               ];
+          return { items, drawerOpen: true };
+        }),
+
+      // A whole setup at once: lines already in the bag go up, new ones are added
+      addMany: (lines) =>
+        set((state) => {
+          let items = state.items;
+          for (const line of lines) {
+            const existing = items.find((i) => i.variantId === line.variantId);
+            items = existing
+              ? items.map((i) =>
+                  i.variantId === line.variantId ? { ...i, quantity: Math.min(i.quantity + line.quantity, MAX_PER_LINE) } : i,
+                )
+              : [...items, { variantId: line.variantId, quantity: Math.min(line.quantity, MAX_PER_LINE), priceKoboAtAdd: line.priceKobo }];
+          }
           return { items, drawerOpen: true };
         }),
 
