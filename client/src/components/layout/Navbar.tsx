@@ -89,9 +89,16 @@ export default function Navbar() {
                 </li>
               );
             })}
-            {/* The builder isn't a category, so it sits after them */}
+            {/* The builder isn't a category, so it gets a button of its own after them */}
             <li>
-              <NavLink to="/build" className={linkClass}>
+              <NavLink
+                to="/build"
+                className={({ isActive }) =>
+                  `inline-flex h-10 items-center rounded-full bg-sky px-4 whitespace-nowrap text-navy transition hover:shadow-[0_8px_20px_rgb(60_120_200/0.35)] ${
+                    isActive ? "ring-2 ring-navy" : ""
+                  }`
+                }
+              >
                 Build your setup
               </NavLink>
             </li>

@@ -4,11 +4,11 @@ export type NavItem = {
   to: string;
 };
 
+// Accessories, controllers and peripherals live under Shop, which lists every category
 export const NAV_LINKS: NavItem[] = [
   { label: 'Shop', to: '/shop' },
   { label: 'Consoles', to: '/c/consoles-handhelds' },
   { label: 'PC Gaming', to: '/c/gaming-pcs-components' },
-  { label: 'Accessories', to: '/c/gaming-accessories' },
   { label: 'Games', to: '/c/video-games' },
 ];
 
