@@ -89,11 +89,11 @@ export default function CheckoutResultPage() {
               <div className="flex justify-between pt-2 text-base font-semibold"><dt>Total paid</dt><dd>{money(order.total)}</dd></div>
             </dl>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link to="/shop" className="flex h-12 flex-1 items-center justify-center rounded-full bg-sky font-semibold">
+              <Link to="/shop" className="flex h-12 items-center justify-center rounded-full bg-sky font-semibold sm:flex-1">
                 Keep shopping
               </Link>
               {me?.data && (
-                <Link to="/account" className="flex h-12 flex-1 items-center justify-center rounded-full border border-navy font-semibold">
+                <Link to="/account" className="flex h-12 items-center justify-center rounded-full border border-navy font-semibold sm:flex-1">
                   Your account
                 </Link>
               )}
