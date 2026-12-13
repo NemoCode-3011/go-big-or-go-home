@@ -1,17 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { AdminTitle } from '@/components/admin/AdminLayout';
 import { useProblems } from '@/hooks/useAdminProblems';
-
-// Shared with ProblemDetailPage, so both say the same thing
-export const PROBLEM_LABELS: Record<string, string> = {
-  not_arrived: "Hasn't arrived",
-  missing_item: 'Something missing',
-  damaged: 'Arrived damaged',
-  wrong_item: 'Wrong item',
-  payment: 'Payment problem',
-  refund: 'Wants a refund',
-  other: 'Something else',
-};
+import { PROBLEM_LABELS } from '@/lib/adminLabels';
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });

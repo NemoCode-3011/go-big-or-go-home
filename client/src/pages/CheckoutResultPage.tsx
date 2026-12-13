@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, XCircle } from 'lucide-react';
@@ -16,7 +16,12 @@ export default function CheckoutResultPage() {
   // Paystack adds both ?reference= and ?trxref= to the return URL
   const reference = params.get('reference') ?? params.get('trxref') ?? '';
   const accessToken = params.get('t') ?? '';
-  const startedAt = useRef(Date.now());
+  // After two minutes we stop asking and show "Still confirming"
+  const [timedOut, setTimedOut] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setTimedOut(true), TWO_MINUTES);
+    return () => clearTimeout(timer);
+  }, []);
   const queryClient = useQueryClient();
   const { data: me } = useMe();
 
@@ -26,7 +31,7 @@ export default function CheckoutResultPage() {
     enabled: Boolean(reference),
     // Keep asking every 3s while it's pending, for up to 2 minutes
     refetchInterval: (q) =>
-      q.state.data?.data.status === 'pending' && Date.now() - startedAt.current < TWO_MINUTES ? 3000 : false,
+      q.state.data?.data.status === 'pending' && !timedOut ? 3000 : false,
   });
 
   const status = result.data?.data.status;
@@ -41,7 +46,6 @@ export default function CheckoutResultPage() {
   }, [status, queryClient]);
 
   const money = (minor: number) => (order ? formatMoney(minor, order.currency) : '');
-  const timedOut = Date.now() - startedAt.current >= TWO_MINUTES;
 
   return (
     <div className="container-page flex justify-center py-12 lg:py-20">

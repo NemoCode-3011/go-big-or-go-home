@@ -38,9 +38,11 @@ export default function SearchPage() {
   }, [term]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The URL changed somewhere else (the nav box, the Back button): show that in the box
-  useEffect(() => {
+  const [lastQ, setLastQ] = useState(q);
+  if (q !== lastQ) {
+    setLastQ(q);
     setText(q);
-  }, [q]);
+  }
 
   const { data, isPending, isError, refetch, isPlaceholderData } = useQuery({
     queryKey: ['search', q, sort, page],

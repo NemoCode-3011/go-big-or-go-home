@@ -43,7 +43,7 @@ export function StatusPill({ status }: { status: string }) {
   );
 }
 
-export function orderStatus(paymentStatus: string, fulfilmentStatus: string) {
+function orderStatus(paymentStatus: string, fulfilmentStatus: string) {
   if (paymentStatus === "refunded") return "refunded";
   if (paymentStatus === "pending") return "unpaid";
   if (paymentStatus !== "successful") return paymentStatus; // failed, abandoned

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   AlertTriangle,
@@ -96,7 +96,12 @@ export default function AdminLayout() {
     navigate("/admin/login", { replace: true });
   };
 
-  useEffect(() => setMenuOpen(false), [pathname]);
+  // Close the mobile menu when the page changes
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setMenuOpen(false);
+  }
 
     // Only the sections this role can use; a group with nothing left is hidden entirely
   const groups = NAV.map((g) => ({ ...g, items: g.items.filter((item) => can(item.permission)) })).filter((g) => g.items.length);

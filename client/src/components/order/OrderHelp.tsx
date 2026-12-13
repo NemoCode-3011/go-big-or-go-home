@@ -10,7 +10,7 @@ import Button from '@/components/ui/Button';
 const card = 'rounded-card bg-white p-5 shadow-card sm:p-6';
 const errorText = (err: unknown) => (err instanceof ApiError ? err.message : 'Something went wrong. Try again.');
 
-export const REASONS: { value: ProblemReason; label: string }[] = [
+const REASONS: { value: ProblemReason; label: string }[] = [
   { value: 'not_arrived', label: "It hasn't arrived" },
   { value: 'missing_item', label: "Something's missing" },
   { value: 'damaged', label: 'It arrived damaged' },

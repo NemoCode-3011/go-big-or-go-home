@@ -32,11 +32,13 @@ export default function SearchBox({ className = '', frosted = false }: SearchBox
   const showPanel = open && term.length >= 2;
 
   // Leaving the page (by picking a suggestion or searching) clears and closes the box
-  useEffect(() => {
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
     setOpen(false);
     setText('');
     setActive(-1);
-  }, [pathname]);
+  }
 
   // Clicking anywhere outside closes the suggestions
   useEffect(() => {

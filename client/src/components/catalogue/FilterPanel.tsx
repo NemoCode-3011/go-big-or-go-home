@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { BrandFacet, SpecFacet } from '@/types/catalogue';
 import { formatSpecValue } from '@/lib/specs';
 
@@ -122,10 +122,12 @@ function PriceRange({ min, max, onApply }: { min: string; max: string; onApply: 
   const [hi, setHi] = useState(max);
 
   // If the URL changes elsewhere (a chip removed, "Clear all"), show that here too
-  useEffect(() => {
+  const [lastRange, setLastRange] = useState({ min, max });
+  if (lastRange.min !== min || lastRange.max !== max) {
+    setLastRange({ min, max });
     setLo(min);
     setHi(max);
-  }, [min, max]);
+  }
 
   const apply = () => {
     if (lo === min && hi === max) return; // nothing changed, so don't reload

@@ -1,6 +1,6 @@
 # Runs on every push to main and every pull request.
 # The server is type-checked, its migrations are run on an empty database, then the tests run.
-# The client must build. (Linting joins once the ESLint clean-up is done.)
+# The client must pass ESLint and build.
 name: CI
 
 on:
@@ -75,4 +75,5 @@ jobs:
           cache: npm
           cache-dependency-path: client/package-lock.json
       - run: npm ci
+      - run: npm run lint
       - run: npm run build

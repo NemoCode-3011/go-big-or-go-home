@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -95,10 +95,10 @@ const passwordSchema = z
 type PasswordValues = z.infer<typeof passwordSchema>;
 
 function PasswordForm() {
-  const { register, handleSubmit, watch, reset, formState: { errors } } = useForm<PasswordValues>({
+  const { register, handleSubmit, control, reset, formState: { errors } } = useForm<PasswordValues>({
     resolver: zodResolver(passwordSchema),
   });
-  const newPassword = watch('newPassword') ?? '';
+  const newPassword = useWatch({ control, name: 'newPassword' }) ?? '';
 
   const change = useMutation({
     mutationFn: (v: PasswordValues) =>

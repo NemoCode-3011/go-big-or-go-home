@@ -26,6 +26,13 @@ export default function MobileMenu({ open, onClose }: MobileMenuProps) {
   const [expanded, setExpanded] = useState<string | null>(null); // which section's list is showing
   const menuFor = useNavMenus();
 
+  // Start fresh next time it opens: fold every section back up when it closes
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (!open) setExpanded(null);
+  }
+
   // Sync the `open` prop to the native <dialog>. showModal() traps focus inside
   // and makes the page behind it inert. The Escape key closes it for free.
   useEffect(() => {
@@ -36,7 +43,6 @@ export default function MobileMenu({ open, onClose }: MobileMenuProps) {
       closeRef.current?.focus();
     }
     if (!open && dialog.open) dialog.close();
-    if (!open) setExpanded(null); // start fresh next time it opens
     document.documentElement.style.overflow = open ? "hidden" : ""; // stop the page scrolling behind
     return () => {
       document.documentElement.style.overflow = "";

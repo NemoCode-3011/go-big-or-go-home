@@ -3,14 +3,7 @@ import { AdminTitle } from '@/components/admin/AdminLayout';
 import { StatusPill } from '@/components/admin/StatusPill';
 import { useReturns } from '@/hooks/useAdminReturns';
 import type { ReturnTab } from '@/types/admin';
-
-export const RETURN_LABELS: Record<string, string> = {
-  changed_mind: 'Changed their mind',
-  damaged: 'Arrived damaged',
-  wrong_item: 'Wrong item',
-  not_as_described: 'Not as described',
-  faulty: 'Faulty',
-};
+import { RETURN_LABELS } from '@/lib/adminLabels';
 
 const TABS: { value: ReturnTab; label: string }[] = [
   { value: 'requested', label: 'To decide' },

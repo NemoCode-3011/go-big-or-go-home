@@ -7,7 +7,7 @@ import { useReturn, useReturnActions } from '@/hooks/useAdminReturns';
 import { ApiError } from '@/lib/api';
 import { formatMoney } from '@/lib/money';
 import type { ReturnDetail } from '@/types/admin';
-import { RETURN_LABELS } from './ReturnsPage';
+import { RETURN_LABELS } from '@/lib/adminLabels';
 
 const card = 'rounded-2xl bg-white p-5 shadow-card sm:p-6';
 const errorText = (err: unknown) => (err instanceof ApiError ? err.message : 'Something went wrong. Try again.');

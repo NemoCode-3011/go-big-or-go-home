@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
 import type { NavItem } from '@/hooks/useNavMenus';
@@ -12,8 +12,15 @@ export default function NavDropdown({ label, to, items }: NavDropdownProps) {
   const panelId = useId(); // a unique id so the button can point at its own menu
   const { pathname, search } = useLocation();
 
-  // Picking a link changes the page, so close the menu then
-  useEffect(() => setOpen(false), [pathname, search]);
+  // Picking a link changes the page, so close the menu then.
+  // Done while rendering (React's "store the previous value" pattern) instead of in an effect,
+  // so there's no extra render with the old menu still open.
+  const page = pathname + search;
+  const [lastPage, setLastPage] = useState(page);
+  if (page !== lastPage) {
+    setLastPage(page);
+    setOpen(false);
+  }
 
   // A short delay before closing, so moving the mouse from the link down into the
   // menu doesn't snap it shut as you cross the small gap between them

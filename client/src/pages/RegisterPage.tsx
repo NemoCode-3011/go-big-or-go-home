@@ -1,5 +1,5 @@
 import { Navigate, useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -25,8 +25,8 @@ export default function RegisterPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: me } = useMe();
-  const { register, handleSubmit, watch, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema) });
-  const password = watch('password') ?? ''; // re-renders as you type, for the live check
+  const { register, handleSubmit, control, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema) });
+  const password = useWatch({ control, name: 'password' }) ?? ''; // re-renders as you type, for the live check
 
   const signUp = useMutation({
     mutationFn: (values: Values) => apiPost<{ data: User }>('/auth/register', values),

@@ -5,7 +5,7 @@ import { StatusPill } from "@/components/admin/StatusPill";
 import { useCan } from "@/hooks/useAdmin";
 import { useProblem, useProblemActions } from "@/hooks/useAdminProblems";
 import { ApiError } from "@/lib/api";
-import { PROBLEM_LABELS } from "./ProblemsPage";
+import { PROBLEM_LABELS } from "@/lib/adminLabels";
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-NG", {

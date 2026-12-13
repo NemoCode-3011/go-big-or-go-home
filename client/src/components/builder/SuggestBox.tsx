@@ -46,13 +46,13 @@ export default function SuggestBox({ totalKobo, onNotes }: SuggestBoxProps) {
   // Move through the thinking lines while we wait
   useEffect(() => {
     if (!suggest.isPending) return;
-    setStep(0);
     const timer = setInterval(() => setStep((s) => Math.min(s + 1, THINKING.length - 1)), 1500);
     return () => clearInterval(timer);
   }, [suggest.isPending]);
 
   const ask = (text: string) => {
     const before = picks;
+    setStep(0);
     suggest.mutate(
       { base, complete, request: text },
       {

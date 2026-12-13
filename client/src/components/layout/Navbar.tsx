@@ -46,9 +46,12 @@ export default function Navbar() {
   }, []);
 
   // Close the mobile menu whenever the page changes, including "?sub=…" changes on the same page
-  useEffect(() => {
+  const page = pathname + search;
+  const [lastPage, setLastPage] = useState(page);
+  if (page !== lastPage) {
+    setLastPage(page);
     setMenuOpen(false);
-  }, [pathname, search]);
+  }
 
   // See-through over the homepage hero, until you scroll
   const transparent = pathname === "/" && !scrolled;

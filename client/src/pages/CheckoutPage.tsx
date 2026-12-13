@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -67,17 +67,16 @@ export default function CheckoutPage() {
   const chargeCurrency = displayChargeable ? displayCurrency : payCurrency;
 
   // Address: a saved one (by id) or "new"
-  const [addressChoice, setAddressChoice] = useState<number | "new">("new");
-  useEffect(() => {
-    const preferred = addresses.find((a) => a.isDefault) ?? addresses[0];
-    if (preferred) setAddressChoice(preferred.id);
-  }, [addressData]); // run when the saved addresses arrive
+  // Until they choose, the default saved address is picked for them (or "new" if they have none)
+  const [pickedAddress, setAddressChoice] = useState<number | "new" | null>(null);
+  const preferred = addresses.find((a) => a.isDefault) ?? addresses[0];
+  const addressChoice = pickedAddress ?? preferred?.id ?? "new";
   const savedAddress = addresses.find((a) => a.id === addressChoice);
 
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     trigger,
     getValues,
     formState: { errors },
@@ -99,7 +98,8 @@ export default function CheckoutPage() {
   const [codeInput, setCodeInput] = useState("");
   const [appliedCode, setAppliedCode] = useState<string | undefined>();
 
-  const state = savedAddress?.state ?? watch("state");
+  const typedState = useWatch({ control, name: "state" }); // re-renders as they pick a state, for delivery
+  const state = savedAddress?.state ?? typedState;
   const { items, quote, query } = useCartQuote({
     currency: chargeCurrency,
     state: state || undefined,

@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
@@ -23,8 +23,8 @@ type Values = z.infer<typeof schema>;
 export default function ResetPasswordPage() {
   const [params] = useSearchParams();
   const token = params.get('token');
-  const { register, handleSubmit, watch, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema) });
-  const password = watch('password') ?? '';
+  const { register, handleSubmit, control, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema) });
+  const password = useWatch({ control, name: 'password' }) ?? '';
   const reset = useMutation({
     mutationFn: (values: Values) => apiPost('/auth/reset-password', { token, password: values.password }),
   });
