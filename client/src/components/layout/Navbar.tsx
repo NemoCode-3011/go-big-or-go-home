@@ -73,7 +73,7 @@ export default function Navbar() {
 
         {/* Desktop links: hidden below 1024px (lg) */}
         <nav aria-label="Main" className="hidden lg:ml-4 lg:block xl:ml-16">
-          <ul className="flex gap-3 text-[15px] font-semibold xl:gap-5">
+         <ul className="flex items-center gap-3 text-[15px] font-semibold xl:gap-5">
             {NAV_LINKS.map((link) => {
               const items = menuFor(link.to);
               return items.length > 0 ? (
