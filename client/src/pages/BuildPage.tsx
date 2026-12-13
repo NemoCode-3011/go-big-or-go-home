@@ -7,7 +7,7 @@ import SuggestBox from '@/components/builder/SuggestBox';
 import ErrorState from '@/components/ui/ErrorState';
 import { useBuildCheck } from '@/hooks/useBuildCheck';
 import { useBuilder } from '@/store/builder';
-import type { Base } from '@/types/builder';
+import type { AiNotes, Base } from '@/types/builder';
 
 const BASES: { value: Base; label: string; hint: string; icon: typeof Gamepad2 }[] = [
   { value: 'console', label: 'Console', hint: 'A console with games, pads and extras', icon: Gamepad2 },
@@ -22,7 +22,7 @@ export default function BuildPage() {
   const reset = useBuilder((s) => s.reset);
   const { data: check, isPending, isError, isFetching, refetch } = useBuildCheck();
   const [openSlot, setOpenSlot] = useState<string | null>(null);
-  const [reasons, setReasons] = useState<Record<number, string>>({});
+  const [aiNotes, setAiNotes] = useState<AiNotes>({});
 
   const slotToShow = check?.slots.find((s) => s.key === openSlot) ?? null;
 
@@ -76,7 +76,7 @@ export default function BuildPage() {
       </div>
 
       <div className="mt-6">
-        <SuggestBox totalKobo={check?.totalKobo ?? null} onReasons={setReasons} />
+        <SuggestBox key={base} totalKobo={check?.totalKobo ?? null} onNotes={setAiNotes} />
       </div>
 
       {isError && !check ? (
@@ -99,7 +99,7 @@ export default function BuildPage() {
                 picks={check.picks.filter((p) => p.slot === slot.key)}
                 // Each problem shows on the part that causes it (the first slot it names)
                 issues={check.issues.filter((i) => i.slots[0] === slot.key)}
-                reasons={reasons}
+                aiNotes={aiNotes}
                 onOpen={() => setOpenSlot(slot.key)}
               />
             ))}

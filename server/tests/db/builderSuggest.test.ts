@@ -34,7 +34,9 @@ afterAll(async () => {
 describe('AI setup suggestions', () => {
   it('keeps real picks in the right slots and drops anything made up', async () => {
     gemini.mockResolvedValue({
+      title: 'The Couch Co-op',
       summary: 'A PS5 with two pads.',
+      budgetNaira: 1_200_000,
       picks: [
         { slot: 'console', variantId: ids.ps5, quantity: 1, reason: 'The console you asked for.' },
         { slot: 'controller', variantId: ids.dualsense, quantity: 2, reason: 'One each.' },
@@ -45,7 +47,9 @@ describe('AI setup suggestions', () => {
     });
 
     const result = await ask();
+    expect(result.title).toBe('The Couch Co-op');
     expect(result.summary).toBe('A PS5 with two pads.');
+    expect(result.budgetKobo).toBe(1_200_000_00);
     expect(result.picks).toEqual([
       { slot: 'console', variantId: ids.ps5, quantity: 1, reason: 'The console you asked for.' },
       { slot: 'controller', variantId: ids.dualsense, quantity: 2, reason: 'One each.' },
@@ -53,7 +57,7 @@ describe('AI setup suggestions', () => {
   });
 
   it('only offers Gemini parts that are actually for sale in each slot', async () => {
-    gemini.mockResolvedValue({ summary: '', picks: [] });
+    gemini.mockResolvedValue({ title: 'Test', summary: '', budgetNaira: 0, picks: [] });
     await ask();
 
     const prompt = gemini.mock.calls[0][1];

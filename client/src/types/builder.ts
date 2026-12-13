@@ -38,6 +38,11 @@ export type BuildCheck = {
 };
 
 export type BuildSuggestion = {
+  title: string;
   summary: string;
+  budgetKobo: number | null; // the budget Gemini read from the request, if any
   picks: (BuildPick & { reason: string })[];
 };
+
+// What the AI said about each part it picked, by variant id. order = when it appears on screen.
+export type AiNotes = Record<number, { reason: string; order: number }>;

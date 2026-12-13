@@ -2,20 +2,20 @@ import { Minus, Plus, X } from 'lucide-react';
 import ProductImage from '@/components/catalogue/ProductImage';
 import { useMoney } from '@/hooks/useMoney';
 import { useBuilder } from '@/store/builder';
-import type { BuildCheck, BuildIssue, BuildSlot } from '@/types/builder';
+import type { AiNotes, BuildCheck, BuildIssue, BuildSlot } from '@/types/builder';
 
 type SlotRowProps = {
   slot: BuildSlot;
   picks: BuildCheck['picks'];
   issues: BuildIssue[];
-  reasons: Record<number, string>; // why the AI picked a part, by variant id
+  aiNotes: AiNotes;
   onOpen: () => void;
 };
 
 // Only controllers make sense in multiples of the same one (a second player)
 const COUNTABLE = new Set(['controller']);
 
-export default function SlotRow({ slot, picks, issues, reasons, onOpen }: SlotRowProps) {
+export default function SlotRow({ slot, picks, issues, aiNotes, onOpen }: SlotRowProps) {
   const { format } = useMoney();
   const remove = useBuilder((s) => s.remove);
   const setQuantity = useBuilder((s) => s.setQuantity);
@@ -45,7 +45,14 @@ export default function SlotRow({ slot, picks, issues, reasons, onOpen }: SlotRo
       {picks.length > 0 && (
         <ul className="mt-3 space-y-2">
           {picks.map((p) => (
-            <li key={p.variantId} className="flex items-center gap-3 rounded-xl bg-surface p-2">
+            <li
+              key={p.variantId}
+              // AI picks rise in one after another, rather than all at once
+              style={aiNotes[p.variantId] ? { animationDelay: `${aiNotes[p.variantId].order * 180}ms` } : undefined}
+              className={`flex items-center gap-3 rounded-xl bg-surface p-2 ${
+                aiNotes[p.variantId] ? 'animate-rise-in motion-reduce:animate-none' : ''
+              }`}
+            >
               <div className="size-12 shrink-0 overflow-hidden rounded-lg bg-white">
                 <ProductImage
                   src={p.imageUrl}
@@ -57,7 +64,9 @@ export default function SlotRow({ slot, picks, issues, reasons, onOpen }: SlotRo
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{p.name}</p>
                 <p className="text-sm text-muted">{format(p.priceKobo * p.quantity)}</p>
-                {reasons[p.variantId] && <p className="mt-0.5 text-xs text-muted italic">{reasons[p.variantId]}</p>}
+                {aiNotes[p.variantId]?.reason && (
+                  <p className="mt-0.5 text-xs text-muted italic">{aiNotes[p.variantId].reason}</p>
+                )}
               </div>
 
               {COUNTABLE.has(slot.key) && (

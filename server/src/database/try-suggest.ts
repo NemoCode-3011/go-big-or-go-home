@@ -10,7 +10,8 @@ const base = process.argv[3] === "pc" ? "pc" : "console";
 
 try {
   const result = await suggestSetup({ base, complete: false, request });
-  console.log(`\n${result.summary}\n`);
+  console.log(`\n${result.title}\n${result.summary}`);
+  console.log(`Budget read as: ${result.budgetKobo ? `₦${(result.budgetKobo / 100).toLocaleString()}` : 'none'}\n`);
   for (const pick of result.picks) {
     const { rows } = await pool.query<{ name: string }>(
       `SELECT p.name FROM product_variants v JOIN products p ON p.id = v.product_id WHERE v.id = $1`,
