@@ -16,7 +16,8 @@ export default function MobileLoadoutBar({ check, updating }: { check: BuildChec
         <p className="font-semibold">{format(check.totalKobo)}</p>
         <p className="flex items-center gap-1.5 text-xs text-muted">
           <span className={`size-2 rounded-full ${TONE_DOT[status.tone]}`} aria-hidden="true" />
-          {status.label} · {status.neededDone}/{status.neededTotal} needed
+          {status.label}
+          {status.neededDone < status.neededTotal && ` · ${status.neededTotal - status.neededDone} to go`}
         </p>
       </div>
       <Button

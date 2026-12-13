@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import SlotRow from '@/components/builder/SlotRow';
 import SlotPicker from '@/components/builder/SlotPicker';
@@ -15,6 +15,8 @@ const BASES: { value: Base; label: string; hint: string; image: string }[] = [
   { value: 'pc', label: 'Gaming PC', hint: 'Pick every part, we check they fit', image: '/hero/case.webp' },
 ];
 
+const TITLE_FONT = 'italic 900 1em "Barlow Condensed"';
+
 export default function BuildPage() {
   const base = useBuilder((s) => s.base);
   const complete = useBuilder((s) => s.complete);
@@ -26,6 +28,20 @@ export default function BuildPage() {
   const [aiNotes, setAiNotes] = useState<AiNotes>({});
 
   const slotToShow = check?.slots.find((s) => s.key === openSlot) ?? null;
+
+  // The title font loads after the page, so wait for it before the words rise.
+  // Otherwise they rise in a stand-in font and jump halfway through.
+  const [fontReady, setFontReady] = useState(() => document.fonts.check(TITLE_FONT));
+  useEffect(() => {
+    if (fontReady) return;
+    let alive = true;
+    document.fonts.load(TITLE_FONT).then(() => alive && setFontReady(true));
+    const fallback = setTimeout(() => alive && setFontReady(true), 1000); // never hide the title for long
+    return () => {
+      alive = false;
+      clearTimeout(fallback);
+    };
+  }, [fontReady]);
 
   return (
     <>
@@ -39,8 +55,10 @@ export default function BuildPage() {
             {['Build', 'your', 'setup'].map((word, i) => (
               <span key={word} className="inline-block overflow-hidden px-[0.06em] pb-[0.05em]">
                 <span
-                  className={`inline-block animate-word-rise motion-reduce:animate-none ${i === 2 ? 'text-sky' : ''}`}
-                  style={{ animationDelay: `${i * 120}ms` }}
+                  className={`inline-block motion-reduce:translate-y-0 motion-reduce:animate-none ${
+                    fontReady ? 'animate-word-rise' : 'translate-y-[105%]'
+                  } ${i === 2 ? 'text-sky' : ''}`}
+                  style={{ animationDelay: `${i * 90}ms` }}
                 >
                   {word}
                 </span>

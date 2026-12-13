@@ -47,11 +47,9 @@ export default function BuildSummary({ check, updating }: BuildSummaryProps) {
 
       <h2 className="font-display text-2xl font-black uppercase italic">Your loadout</h2>
 
-      {/* Progress through the parts the setup needs, one segment each */}
+      {/* Progress through the essential parts, one segment each. Extras don't count, so it never looks like a limit. */}
       <div className="mt-4 flex items-center justify-between text-sm">
-        <span className="font-semibold">
-          {status.neededDone} of {status.neededTotal} needed {status.neededTotal === 1 ? 'part' : 'parts'}
-        </span>
+        <span className="font-semibold">{status.progress}</span>
         <span className="inline-flex items-center gap-2" aria-live="polite">
           <span className={`size-2.5 rounded-full ${TONE_DOT[status.tone]}`} aria-hidden="true" />
           {status.label}
