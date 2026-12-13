@@ -55,6 +55,7 @@
   --animate-draw: draw 0.6s var(--ease-snap) both;
   --animate-marquee: marquee 40s linear infinite;
   --animate-progress: progress 6s linear forwards;
+  --animate-word-rise: word-rise 0.7s var(--ease-snap) both;
 
   @keyframes rise-in {
     from {
@@ -109,6 +110,16 @@
   @keyframes marquee {
     to {
       transform: translateX(-50%);
+    }
+  }
+
+  /* A word slides up from behind its line (the parent hides the overflow) */
+  @keyframes word-rise {
+    from {
+      transform: translateY(105%);
+    }
+    to {
+      transform: none;
     }
   }
 

@@ -30,7 +30,19 @@ export default function BuildPage() {
     <section className="container-page section-space">
       <title>Build your setup · GO BIG OR GO HOME</title>
 
-      <h1 className="font-display text-section font-black uppercase italic">Build your setup</h1>
+      {/* Each word rises from behind its own line, one after another */}
+      <h1 className="flex flex-wrap gap-x-[0.25em] font-display text-section font-black uppercase italic">
+        {['Build', 'your', 'setup'].map((word, i) => (
+          <span key={word} className="inline-block overflow-hidden px-[0.06em] pb-[0.05em]">
+            <span
+              className="inline-block animate-word-rise motion-reduce:animate-none"
+              style={{ animationDelay: `${i * 120}ms` }}
+            >
+              {word}
+            </span>
+          </span>
+        ))}
+      </h1>
       <p className="mt-3 max-w-prose text-muted">
         Pick your parts and we’ll tell you straight away if something won’t work together.
       </p>
