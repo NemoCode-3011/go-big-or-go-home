@@ -84,7 +84,7 @@ export default function SuggestBox({ totalKobo, onNotes }: SuggestBoxProps) {
   const filled = budget && totalKobo !== null ? Math.min(totalKobo / budget, 1) * 100 : 0;
 
   return (
-    <div className="relative isolate overflow-hidden rounded-card bg-navy p-5 text-ice">
+    <div className="relative isolate overflow-hidden rounded-card border border-ice/15 bg-white/5 p-5 text-ice">
       {/* Soft colour drifting behind the content, the same blobs as the sign-in page.
           They speed up while Gemini is thinking. */}
       <div aria-hidden="true" className="absolute inset-0 -z-10 motion-reduce:hidden">
