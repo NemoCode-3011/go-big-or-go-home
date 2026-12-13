@@ -19,6 +19,10 @@ Built by [Temilade Adeniyi](https://adeniyitemilade-nine.vercel.app/), Trilot Te
 - A catalogue with categories, spec filters and live counts, imported from RAWG (games) and Icecat (hardware)
 - Search with full-text, prefix and fuzzy matching, and suggestions as you type
 - A cart with prices checked on the server, synced across devices for signed-in customers
+- **Build your setup:** pick a console or PC part by part, with live checks that everything works together
+- **AI setup suggestions:** describe what you want ("PS5 for two players, under ₦1.2m") and Google Gemini fills in the builder
+- A wishlist that works signed out and follows you once you sign in
+- Reviews from verified buyers only, held until staff approve them
 - Accounts: sign-up, email verification, password reset, saved addresses and order history
 - Checkout with Paystack, delivery zones and discount codes
 - Guest order tracking through a signed link, no account needed
@@ -33,6 +37,7 @@ Built by [Temilade Adeniyi](https://adeniyitemilade-nine.vercel.app/), Trilot Te
 - Payment issues and refunds through Paystack's API
 - A problem-report inbox with unread badges
 - Returns with an inspection step: accept, restock and refund, or decline and send the item back at the customer's cost
+- Review moderation
 - Newsletter subscribers
 
 ## How it's put together
@@ -60,6 +65,30 @@ flowchart LR
 - **Paystack webhooks are verified** with an HMAC SHA-512 signature and a constant-time comparison, then the payment is checked with Paystack again before the order is marked paid. A payment can only be completed once, so a repeated webhook can't send two confirmation emails.
 - **Discount codes are claimed atomically** at checkout, so a code with a usage limit can't be used past it by people checking out at the same moment.
 - **Background jobs** reconcile payments still pending after 30 minutes, release expired stock holds and retry failed emails. They run through `POST /internal/jobs/run`, protected by a shared secret, so any scheduler can call them.
+
+### Build your setup, and where the AI fits
+
+The builder has one job: never let someone buy parts that don't work together.
+
+- **The rules are plain functions with no database**, so each one is unit-tested on its own. A console setup checks that games, controllers and accessories match the console's platform, and that a monitor suits what the console can output. A PC setup checks the processor socket against the motherboard, memory type, graphics card length against the case, and power supply headroom.
+- **The server is the only judge.** Every change sends the setup to one endpoint, which answers with what fits, the reason for anything that doesn't, the total and whether it can go in the bag. The browser can't be talked into accepting a setup that doesn't fit.
+
+```mermaid
+flowchart LR
+  A[Shopper's wishes] --> B[Gemini picks from in-stock options]
+  B --> C[Server drops unknown ids and wrong slots]
+  C --> D[Same fit rules as the manual builder]
+  D --> E[Picks shown with reasons and the real total]
+```
+
+**The AI suggests, the code decides.** Gemini only sees what's in stock, and has to answer in a fixed JSON shape. Its answer is then checked like any other input: ids it made up, parts in the wrong slot and anything past a slot's limit are dropped, and the normal fit rules run. The total and the budget bar come from the server, not from the AI's summary.
+
+Around that:
+
+- The key stays on the server. The call is plain HTTP with a 15-second timeout.
+- Five suggestions an hour per person, and a daily cap for the whole store, both counted in Redis, keep it inside Gemini's free tier.
+- The shopper's text goes to Gemini as wishes only, with an instruction to ignore anything that tries to change the rules. Even if that fails, the checks above still apply.
+- If Gemini is slow, down or out of quota, the shopper gets a friendly message and the manual builder keeps working.
 
 ### Other decisions worth knowing about
 
@@ -126,6 +155,7 @@ npm run import          # Import the catalogue from RAWG and Icecat (needs their
 npm run check:sources   # Check the RAWG and Icecat keys work (read-only)
 npm run images:to-r2    # Move product images to Cloudflare R2
 npm run jobs            # Run the background jobs once
+npm run ai:try -- "PS5 for two players under 1.2 million naira"   # Try an AI suggestion (add "pc" for a PC)
 npm run typecheck       # Type-check without running
 ```
 
@@ -135,16 +165,16 @@ npm run typecheck       # Type-check without running
 
 - With `BREVO_API_KEY` set, email goes through Brevo. Without it, email goes to Mailpit over SMTP.
 - Image uploads need the `R2_*` variables.
+- AI suggestions need `GEMINI_API_KEY` (from Google AI Studio) and `GEMINI_MODEL`. Without the key, the feature is switched off and the builder still works.
 - Use a Paystack **test** key, and never commit your real `.env`.
-
-## What's next
 
 ## Tests
 
-47 tests run on every push through GitHub Actions, against a real PostgreSQL and Redis.
+83 tests run on every push through GitHub Actions, against a real PostgreSQL and Redis.
 They cover the parts where mistakes cost money: checkout pricing, stock that can't be oversold
 when several people buy at once, payments that complete exactly once, discount limits, refunds
-that can't exceed what was paid, and returns.
+that can't exceed what was paid, and returns. They also cover the setup builder's fit rules,
+review eligibility, and AI suggestions (with Gemini mocked), including made-up picks being dropped.
 
 ```bash
 cd server
