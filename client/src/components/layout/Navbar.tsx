@@ -86,6 +86,12 @@ export default function Navbar() {
                 </li>
               );
             })}
+            {/* The builder isn't a category, so it sits after them */}
+            <li>
+              <NavLink to="/build" className={linkClass}>
+                Build your setup
+              </NavLink>
+            </li>
           </ul>
         </nav>
 
