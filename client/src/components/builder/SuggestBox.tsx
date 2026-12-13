@@ -84,7 +84,21 @@ export default function SuggestBox({ totalKobo, onNotes }: SuggestBoxProps) {
   const filled = budget && totalKobo !== null ? Math.min(totalKobo / budget, 1) * 100 : 0;
 
   return (
-    <div className="rounded-card bg-navy p-5 text-ice">
+    <div className="relative isolate overflow-hidden rounded-card bg-navy p-5 text-ice">
+      {/* Soft colour drifting behind the content, the same blobs as the sign-in page.
+          They speed up while Gemini is thinking. */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 motion-reduce:hidden">
+        <div
+          className={`absolute -top-24 -left-16 size-72 animate-blob rounded-full bg-sky/30 blur-3xl ${
+            suggest.isPending ? '[animation-duration:3s]' : ''
+          }`}
+        />
+        <div
+          className={`absolute -right-20 -bottom-24 size-80 animate-blob rounded-full bg-lavender/30 blur-3xl [animation-delay:-5s] [animation-direction:reverse] ${
+            suggest.isPending ? '[animation-duration:4s]' : ''
+          }`}
+        />
+      </div>
       <p className="flex items-center gap-2 font-semibold">
         <Sparkles size={18} aria-hidden="true" />
         Not sure where to start? Tell us what you want and we’ll suggest a setup
