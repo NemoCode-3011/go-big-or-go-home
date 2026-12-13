@@ -5,7 +5,7 @@ process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? 'postgresql://postgres:postgres@localhost:5434/gbgh_test';
 process.env.REDIS_URL = process.env.TEST_REDIS_URL ?? 'redis://localhost:6380/15'; // database 15, away from dev keys
 
-// Fake secrets and addresses: nothing in the tests talks to Paystack, Brevo or R2
+// Fake secrets and addresses: nothing in the tests talks to Paystack, Brevo, R2 or Gemini
 process.env.APP_URL = 'http://localhost:5173';
 process.env.MAIL_FROM = 'GO BIG OR GO HOME <test@example.com>';
 process.env.BREVO_API_KEY = '';
@@ -17,3 +17,4 @@ process.env.R2_ACCESS_KEY_ID = 'test';
 process.env.R2_SECRET_ACCESS_KEY = 'test';
 process.env.R2_BUCKET = 'test';
 process.env.R2_PUBLIC_URL = 'http://localhost:9000/test';
+process.env.GEMINI_API_KEY = 'test-gemini-key'; // the Gemini call itself is mocked

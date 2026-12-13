@@ -3,6 +3,7 @@ import { Gamepad2, Monitor, RotateCcw } from 'lucide-react';
 import SlotRow from '@/components/builder/SlotRow';
 import SlotPicker from '@/components/builder/SlotPicker';
 import BuildSummary from '@/components/builder/BuildSummary';
+import SuggestBox from '@/components/builder/SuggestBox';
 import ErrorState from '@/components/ui/ErrorState';
 import { useBuildCheck } from '@/hooks/useBuildCheck';
 import { useBuilder } from '@/store/builder';
@@ -21,6 +22,7 @@ export default function BuildPage() {
   const reset = useBuilder((s) => s.reset);
   const { data: check, isPending, isError, isFetching, refetch } = useBuildCheck();
   const [openSlot, setOpenSlot] = useState<string | null>(null);
+  const [reasons, setReasons] = useState<Record<number, string>>({});
 
   const slotToShow = check?.slots.find((s) => s.key === openSlot) ?? null;
 
@@ -73,6 +75,10 @@ export default function BuildPage() {
         </button>
       </div>
 
+      <div className="mt-6">
+        <SuggestBox totalKobo={check?.totalKobo ?? null} onReasons={setReasons} />
+      </div>
+
       {isError && !check ? (
         <div className="mt-8">
           <ErrorState onRetry={() => refetch()} />
@@ -93,6 +99,7 @@ export default function BuildPage() {
                 picks={check.picks.filter((p) => p.slot === slot.key)}
                 // Each problem shows on the part that causes it (the first slot it names)
                 issues={check.issues.filter((i) => i.slots[0] === slot.key)}
+                reasons={reasons}
                 onOpen={() => setOpenSlot(slot.key)}
               />
             ))}

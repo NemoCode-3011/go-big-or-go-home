@@ -93,3 +93,51 @@ export async function orderStatus(reference: string) {
   );
   return rows[0];
 }
+
+// A tiny builder catalogue: a PS5, a PC handheld and two controllers (one for PS5, one for Switch).
+// Returns each product's variant id by name.
+export async function seedBuilderStore() {
+  await seedStore({ stock: 5 });
+  // The specs the builder reads (the test database has no seed data)
+  await pool.query(
+    `INSERT INTO attributes (name, slug, value_type, is_multi_value) VALUES
+       ('Platform', 'platform', 'text', false), ('Compatible platforms', 'compatible_platforms', 'text', true)
+     ON CONFLICT (slug) DO NOTHING`,
+  );
+  const { rows: [cat] } = await pool.query<{ id: number }>(`SELECT id FROM categories LIMIT 1`);
+  for (const slug of ['home-consoles', 'handhelds', 'console-controllers']) {
+    await pool.query(`INSERT INTO subcategories (category_id, name, slug) VALUES ($1, $2, $2)`, [cat.id, slug]);
+  }
+
+  const ids: Record<string, number> = {};
+  const add = async (name: string, subcategory: string, specs: Record<string, string | string[]>) => {
+    const { rows: [sub] } = await pool.query<{ id: number; categoryId: number }>(
+      `SELECT id, category_id AS "categoryId" FROM subcategories WHERE slug = $1`,
+      [subcategory],
+    );
+    const { rows: [p] } = await pool.query<{ id: number }>(
+      `INSERT INTO products (category_id, subcategory_id, name, slug, status) VALUES ($1, $2, $3, $3, 'published') RETURNING id`,
+      [sub.categoryId, sub.id, name],
+    );
+    const { rows: [v] } = await pool.query<{ id: number }>(
+      `INSERT INTO product_variants (product_id, sku, name, price_kobo, is_default) VALUES ($1, $2, 'Standard', 5000000, true) RETURNING id`,
+      [p.id, `SKU-${name}`],
+    );
+    await pool.query(`INSERT INTO inventory (variant_id, quantity_on_hand) VALUES ($1, 5)`, [v.id]);
+    for (const [slug, value] of Object.entries(specs)) {
+      for (const one of Array.isArray(value) ? value : [value]) {
+        await pool.query(
+          `INSERT INTO product_attribute_values (product_id, attribute_id, text_value) SELECT $1, id, $3 FROM attributes WHERE slug = $2`,
+          [p.id, slug, one],
+        );
+      }
+    }
+    ids[name] = v.id;
+  };
+
+  await add('ps5', 'home-consoles', { platform: 'PS5' });
+  await add('rog-ally', 'handhelds', { platform: 'PC' });
+  await add('dualsense', 'console-controllers', { compatible_platforms: ['PS5', 'PC'] });
+  await add('switch-pro', 'console-controllers', { compatible_platforms: ['Nintendo Switch'] });
+  return ids;
+}

@@ -36,3 +36,8 @@ export type BuildCheck = {
   totalKobo: number;
   canAdd: boolean;
 };
+
+export type BuildSuggestion = {
+  summary: string;
+  picks: (BuildPick & { reason: string })[];
+};

@@ -144,7 +144,8 @@ export const PRODUCT_JOINS = `
 
 // Games are imported once per platform ("1234:ps5", "1234:xbox"). The part before the colon
 // is the same RAWG game, so that's what ties the versions together. Everything else is its own group.
-export const GROUP_KEY = `CASE WHEN p.source = 'rawg' THEN split_part(p.external_id, ':', 1) ELSE p.id::text END`;
+// The prefixes stop RAWG game 1234 landing in the same group as our product 1234.
+export const GROUP_KEY = `CASE WHEN p.source = 'rawg' THEN 'rawg:' || split_part(p.external_id, ':', 1) ELSE 'product:' || p.id END`;
 
 // Everything a product card needs, plus the bits used to group game versions.
 export const SUMMARY_COLUMNS = `

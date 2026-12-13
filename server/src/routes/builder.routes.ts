@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import { checkSetupBuild } from '../controllers/builder.controller';
+import { checkSetupBuild, suggestSetupBuild } from '../controllers/builder.controller';
 import { rateLimit } from '../middleware/rateLimit';
 import { validate } from '../middleware/validate';
-import { buildCheckSchema } from '../validators/builder.validator';
+import { buildCheckSchema, suggestSchema } from '../validators/builder.validator';
 
 const router = Router();
 
@@ -12,6 +12,19 @@ router.post(
   rateLimit({ name: 'builder', limit: 120, windowSeconds: 60, key: (req) => req.ip ?? 'unknown' }),
   validate(buildCheckSchema),
   checkSetupBuild,
+);
+
+// Each one costs an AI call, so five an hour per person (signed-in customers counted by account)
+router.post(
+  '/suggest',
+  rateLimit({
+    name: 'builder-suggest',
+    limit: 5,
+    windowSeconds: 3600,
+    key: (req) => (req.user ? `user:${req.user.id}` : `ip:${req.ip ?? 'unknown'}`),
+  }),
+  validate(suggestSchema),
+  suggestSetupBuild,
 );
 
 export default router;

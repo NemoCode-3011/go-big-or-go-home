@@ -10,6 +10,12 @@ const toPart = (slot: SlotKey, c: Candidate): Part => ({
   attrs: c.attrs,
 });
 
+// Who can go in a slot. PC handhelds (ROG Ally) aren't consoles for this purpose.
+export const candidatesFor = (key: SlotKey, candidates: Candidate[]) =>
+  candidates.filter(
+    (c) => SLOT_DEFS[key].subcategories.includes(c.subcategory) && !(key === 'console' && c.attrs.platform === 'PC'),
+  );
+
 // The whole builder screen in one answer: what can go in each slot (and why not, when it
 // can't), what's picked, the problems, what's still missing, the total, and whether the
 // setup can go in the bag. Everything is worked out here, so the browser can't be talked
@@ -19,11 +25,7 @@ export async function checkBuild({ base, complete, picks }: BuildCheckInput) {
   const subcategories = [...new Set(slots.flatMap((s) => SLOT_DEFS[s.key].subcategories))];
   const candidates = await findCandidates(subcategories);
 
-  // Who can go in each slot. PC handhelds (ROG Ally) aren't consoles for this purpose.
-  const forSlot = (key: SlotKey) =>
-    candidates.filter(
-      (c) => SLOT_DEFS[key].subcategories.includes(c.subcategory) && !(key === 'console' && c.attrs.platform === 'PC'),
-    );
+  const forSlot = (key: SlotKey) => candidatesFor(key, candidates);
 
   // Keep only real picks for slots this setup has, at most the slot's limit
   const chosen: { slot: SlotKey; quantity: number; candidate: Candidate }[] = [];

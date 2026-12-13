@@ -13,6 +13,7 @@
     "import": "tsx --env-file=.env src/database/import/run.ts",
     "make-owner": "tsx --env-file=.env src/database/make-owner.ts",
     "images:to-r2": "tsx --env-file=.env src/database/move-images-to-r2.ts",
+    "ai:try": "tsx --env-file=.env src/database/try-suggest.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },

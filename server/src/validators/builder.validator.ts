@@ -18,3 +18,11 @@ export const buildCheckSchema = z.object({
 });
 
 export type BuildCheckInput = z.infer<typeof buildCheckSchema>;
+
+export const suggestSchema = z.object({
+  base: z.enum(['console', 'pc']),
+  complete: z.boolean(),
+  request: z.string().trim().min(3, 'Tell us a bit about what you want').max(300, 'Keep it under 300 characters'),
+});
+
+export type SuggestInput = z.infer<typeof suggestSchema>;

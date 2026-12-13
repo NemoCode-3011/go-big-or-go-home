@@ -8,13 +8,14 @@ type SlotRowProps = {
   slot: BuildSlot;
   picks: BuildCheck['picks'];
   issues: BuildIssue[];
+  reasons: Record<number, string>; // why the AI picked a part, by variant id
   onOpen: () => void;
 };
 
 // Only controllers make sense in multiples of the same one (a second player)
 const COUNTABLE = new Set(['controller']);
 
-export default function SlotRow({ slot, picks, issues, onOpen }: SlotRowProps) {
+export default function SlotRow({ slot, picks, issues, reasons, onOpen }: SlotRowProps) {
   const { format } = useMoney();
   const remove = useBuilder((s) => s.remove);
   const setQuantity = useBuilder((s) => s.setQuantity);
@@ -56,6 +57,7 @@ export default function SlotRow({ slot, picks, issues, onOpen }: SlotRowProps) {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{p.name}</p>
                 <p className="text-sm text-muted">{format(p.priceKobo * p.quantity)}</p>
+                {reasons[p.variantId] && <p className="mt-0.5 text-xs text-muted italic">{reasons[p.variantId]}</p>}
               </div>
 
               {COUNTABLE.has(slot.key) && (

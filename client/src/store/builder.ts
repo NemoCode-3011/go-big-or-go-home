@@ -12,6 +12,7 @@ type BuilderState = {
   choose: (slot: string, variantId: number, max: number) => void;
   remove: (slot: string, variantId: number) => void;
   setQuantity: (slot: string, variantId: number, quantity: number) => void;
+  load: (picks: BuildPick[]) => void;
   reset: () => void;
 };
 
@@ -58,6 +59,9 @@ export const useBuilder = create<BuilderState>()(
             ),
           },
         })),
+
+      // Swaps in a whole setup (an AI suggestion, or putting the old one back)
+      load: (picks) => set((state) => ({ picks: { ...state.picks, [state.base]: picks } })),
 
       reset: () => set((state) => ({ picks: { ...state.picks, [state.base]: [] } })),
     }),
