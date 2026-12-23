@@ -539,8 +539,8 @@ export default function CheckoutPage() {
               </p>
             )}
             <p className="mt-3 text-center text-xs text-muted">
-              Secure payment by Paystack. Portfolio demo: use a Paystack test
-              card.
+              Secure payment by Paystack. Portfolio demo, so no real money moves: pay with
+              Paystack's test card 4084 0840 8408 4081, any future expiry date, CVV 408.
             </p>
           </div>
         </aside>

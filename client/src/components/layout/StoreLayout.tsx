@@ -2,6 +2,7 @@ import { Outlet, ScrollRestoration } from 'react-router-dom';
 import AnnouncementBar from './AnnouncementBar';
 import Footer from './Footer';
 import Navbar from './Navbar';
+import TrilotBadge from './TrilotBadge';
 import CartDrawer from '@/components/cart/CartDrawer';
 import CartSync from '@/components/cart/CartSync';
 import WishlistSync from '@/components/wishlist/WishlistSync';
@@ -27,6 +28,8 @@ export default function StoreLayout() {
       <CartDrawer />
       <CartSync />
       <WishlistSync />
+      {/* Sits above the "Add to bag" bar that product and builder pages pin to the bottom on phones */}
+      <TrilotBadge demo="go-big-or-go-home" mobileLift={84} />
       <ScrollRestoration />
     </>
   );

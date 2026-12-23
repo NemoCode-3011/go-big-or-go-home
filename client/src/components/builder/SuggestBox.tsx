@@ -13,25 +13,34 @@ type SuggestBoxProps = {
 
 const MAX = 300;
 
-// One tap ideas, for people who don't know what to type
-const IDEAS: Record<Base, string[]> = {
-  console: [
-    'Couch co-op PS5 for two, under ₦1.2m',
-    'Budget Switch for party games',
-    'PS5 for FC and racing, with a good headset',
-  ],
-  pc: [
-    '1440p gaming PC around ₦2.5m',
-    'Cheapest PC that runs Valorant well',
-    'Streaming and gaming PC, no budget limit',
-  ],
+// One tap ideas, for people who don't know what to type.
+// The budgets are written in the shopper's currency, so a dollar shopper doesn't see naira.
+const BUDGETS: Record<string, { console: string; pc: string }> = {
+  NGN: { console: '₦1.2m', pc: '₦2.5m' },
+  USD: { console: '$800', pc: '$1,700' },
+  GBP: { console: '£600', pc: '£1,250' },
 };
+
+function ideasFor(base: Base, code: string) {
+  const budget = BUDGETS[code] ?? BUDGETS.NGN;
+  return base === 'console'
+    ? [
+        `Couch co-op PS5 for two, under ${budget.console}`,
+        'Budget Switch for party games',
+        'PS5 for FC and racing, with a good headset',
+      ]
+    : [
+        `1440p gaming PC around ${budget.pc}`,
+        'Cheapest PC that runs Valorant well',
+        'Streaming and gaming PC, no budget limit',
+      ];
+}
 
 // Just something to read while Gemini thinks
 const THINKING = ['Reading the catalogue…', 'Checking what fits together…', 'Balancing the budget…', 'Naming your setup…'];
 
 export default function SuggestBox({ totalKobo, onNotes }: SuggestBoxProps) {
-  const { format } = useMoney();
+  const { format, currency } = useMoney();
   const base = useBuilder((s) => s.base);
   const complete = useBuilder((s) => s.complete);
   const picks = useBuilder((s) => s.picks[s.base]);
@@ -105,7 +114,7 @@ export default function SuggestBox({ totalKobo, onNotes }: SuggestBoxProps) {
       </p>
 
       <ul className="mt-3 flex flex-wrap gap-2">
-        {IDEAS[base].map((idea) => (
+        {ideasFor(base, currency.code).map((idea) => (
           <li key={idea}>
             <button
               type="button"
